@@ -21,7 +21,46 @@ function App(){
  async function saveTx(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0)return notify('Nominal harus lebih dari nol');let bank=banks.find(b=>b.id===form.bank_id);if(form.type==='expense'&&Number(bank?.balance)<amount)return notify('Saldo rekening tidak mencukupi');let{error}=await sb.from('transactions').insert({transaction_date:form.date,description:form.description,amount,type:form.type,bank_id:form.bank_id,category_id:form.category_id});if(error)notify(error.message);else{setModal('');setForm({date:today(),amount:'',description:'',category_id:'',bank_id:''});load()}}
  async function saveTransfer(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0||form.from_bank_id===form.to_bank_id)return notify('Periksa nominal dan rekening');let{error}=await sb.rpc('make_bank_transfer',{p_from_bank_id:form.from_bank_id,p_to_bank_id:form.to_bank_id,p_amount:amount,p_transfer_date:form.date,p_note:form.note});if(error)notify(error.message);else{setModal('');load()}}
  async function saveBank(e){e.preventDefault();let{error}=await sb.from('banks').insert({name:form.name,account_number:form.account_number,balance:Number(form.balance||0)});if(error)notify(error.message);else{setModal('');load()}}
- async function saveCat(e){e.preventDefault();let{error}=await sb.from('categories').insert({name:form.name,type:form.type});if(error)notify(error.message);else{setModal('');load()}}
+
+async function saveCat(e) {
+  e.preventDefault();
+
+  const name = (form.name || '').trim();
+  const type = form.type;
+
+  if (!name) {
+    notify('Nama kategori wajib diisi.');
+    return;
+  }
+
+  if (!['income', 'expense'].includes(type)) {
+    notify('Jenis kategori tidak valid. Silakan tutup dan buka kembali formulir.');
+    return;
+  }
+
+  if (!sb) {
+    notify('Koneksi Supabase belum tersedia.');
+    return;
+  }
+
+  const { data, error } = await sb
+    .from('categories')
+    .insert({ name, type })
+    .select()
+    .single();
+
+  if (error) {
+    notify('Gagal menyimpan kategori: ' + error.message);
+    return;
+  }
+
+  setCats(prev => [...prev, data]);
+  setModal('');
+
+  notify('Kategori ' +
+    (type === 'income' ? 'pemasukan' : 'pengeluaran') +
+    ' "' + name + '" berhasil disimpan.');
+}
  const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:00:00');if(d.getFullYear()!==Number(year))return false;if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;if(period==='last'){let d0=new Date();d0.setMonth(d0.getMonth()-1);return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear()}return true}),[tx,period,year]);
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
@@ -41,7 +80,12 @@ function App(){
  {page==='banks'&&<div className="panel"><div className="panelhead"><h3>Rekening Bank</h3><button className="primary" onClick={()=>open('bank')}>＋ Tambah Bank</button></div><div className="bankcards">{banks.map(b=><div className="bankcard"><Landmark/><h3>{b.name}</h3><small>{b.account_number}</small><h2>{money(b.balance)}</h2></div>)}</div></div>}
  {page==='settings'&&<div className="settingsgrid"><div className="panel"><h3>Kategori Pemasukan</h3>{cats.filter(c=>c.type==='income').map(c=><p className="settingrow">{c.name}</p>)}<button className="secondary" onClick={()=>open('category',{type:'income'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Kategori Pengeluaran</h3>{cats.filter(c=>c.type==='expense').map(c=><p className="settingrow">{c.name}</p>)}<button className="secondary" onClick={()=>open('category',{type:'expense'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Pengguna</h3>{users.map(u=><p className="settingrow">{u.full_name||u.email} · {u.role}</p>)}<p className="muted tiny">Pembuatan akun autentikasi dilakukan melalui Supabase Authentication. Profil user dikelola sesuai kebijakan database.</p></div><div className="panel"><h3>Tema Warna</h3><button className="secondary" onClick={()=>setDark(true)}>Dark Glossy</button> <button className="secondary" onClick={()=>setDark(false)}>Light Elegant</button></div></div>}
  </main>
- {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'?saveTx:modal==='transfer'?saveTransfer:modal==='bank'?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',transfer:'Pindah Dana',bank:'Tambah Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>{(modal==='income'||modal==='expense')&&<>{field('Tanggal','date','date')}{field('Nominal (Rp)','amount','number')}{field('Keterangan','description')}{field('Kategori','category_id','text',cats.filter(c=>c.type===modal).map(c=>({value:c.id,label:c.name})))}{field('Rekening','bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}</>}{modal==='transfer'&&<>{field('Tanggal','date','date')}{field('Nominal (Rp)','amount','number')}{field('Bank asal','from_bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}{field('Bank tujuan','to_bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}{field('Catatan','note')}</>}{modal==='bank'&&<>{field('Nama bank','name')}{field('Nomor rekening','account_number')}{field('Saldo awal (Rp)','balance','number')}</>}{modal==='category'&&<>{field('Jenis','type','text',[{value:'income',label:'Pemasukan'},{value:'expense',label:'Pengeluaran'}])}{field('Nama kategori','name')}</>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button className="primary wide">Simpan</button></form></div>}
+ {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'?saveTx:modal==='transfer'?saveTransfer:modal==='bank'?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',transfer:'Pindah Dana',bank:'Tambah Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>{(modal==='income'||modal==='expense')&&<>{field('Tanggal','date','date')}{field('Nominal (Rp)','amount','number')}{field('Keterangan','description')}{field('Kategori','category_id','text',cats.filter(c=>c.type===modal).map(c=>({value:c.id,label:c.name})))}{field('Rekening','bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}</>}{modal==='transfer'&&<>{field('Tanggal','date','date')}{field('Nominal (Rp)','amount','number')}{field('Bank asal','from_bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}{field('Bank tujuan','to_bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}{field('Catatan','note')}</>}{modal==='bank'&&<>{field('Nama bank','name')}{field('Nomor rekening','account_number')}{field('Saldo awal (Rp)','balance','number')}</>}{modal==='category'&&<>
+  {field('Nama kategori','name')}
+  <p className="muted tiny">
+    Kategori {form.type==='income'?'pemasukan':'pengeluaran'}
+  </p>
+</>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button className="primary wide">Simpan</button></form></div>}
  </div>
 }
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
