@@ -15,7 +15,59 @@ function App(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authMode,setAuthMode]=useState('login');
  const notify=m=>setError(m);
  useEffect(()=>{if(!sb){setAuthLoading(false);return}sb.auth.getSession().then(({data})=>{setSession(data.session);setAuthLoading(false)});const{data:{subscription}}=sb.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
- async function load(){if(!sb||!session)return;setLoading(true);let results=await Promise.all([sb.from('banks').select('*').order('name'),sb.from('categories').select('*').order('name'),sb.from('transactions').select('*,banks(name),categories(name)').order('transaction_date',{ascending:false}),sb.from('transfers').select('*,from_bank:banks!transfers_from_bank_id_fkey(name),to_bank:banks!transfers_to_bank_id_fkey(name)').order('transfer_date',{ascending:false}),sb.from('profiles').select('*')]);let err=results.find(r=>r.error)?.error;if(err)notify(err.message);else{setBanks(results[0].data);setCats(results[1].data);setTx(results[2].data);setTransfers(results[3].data);setUsers(results[4].data)}setLoading(false)}
+
+async function load() {
+  if (!sb || !session) return;
+
+  setLoading(true);
+
+  try {
+    const results = await Promise.all([
+      sb.from('banks').select('*').order('name'),
+      sb.from('categories').select('*').order('name'),
+      sb.from('transactions').select('*,banks(name),categories(name)').order('transaction_date', { ascending: false }),
+      sb.from('transfers').select('*,from_bank:banks!transfers_from_bank_id_fkey(name),to_bank:banks!transfers_to_bank_id_fkey(name)').order('transfer_date', { ascending: false }),
+      sb.from('profiles').select('*')
+    ]);
+
+    const [bankResult, catResult, txResult, transferResult, userResult] = results;
+
+    if (bankResult.error) {
+      notify('Gagal memuat rekening bank: ' + bankResult.error.message);
+    } else {
+      setBanks(bankResult.data || []);
+    }
+
+    if (catResult.error) {
+      notify('Gagal memuat kategori: ' + catResult.error.message);
+    } else {
+      setCats(catResult.data || []);
+    }
+
+    if (txResult.error) {
+      notify('Gagal memuat transaksi: ' + txResult.error.message);
+    } else {
+      setTx(txResult.data || []);
+    }
+
+    if (transferResult.error) {
+      notify('Gagal memuat transfer: ' + transferResult.error.message);
+    } else {
+      setTransfers(transferResult.data || []);
+    }
+
+    if (userResult.error) {
+      notify('Gagal memuat pengguna: ' + userResult.error.message);
+    } else {
+      setUsers(userResult.data || []);
+    }
+
+  } catch (err) {
+    notify('Terjadi kesalahan saat memuat data: ' + err.message);
+  } finally {
+    setLoading(false);
+  }
+}
  useEffect(()=>{load()},[session]);
  async function login(e){e.preventDefault();if(!sb)return;if(authMode==='signup'){let{error}=await sb.auth.signUp({email,password});if(error)notify(error.message);else notify('Pendaftaran berhasil. Periksa email untuk verifikasi.')}else{let{error}=await sb.auth.signInWithPassword({email,password});if(error)notify(error.message)}}
  async function saveTx(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0)return notify('Nominal harus lebih dari nol');let bank=banks.find(b=>b.id===form.bank_id);if(form.type==='expense'&&Number(bank?.balance)<amount)return notify('Saldo rekening tidak mencukupi');let{error}=await sb.from('transactions').insert({transaction_date:form.date,description:form.description,amount,type:form.type,bank_id:form.bank_id,category_id:form.category_id});if(error)notify(error.message);else{setModal('');setForm({date:today(),amount:'',description:'',category_id:'',bank_id:''});load()}}
