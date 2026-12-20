@@ -87,6 +87,8 @@ async function saveCat(e) {
   </p>
 </>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button type="submit" className="primary wide">
   Simpan
+</button>
+  Simpan
 </button></form></div>}
  </div>
 }
