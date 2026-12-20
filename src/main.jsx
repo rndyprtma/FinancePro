@@ -239,7 +239,7 @@ const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:
 
         <button
           type="button"
-          className="secondary"
+          className="secondary deletebtn"
           onClick={()=>deleteBank(b.id,b.name)}
         >
           <Trash2 size={14}/> Hapus Rekening
@@ -253,7 +253,7 @@ const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:
     <span>{c.name}</span>
     <button
       type="button"
-      className="secondary"
+      className="secondary deletebtn"
       onClick={()=>deleteCat(c.id,c.name)}
     >
       <Trash2 size={14}/> Hapus
@@ -264,7 +264,7 @@ const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:
     <span>{c.name}</span>
     <button
       type="button"
-      className="secondary"
+      className="secondary deletebtn"
       onClick={()=>deleteCat(c.id,c.name)}
     >
       <Trash2 size={14}/> Hapus
