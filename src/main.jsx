@@ -85,7 +85,9 @@ async function saveCat(e) {
   <p className="muted tiny">
     Kategori {form.type==='income'?'pemasukan':'pengeluaran'}
   </p>
-</>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button className="primary wide">Simpan</button></form></div>}
+</>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button type="submit" className="primary wide">
+  Simpan
+</button></form></div>}
  </div>
 }
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
