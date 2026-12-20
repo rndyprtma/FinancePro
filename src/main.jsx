@@ -72,9 +72,85 @@ async function load() {
  async function login(e){e.preventDefault();if(!sb)return;if(authMode==='signup'){let{error}=await sb.auth.signUp({email,password});if(error)notify(error.message);else notify('Pendaftaran berhasil. Periksa email untuk verifikasi.')}else{let{error}=await sb.auth.signInWithPassword({email,password});if(error)notify(error.message)}}
  async function saveTx(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0)return notify('Nominal harus lebih dari nol');let bank=banks.find(b=>b.id===form.bank_id);if(form.type==='expense'&&Number(bank?.balance)<amount)return notify('Saldo rekening tidak mencukupi');let{error}=await sb.from('transactions').insert({transaction_date:form.date,description:form.description,amount,type:form.type,bank_id:form.bank_id,category_id:form.category_id});if(error)notify(error.message);else{setModal('');setForm({date:today(),amount:'',description:'',category_id:'',bank_id:''});load()}}
  async function saveTransfer(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0||form.from_bank_id===form.to_bank_id)return notify('Periksa nominal dan rekening');let{error}=await sb.rpc('make_bank_transfer',{p_from_bank_id:form.from_bank_id,p_to_bank_id:form.to_bank_id,p_amount:amount,p_transfer_date:form.date,p_note:form.note});if(error)notify(error.message);else{setModal('');load()}}
- async function saveBank(e){e.preventDefault();let{error}=await sb.from('banks').insert({name:form.name,account_number:form.account_number,balance:Number(form.balance||0)});if(error)notify(error.message);else{setModal('');load()}}
+
+async function saveBank(e) {
+  e.preventDefault();
+
+  const name = (form.name || '').trim();
+  const account_number = (form.account_number || '').trim();
+
+  if (!name) {
+    notify('Nama bank wajib diisi.');
+    return;
+  }
+
+  const duplicate = banks.some(
+    b => b.name.trim().toLowerCase() === name.toLowerCase()
+  );
+
+  if (duplicate) {
+    notify('Nama bank tersebut sudah terdaftar.');
+    return;
+  }
+
+  const { error } = await sb.from('banks').insert({
+    name,
+    account_number,
+    balance: Number(form.balance || 0)
+  });
+
+  if (error) {
+    notify('Gagal menyimpan bank: ' + error.message);
+  } else {
+    setModal('');
+    notify('Rekening bank berhasil ditambahkan.');
+    load();
+  }
+}
 
 async function saveCat(e) {
+  e.preventDefault();
+
+  const name = (form.name || '').trim();
+  const type = form.type;
+
+  if (!name) {
+    notify('Nama kategori wajib diisi.');
+    return;
+  }
+
+  if (!['income', 'expense'].includes(type)) {
+    notify('Jenis kategori tidak valid.');
+    return;
+  }
+
+  const duplicate = cats.some(
+    c =>
+      c.type === type &&
+      c.name.trim().toLowerCase() === name.toLowerCase()
+  );
+
+  if (duplicate) {
+    notify('Kategori tersebut sudah terdaftar.');
+    return;
+  }
+
+  const { data, error } = await sb
+    .from('categories')
+    .insert({ name, type })
+    .select()
+    .single();
+
+  if (error) {
+    notify('Gagal menyimpan kategori: ' + error.message);
+    return;
+  }
+
+  setCats(prev => [...prev, data]);
+  setModal('');
+
+  notify('Kategori "' + name + '" berhasil disimpan.');
+}
   e.preventDefault();
 
   const name = (form.name || '').trim();
@@ -113,7 +189,55 @@ async function saveCat(e) {
     (type === 'income' ? 'pemasukan' : 'pengeluaran') +
     ' "' + name + '" berhasil disimpan.');
 }
- const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:00:00');if(d.getFullYear()!==Number(year))return false;if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;if(period==='last'){let d0=new Date();d0.setMonth(d0.getMonth()-1);return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear()}return true}),[tx,period,year]);
+ 
+async function deleteBank(id, name) {
+  const confirmed = window.confirm(
+    'Apakah Anda yakin ingin menghapus rekening "' + name + '"?'
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await sb
+    .from('banks')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    notify(
+      'Rekening tidak dapat dihapus. Mungkin masih digunakan dalam transaksi atau transfer. Detail: ' +
+      error.message
+    );
+    return;
+  }
+
+  setBanks(prev => prev.filter(b => b.id !== id));
+  notify('Rekening "' + name + '" berhasil dihapus.');
+}
+
+async function deleteCat(id, name) {
+  const confirmed = window.confirm(
+    'Apakah Anda yakin ingin menghapus kategori "' + name + '"?'
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await sb
+    .from('categories')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    notify(
+      'Kategori tidak dapat dihapus. Mungkin masih digunakan dalam transaksi. Detail: ' +
+      error.message
+    );
+    return;
+  }
+
+  setCats(prev => prev.filter(c => c.id !== id));
+  notify('Kategori "' + name + '" berhasil dihapus.');
+}
+const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:00:00');if(d.getFullYear()!==Number(year))return false;if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;if(period==='last'){let d0=new Date();d0.setMonth(d0.getMonth()-1);return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear()}return true}),[tx,period,year]);
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
  async function addUser(e){e.preventDefault();let{error}=await sb.from('profiles').insert({email:form.email,full_name:form.full_name,role:form.role});if(error)notify(error.message);else{setModal('');load()}}
@@ -188,7 +312,6 @@ async function saveCat(e) {
   </p>
 </>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button type="submit" className="primary wide">
   Simpan
-</button>
 </button></form></div>}
  </div>
 }
