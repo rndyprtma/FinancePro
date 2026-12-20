@@ -9,11 +9,14 @@ const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
 function App(){
- const [session,setSession]=useState(null),[authLoading,setAuthLoading]=useState(true),[page,setPage]=useState('dashboard'),[dark,setDark]=useState(true),[period,setPeriod]=useState('month'),[year,setYear]=useState(new Date().getFullYear());
+ const [session,setSession]=useState(null),[authLoading,setAuthLoading]=useState(true),[page,setPage]=useState('dashboard'),[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),[period,setPeriod]=useState('month'),[year,setYear]=useState(new Date().getFullYear());
  const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
  const [modal,setModal]=useState(''),[form,setForm]=useState({date:today(),amount:'',description:'',category_id:'',bank_id:'',from_bank_id:'',to_bank_id:'',note:''});
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authMode,setAuthMode]=useState('login');
  const notify=m=>setError(m);
+ useEffect(()=>{
+  localStorage.setItem('financepro-theme',dark?'dark':'light');
+},[dark]);
  useEffect(()=>{if(!sb){setAuthLoading(false);return}sb.auth.getSession().then(({data})=>{setSession(data.session);setAuthLoading(false)});const{data:{subscription}}=sb.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
 
 async function load() {
