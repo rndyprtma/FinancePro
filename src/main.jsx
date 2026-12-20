@@ -108,6 +108,7 @@ async function saveBank(e) {
   }
 }
 
+
 async function saveCat(e) {
   e.preventDefault();
 
@@ -121,6 +122,11 @@ async function saveCat(e) {
 
   if (!['income', 'expense'].includes(type)) {
     notify('Jenis kategori tidak valid.');
+    return;
+  }
+
+  if (!sb) {
+    notify('Koneksi Supabase belum tersedia.');
     return;
   }
 
@@ -150,46 +156,7 @@ async function saveCat(e) {
   setModal('');
 
   notify('Kategori "' + name + '" berhasil disimpan.');
-}
-  e.preventDefault();
-
-  const name = (form.name || '').trim();
-  const type = form.type;
-
-  if (!name) {
-    notify('Nama kategori wajib diisi.');
-    return;
-  }
-
-  if (!['income', 'expense'].includes(type)) {
-    notify('Jenis kategori tidak valid. Silakan tutup dan buka kembali formulir.');
-    return;
-  }
-
-  if (!sb) {
-    notify('Koneksi Supabase belum tersedia.');
-    return;
-  }
-
-  const { data, error } = await sb
-    .from('categories')
-    .insert({ name, type })
-    .select()
-    .single();
-
-  if (error) {
-    notify('Gagal menyimpan kategori: ' + error.message);
-    return;
-  }
-
-  setCats(prev => [...prev, data]);
-  setModal('');
-
-  notify('Kategori ' +
-    (type === 'income' ? 'pemasukan' : 'pengeluaran') +
-    ' "' + name + '" berhasil disimpan.');
-}
- 
+} 
 async function deleteBank(id, name) {
   const confirmed = window.confirm(
     'Apakah Anda yakin ingin menghapus rekening "' + name + '"?'
