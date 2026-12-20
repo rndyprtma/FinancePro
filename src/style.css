@@ -111,3 +111,15 @@
   background: #fff1f2;
   border-color: #fecdd3;
 }
+/* Efek hover menu sidebar Light Elegant */
+.light .nav:hover {
+  background: #e2eaf3;
+  color: #087d60;
+  border-color: #cbd9e8;
+}
+
+.light .nav.active:hover {
+  background: #c8e8dc;
+  color: #087d60;
+  border-color: #b5ddcd;
+}
