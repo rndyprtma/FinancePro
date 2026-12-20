@@ -129,8 +129,57 @@ async function saveCat(e) {
  {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b><div><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Bulan ini</option><option value="last">Bulan lalu</option><option value="year">Tahun ini</option><option value="all">Semua tahun terpilih</option></select><select value={year} onChange={e=>setYear(e.target.value)}>{[year,year-1,year-2].map(y=><option>{y}</option>)}</select></div></div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff12"/><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar dataKey="income" name="Pemasukan" fill="#35d6a0" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Pengeluaran" fill="#fb858f" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel"><h3>Transaksi Terakhir</h3>{table(tx.slice(0,8))}</div></>}
  {page==='transactions'&&<div className="panel"><div className="panelhead"><h3>Daftar Transaksi</h3><div><button className="secondary" onClick={()=>open('expense',{type:'expense'})}>− Pengeluaran</button><button className="primary" onClick={()=>open('income',{type:'income'})}>＋ Pemasukan</button></div></div>{table(tx)}</div>}
  {page==='transfer'&&<div className="panel formpanel"><h3>Transfer Antar Rekening</h3><p className="muted">Pemindahan dana tidak dihitung sebagai pemasukan atau pengeluaran.</p><button className="primary" onClick={()=>open('transfer')}>＋ Buat Transfer</button>{table(transfers,'transfer')}</div>}
- {page==='banks'&&<div className="panel"><div className="panelhead"><h3>Rekening Bank</h3><button className="primary" onClick={()=>open('bank')}>＋ Tambah Bank</button></div><div className="bankcards">{banks.map(b=><div className="bankcard"><Landmark/><h3>{b.name}</h3><small>{b.account_number}</small><h2>{money(b.balance)}</h2></div>)}</div></div>}
- {page==='settings'&&<div className="settingsgrid"><div className="panel"><h3>Kategori Pemasukan</h3>{cats.filter(c=>c.type==='income').map(c=><p className="settingrow">{c.name}</p>)}<button className="secondary" onClick={()=>open('category',{type:'income'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Kategori Pengeluaran</h3>{cats.filter(c=>c.type==='expense').map(c=><p className="settingrow">{c.name}</p>)}<button className="secondary" onClick={()=>open('category',{type:'expense'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Pengguna</h3>{users.map(u=><p className="settingrow">{u.full_name||u.email} · {u.role}</p>)}<p className="muted tiny">Pembuatan akun autentikasi dilakukan melalui Supabase Authentication. Profil user dikelola sesuai kebijakan database.</p></div><div className="panel"><h3>Tema Warna</h3><button className="secondary" onClick={()=>setDark(true)}>Dark Glossy</button> <button className="secondary" onClick={()=>setDark(false)}>Light Elegant</button></div></div>}
+{page==='banks'&&
+<div className="panel">
+  <div className="panelhead">
+    <h3>Rekening Bank</h3>
+    <button className="primary" onClick={()=>open('bank')}>
+      ＋ Tambah Bank
+    </button>
+  </div>
+
+  <div className="bankcards">
+    {banks.map(b=>
+      <div className="bankcard" key={b.id}>
+        <Landmark/>
+        <h3>{b.name}</h3>
+        <small>{b.account_number}</small>
+        <h2>{money(b.balance)}</h2>
+
+        <button
+          type="button"
+          className="secondary"
+          onClick={()=>deleteBank(b.id,b.name)}
+        >
+          <Trash2 size={14}/> Hapus Rekening
+        </button>
+      </div>
+    )}
+  </div>
+</div>
+} {page==='settings'&&<div className="settingsgrid"><div className="panel"><h3>Kategori Pemasukan</h3>{cats.filter(c=>c.type==='income').map(c=>
+  <p className="settingrow" key={c.id}>
+    <span>{c.name}</span>
+    <button
+      type="button"
+      className="secondary"
+      onClick={()=>deleteCat(c.id,c.name)}
+    >
+      <Trash2 size={14}/> Hapus
+    </button>
+  </p>
+)}<button className="secondary" onClick={()=>open('category',{type:'income'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Kategori Pengeluaran</h3>{cats.filter(c=>c.type==='expense').map(c=>
+  <p className="settingrow" key={c.id}>
+    <span>{c.name}</span>
+    <button
+      type="button"
+      className="secondary"
+      onClick={()=>deleteCat(c.id,c.name)}
+    >
+      <Trash2 size={14}/> Hapus
+    </button>
+  </p>
+)}<button className="secondary" onClick={()=>open('category',{type:'expense'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Pengguna</h3>{users.map(u=><p className="settingrow">{u.full_name||u.email} · {u.role}</p>)}<p className="muted tiny">Pembuatan akun autentikasi dilakukan melalui Supabase Authentication. Profil user dikelola sesuai kebijakan database.</p></div><div className="panel"><h3>Tema Warna</h3><button className="secondary" onClick={()=>setDark(true)}>Dark Glossy</button> <button className="secondary" onClick={()=>setDark(false)}>Light Elegant</button></div></div>}
  </main>
  {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'?saveTx:modal==='transfer'?saveTransfer:modal==='bank'?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',transfer:'Pindah Dana',bank:'Tambah Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>{(modal==='income'||modal==='expense')&&<>{field('Tanggal','date','date')}{field('Nominal (Rp)','amount','number')}{field('Keterangan','description')}{field('Kategori','category_id','text',cats.filter(c=>c.type===modal).map(c=>({value:c.id,label:c.name})))}{field('Rekening','bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}</>}{modal==='transfer'&&<>{field('Tanggal','date','date')}{field('Nominal (Rp)','amount','number')}{field('Bank asal','from_bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}{field('Bank tujuan','to_bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}{field('Catatan','note')}</>}{modal==='bank'&&<>{field('Nama bank','name')}{field('Nomor rekening','account_number')}{field('Saldo awal (Rp)','balance','number')}</>}{modal==='category'&&<>
   {field('Nama kategori','name')}
@@ -140,7 +189,6 @@ async function saveCat(e) {
 </>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button type="submit" className="primary wide">
   Simpan
 </button>
-  Simpan
 </button></form></div>}
  </div>
 }
