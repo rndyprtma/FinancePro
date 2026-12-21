@@ -101,35 +101,6 @@ async function saveTx(e) {
     return notify('Saldo rekening tidak mencukupi');
   }
 
-  const { error } = await sb
-    .from('transactions')
-    .insert({
-      transaction_date: form.date,
-      description: form.description,
-      amount,
-      type: form.type,
-      bank_id: form.bank_id,
-      category_id: form.category_id
-    });
-
-  if (error) {
-    notify(
-      'Gagal menyimpan: ' +
-      error.message +
-      ' | Detail: ' +
-      (error.details || '-') +
-      ' | Kode: ' +
-      (error.code || '-')
-    );
-  } else {
-    setModal('');
-    setForm({
-      date: today(),
-      amount: '',
-      description: '',
-      category_id: '',
-      bank_id: ''
-    });
     load();
     notify('Transaksi berhasil disimpan.');
   }
