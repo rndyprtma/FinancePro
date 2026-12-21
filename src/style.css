@@ -343,6 +343,7 @@
   margin-top: 5px;
   white-space: nowrap;
   text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
 /* SIDEBAR LIGHT MODE - HIGH CONTRAST */
 
 .app.light .sidebar {
