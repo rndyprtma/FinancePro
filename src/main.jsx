@@ -365,6 +365,22 @@ async function deleteCat(id, name) {
 const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:00:00');if(d.getFullYear()!==Number(year))return false;if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;if(period==='last'){let d0=new Date();d0.setMonth(d0.getMonth()-1);return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear()}return true}),[tx,period,year]);
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
+ const annualChart = Array.from({length:12},(_,i)=>{
+  const a = tx.filter(t =>
+    new Date(t.transaction_date+'T00:00:00').getFullYear() === Number(year) &&
+    new Date(t.transaction_date+'T00:00:00').getMonth() === i
+  );
+
+  return {
+    month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],
+    income:a
+      .filter(t=>t.type==='income')
+      .reduce((s,t)=>s+Number(t.amount||0),0),
+    expense:a
+      .filter(t=>t.type==='expense')
+      .reduce((s,t)=>s+Number(t.amount||0),0)
+  };
+});
 
 async function addUser(e) {
   e.preventDefault();
@@ -488,7 +504,48 @@ return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><as
     </button>
   ))}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main"><header><div><small className="eyebrow">FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
  {error&&<div className="notice" onClick={()=>setError('')}>{error}　×</div>}{loading&&<p className="muted">Memuat data…</p>}
- {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b><div><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Bulan ini</option><option value="last">Bulan lalu</option><option value="year">Tahun ini</option><option value="all">Semua tahun terpilih</option></select><select value={year} onChange={e=>setYear(e.target.value)}>{[year,year-1,year-2].map(y=><option>{y}</option>)}</select></div></div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff12"/><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar dataKey="income" name="Pemasukan" fill="#35d6a0" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Pengeluaran" fill="#fb858f" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel"><h3>Transaksi Terakhir</h3>{table(tx.slice(0,8))}</div></>}
+ {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b><div><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Bulan ini</option><option value="last">Bulan lalu</option><option value="year">Tahun ini</option><option value="all">Semua tahun terpilih</option></select><select value={year} onChange={e=>setYear(e.target.value)}>{[year,year-1,year-2].map(y=><option>{y}</option>)}</select></div></div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff12"/><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar dataKey="income" name="Pemasukan" fill="#35d6a0" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Pengeluaran" fill="#fb858f" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel">
+  <h3>Diagram Pemasukan vs Pengeluaran 12 Bulan</h3>
+
+  <p className="muted tiny">
+    Perbandingan keuangan selama tahun {year}.
+  </p>
+
+  <div style={{
+    display:'flex',
+    gap:'18px',
+    marginBottom:'15px',
+    flexWrap:'wrap'
+  }}>
+    <span style={{color:'#35d6a0'}}>● Pemasukan</span>
+    <span style={{color:'#fb858f'}}>● Pengeluaran</span>
+  </div>
+
+  <ResponsiveContainer width="100%" height={320}>
+    <BarChart data={annualChart}>
+      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff12"/>
+      <XAxis dataKey="month" stroke="#91a1b8"/>
+      <YAxis
+        stroke="#91a1b8"
+        tickFormatter={v=>v>=1000000?(v/1000000)+'jt':v}
+      />
+      <Tooltip formatter={v=>money(v)}/>
+      <Legend/>
+      <Bar
+        dataKey="income"
+        name="Pemasukan"
+        fill="#35d6a0"
+        radius={[5,5,0,0]}
+      />
+      <Bar
+        dataKey="expense"
+        name="Pengeluaran"
+        fill="#fb858f"
+        radius={[5,5,0,0]}
+      />
+    </BarChart>
+  </ResponsiveContainer>
+</div></>}
  {page==='transactions'&&<div className="panel"><div className="panelhead"><h3>Daftar Transaksi</h3><div><button className="secondary" onClick={()=>open('expense',{type:'expense'})}>− Pengeluaran</button><button className="primary" onClick={()=>open('income',{type:'income'})}>＋ Pemasukan</button></div></div>{table(tx)}</div>}
  {page==='transfers'&&<div className="panel formpanel"><h3>Transfer Antar Rekening</h3><p className="muted">Pemindahan dana tidak dihitung sebagai pemasukan atau pengeluaran.</p><button className="primary" onClick={()=>open('transfer')}>＋ Buat Transfer</button>{table(transfers,'transfer')}</div>}
 {page==='banks'&&
