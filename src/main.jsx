@@ -526,11 +526,13 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
   {field('Nama bank','name')}
 {field('Saldo awal (Rp)','initial_balance','number')}
 </>}
-  {modal==='category'&&<>
+
+{modal==='category'&&<>
   {field('Nama kategori','name')}
   <p className="muted tiny">
     Kategori {form.type==='income'?'pemasukan':'pengeluaran'}
   </p>
+</>}
 
 {modal==='user'&&<>
   {field('Nama lengkap','full_name')}
@@ -577,15 +579,6 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
       </label>
     ))}
   </div>
-</>}
-  {field('Nama lengkap','full_name')}
-  {field('Username','username')}
-  {field('Password','password','password')}
-  {field('Role','role','text',[
-    {value:'admin',label:'Admin'},
-    {value:'finance',label:'Staff Keuangan'},
-    {value:'viewer',label:'Viewer'}
-  ])}
 </>}<button type="submit" className="primary wide">
   Simpan
 </button></form></div>}
