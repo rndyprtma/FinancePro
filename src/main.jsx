@@ -376,8 +376,10 @@ const open=(m,extra={})=>{
   setModal(m);
 };
  
+
 const editTx = (t) => {
   open('editTx', {
+    id: t.id,
     date: t.transaction_date,
     amount: t.amount,
     description: t.description || '',
