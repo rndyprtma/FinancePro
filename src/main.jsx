@@ -539,6 +539,79 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
     </button>
   </p>
 )}<button className="secondary" onClick={()=>open('category',{type:'expense'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Pengguna</h3>{users.map(u=><p className="settingrow">{u.full_name||u.email} · {u.role}</p>)}<p className="muted tiny">Pembuatan akun autentikasi dilakukan melalui Supabase Authentication. Profil user dikelola sesuai kebijakan database.</p></div><div className="panel"><h3>Tema Warna</h3><button className="secondary" onClick={()=>setDark(true)}>Dark Glossy</button> <button className="secondary" onClick={()=>setDark(false)}>Light Elegant</button></div></div>}
+
+{page==='reports'&&<div className="panel">
+  <h3>Laporan Keuangan</h3>
+  <p className="muted tiny">Ringkasan keuangan berdasarkan transaksi yang tercatat.</p>
+
+  {(() => {
+    const income = tx
+      .filter(t=>t.type==='income')
+      .reduce((sum,t)=>sum+Number(t.amount||0),0);
+
+    const expense = tx
+      .filter(t=>t.type==='expense')
+      .reduce((sum,t)=>sum+Number(t.amount||0),0);
+
+    const rupiah = n => new Intl.NumberFormat('id-ID',{
+      style:'currency',
+      currency:'IDR',
+      maximumFractionDigits:0
+    }).format(n);
+
+    const categoryTotals = cats
+      .filter(c=>c.type==='expense')
+      .map(c=>({
+        name:c.name,
+        total:tx
+          .filter(t=>t.type==='expense'&&t.category_id===c.id)
+          .reduce((sum,t)=>sum+Number(t.amount||0),0)
+      }))
+      .filter(c=>c.total>0)
+      .sort((a,b)=>b.total-a.total);
+
+    return <>
+      <div className="stats" style={{marginTop:'20px'}}>
+        <div className="panel">
+          <p className="muted tiny">Total Pemasukan</p>
+          <h3 style={{color:'#16a34a'}}>{rupiah(income)}</h3>
+        </div>
+        <div className="panel">
+          <p className="muted tiny">Total Pengeluaran</p>
+          <h3 style={{color:'#dc2626'}}>{rupiah(expense)}</h3>
+        </div>
+        <div className="panel">
+          <p className="muted tiny">Selisih Bersih</p>
+          <h3>{rupiah(income-expense)}</h3>
+        </div>
+      </div>
+
+      <h3 style={{marginTop:'25px'}}>Pengeluaran Berdasarkan Kategori</h3>
+
+      {categoryTotals.length===0
+        ? <p className="muted">Belum ada data pengeluaran.</p>
+        : categoryTotals.map(c=>(
+          <div className="settingrow" key={c.name}>
+            <b>{c.name}</b>
+            <b>{rupiah(c.total)}</b>
+          </div>
+        ))
+      }
+
+      <h3 style={{marginTop:'25px'}}>Saldo Rekening Bank</h3>
+
+      {banks.length===0
+        ? <p className="muted">Belum ada rekening bank.</p>
+        : banks.map(b=>(
+          <div className="settingrow" key={b.id}>
+            <b>{b.name}</b>
+            <b>{rupiah(Number(b.balance||0))}</b>
+          </div>
+        ))
+      }
+    </>;
+  })()}
+</div>}
 {page==='users'&&<div className="panel">
   <div style={{
     display:'flex',
