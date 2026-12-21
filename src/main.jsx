@@ -591,7 +591,36 @@ const categoryTotals = cats
   }))
   .filter(c=>c.total>0)
   .sort((a,b)=>b.total-a.total);
- 
+ const monthlyTotals = Array.from({length:12},(_,i)=>{
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth()-(11-i));
+
+  const key = d.getFullYear()+'-'+
+    String(d.getMonth()+1).padStart(2,'0');
+
+  const monthTx = tx.filter(t =>
+    String(t.transaction_date || '').slice(0,7) === key
+  );
+
+  return {
+    label:d.toLocaleDateString('id-ID',{
+      month:'short',
+      year:'2-digit'
+    }),
+    income:monthTx
+      .filter(t=>t.type==='income')
+      .reduce((sum,t)=>sum+Number(t.amount||0),0),
+    expense:monthTx
+      .filter(t=>t.type==='expense')
+      .reduce((sum,t)=>sum+Number(t.amount||0),0)
+  };
+});
+
+const maxMonthlyValue = Math.max(
+  ...monthlyTotals.flatMap(m=>[m.income,m.expense]),
+  1
+);
     return <>
       <div className="stats" style={{marginTop:'20px'}}>
         <div className="panel">
@@ -652,7 +681,53 @@ const categoryTotals = cats
     </div>
   </div>
 </div>
-      <h3 style={{marginTop:'25px'}}>Pengeluaran Berdasarkan Kategori</h3>
+     <h3 style={{marginTop:'25px'}}>Tren Keuangan 12 Bulan Terakhir</h3>
+
+<div style={{marginTop:'18px'}}>
+  <div style={{
+    display:'flex',
+    gap:'18px',
+    marginBottom:'15px',
+    flexWrap:'wrap'
+  }}>
+    <span style={{color:'#16a34a'}}>● Pemasukan</span>
+    <span style={{color:'#dc2626'}}>● Pengeluaran</span>
+  </div>
+
+  {monthlyTotals.map((m,i)=>(
+    <div key={i} style={{marginBottom:'16px'}}>
+      <b className="tiny">{m.label}</b>
+
+      <div style={{
+        display:'flex',
+        flexDirection:'column',
+        gap:'5px',
+        marginTop:'6px'
+      }}>
+        <div style={{
+          width:`${m.income/maxMonthlyValue*100}%`,
+          minWidth:m.income>0?'3px':'0',
+          height:'12px',
+          background:'#16a34a',
+          borderRadius:'5px'
+        }}/>
+
+        <div style={{
+          width:`${m.expense/maxMonthlyValue*100}%`,
+          minWidth:m.expense>0?'3px':'0',
+          height:'12px',
+          background:'#dc2626',
+          borderRadius:'5px'
+        }}/>
+      </div>
+
+      <div className="muted tiny" style={{marginTop:'4px'}}>
+        Masuk: {rupiah(m.income)} · Keluar: {rupiah(m.expense)}
+      </div>
+    </div>
+  ))}
+</div>
+     <h3 style={{marginTop:'25px'}}>Pengeluaran Berdasarkan Kategori</h3>
 
       {categoryTotals.length===0
         ? <p className="muted">Belum ada data pengeluaran.</p>
