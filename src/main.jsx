@@ -94,8 +94,36 @@ async function load() {
 }
  useEffect(()=>{load()},[session]);
 
- async function login(e){e.preventDefault();if(!sb)return;if(authMode==='signup'){let{error}=await sb.auth.signUp({email,password});if(error)notify(error.message);else notify('Pendaftaran berhasil. Periksa email untuk verifikasi.')}else{let{error}=await sb.auth.signInWithPassword({email,password});if(error)notify(error.message)}}
+async function login(e) {
+  e.preventDefault();
 
+  if (!sb) return;
+
+  if (authMode === 'signup') {
+    let { error } = await sb.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) notify(error.message);
+    else notify('Pendaftaran berhasil. Periksa email untuk verifikasi.');
+
+  } else {
+    const loginId = String(email || '').trim().toLowerCase();
+
+    const loginEmail = loginId.includes('@')
+      ? loginId
+      : `${loginId}@users.financepro.invalid`;
+
+    let { error } = await sb.auth.signInWithPassword({
+      email: loginEmail,
+      password
+    });
+
+    if (error) notify(error.message);
+  }
+}
+ 
 async function saveTx(e) {
   e.preventDefault();
 
