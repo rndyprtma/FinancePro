@@ -384,6 +384,38 @@ const open=(m,extra={})=>{
   });
   setModal(m);
 };
+ 
+const editTx = (t) => {
+  open('editTx', {
+    date: t.transaction_date,
+    amount: t.amount,
+    description: t.description || '',
+    type: t.type,
+    category_id: t.category_id || '',
+    bank_id: t.bank_id || ''
+  });
+};
+
+const deleteTx = async (t) => {
+  const confirmDelete = window.confirm(
+    'Yakin ingin menghapus transaksi ini? Saldo rekening akan disesuaikan otomatis.'
+  );
+
+  if (!confirmDelete) return;
+
+  const { error } = await sb
+    .from('transactions')
+    .delete()
+    .eq('id', t.id);
+
+  if (error) {
+    notify('Gagal menghapus transaksi: ' + error.message);
+  } else {
+    await load();
+    notify('Transaksi berhasil dihapus.');
+  }
+};
+
  if(authLoading)return <div className="center">Memuat FinancePro…</div>;
  if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan perusahaan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button><button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}</div></div>;
  const nav=[['dashboard','Dashboard',LayoutDashboard],['transactions','Transaksi',ArrowLeftRight],['transfer','Pindah Dana',ArrowRightLeft],['banks','Rekening Bank',Landmark],['settings','Pengaturan',Settings]];
@@ -396,7 +428,8 @@ const open=(m,extra={})=>{
   <option value="">Pilih {label.toLowerCase()}</option>
   {opts.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
 </select>:<input type={type} value={form[name]??''} onChange={e=>setForm({...form,[name]:e.target.value})} required/>}</label>;
- const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kind==='tx'?['Tanggal','Keterangan','Kategori','Bank','Jenis','Nominal']:kind==='transfer'?['Tanggal','Dari','Ke','Catatan','Nominal']:['Nama','Nomor rekening','Saldo']).map(x=><th>{x}</th>)}</tr></thead><tbody>{rows.map(t=><tr>{kind==='tx'?<><td>{t.transaction_date}</td><td>{t.description}</td><td>{t.categories?.name||'—'}</td><td>{t.banks?.name||'—'}</td><td><span className={'tag '+t.type}>{t.type==='income'?'Pemasukan':'Pengeluaran'}</span></td><td className={t.type}>{money(t.amount)}</td></>:kind==='transfer'?<><td>{t.transfer_date}</td><td>{t.from_bank?.name}</td><td>{t.to_bank?.name}</td><td>{t.note}</td><td>{money(t.amount)}</td></>:<><td>{t.name}</td><td>{t.account_number||'—'}</td><td>{money(t.balance)}</td></>}</tr>)}</tbody></table>{!rows.length&&<p className="empty">Belum ada data.</p>}</div>;
+
+const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kind==='tx'?['Tanggal','Keterangan','Kategori','Bank','Jenis','Nominal','Aksi']:kind==='transfer'?['Tanggal','Dari','Ke','Catatan','Nominal']:['Nama','Nomor rekening','Saldo']).map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{rows.map(t=><tr key={t.id}>{kind==='tx'?<><td>{t.transaction_date}</td><td>{t.description}</td><td>{t.categories?.name||'—'}</td><td>{t.banks?.name||'—'}</td><td><span className={'tag '+t.type}>{t.type==='income'?'Pemasukan':'Pengeluaran'}</span></td><td className={t.type}>{money(t.amount)}</td><td><div className="actions"><button type="button" onClick={()=>editTx(t)}>Edit</button><button type="button" className="danger" onClick={()=>deleteTx(t)}>Hapus</button></div></td></>:kind==='transfer'?<><td>{t.transfer_date}</td><td>{t.from_bank?.name}</td><td>{t.to_bank?.name}</td><td>{t.note}</td><td>{money(t.amount)}</td></>:<><td>{t.name}</td><td>{t.account_number||'—'}</td><td>{money(t.balance)}</td></>}</tr>)}</tbody></table>{!rows.length&&<p className="empty">Belum ada data.</p>}</div>;
  return <div className={dark?'app dark':'app light'}><aside className="sidebar"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav.map(([id,n,I])=><button className={page===id?'nav active':'nav'} onClick={()=>setPage(id)}><I size={17}/>{n}</button>)}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main"><header><div><small className="eyebrow">FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
  {error&&<div className="notice" onClick={()=>setError('')}>{error}　×</div>}{loading&&<p className="muted">Memuat data…</p>}
  {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b><div><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Bulan ini</option><option value="last">Bulan lalu</option><option value="year">Tahun ini</option><option value="all">Semua tahun terpilih</option></select><select value={year} onChange={e=>setYear(e.target.value)}>{[year,year-1,year-2].map(y=><option>{y}</option>)}</select></div></div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff12"/><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar dataKey="income" name="Pemasukan" fill="#35d6a0" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Pengeluaran" fill="#fb858f" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel"><h3>Transaksi Terakhir</h3>{table(tx.slice(0,8))}</div></>}
