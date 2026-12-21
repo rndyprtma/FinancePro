@@ -203,3 +203,101 @@
   background-size: 250% 100%;
   animation: glossyShine 5s ease-in-out infinite;
 }
+
+/* FINANCEPRO COLOR THEMES */
+
+/* Ocean Blue */
+.theme-ocean {
+  --theme-accent: #38bdf8;
+  --theme-deep: #10283f;
+  --theme-mid: #173b57;
+  --theme-line: #31536d;
+}
+
+/* Emerald */
+.theme-emerald {
+  --theme-accent: #34d399;
+  --theme-deep: #10382f;
+  --theme-mid: #174b3e;
+  --theme-line: #286653;
+}
+
+/* Royal Purple */
+.theme-purple {
+  --theme-accent: #a78bfa;
+  --theme-deep: #2a2045;
+  --theme-mid: #3a2b5c;
+  --theme-line: #57427e;
+}
+
+/* Rose */
+.theme-rose {
+  --theme-accent: #fb859f;
+  --theme-deep: #3b2430;
+  --theme-mid: #533044;
+  --theme-line: #75445a;
+}
+
+/* Luxury Gold */
+.theme-gold {
+  --theme-accent: #fbbf24;
+  --theme-deep: #3c301b;
+  --theme-mid: #554322;
+  --theme-line: #796034;
+}
+
+/* Slate */
+.theme-slate {
+  --theme-accent: #90a4ae;
+  --theme-deep: #263238;
+  --theme-mid: #37474f;
+  --theme-line: #546e7a;
+}
+
+/* Apply selected theme */
+.app[class*="theme-"] .sidebar {
+  background: linear-gradient(
+    160deg,
+    var(--theme-mid),
+    var(--theme-deep)
+  );
+  border-color: var(--theme-line);
+}
+
+.app[class*="theme-"] .brandicon {
+  background: linear-gradient(
+    140deg,
+    var(--theme-accent),
+    var(--theme-mid)
+  );
+}
+
+.app[class*="theme-"] .brand b span,
+.app[class*="theme-"] .nav.active,
+.app[class*="theme-"] .nav:hover {
+  color: var(--theme-accent);
+}
+
+.app[class*="theme-"] .nav.active,
+.app[class*="theme-"] .nav:hover {
+  background: var(--theme-deep);
+  border-color: var(--theme-line);
+}
+
+.app[class*="theme-"] .primary {
+  background: linear-gradient(
+    120deg,
+    var(--theme-accent),
+    var(--theme-mid)
+  );
+  color: #ffffff;
+}
+
+.app[class*="theme-"] .panel,
+.app[class*="theme-"] .stat {
+  border-color: var(--theme-line);
+}
+
+.app[class*="theme-"] .staticon {
+  color: var(--theme-accent);
+}
