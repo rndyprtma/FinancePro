@@ -169,9 +169,70 @@ async function saveTx(e) {
 }
  async function saveTransfer(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0||form.from_bank_id===form.to_bank_id)return notify('Periksa nominal dan rekening');let{error}=await sb.rpc('make_bank_transfer',{p_from_bank_id:form.from_bank_id,p_to_bank_id:form.to_bank_id,p_amount:amount,p_transfer_date:form.date,p_note:form.note});if(error)notify(error.message);else{setModal('');load()}}
 
-async function saveBank(e) {
+async function saveTx(e) {
   e.preventDefault();
 
+  const amount = Number(form.amount);
+
+  if (!amount || amount <= 0) {
+    return notify('Nominal harus lebih dari nol');
+  }
+
+  if (!form.bank_id) {
+    return notify('Silakan pilih rekening bank.');
+  }
+
+  if (!form.category_id) {
+    return notify('Silakan pilih kategori.');
+  }
+
+  const bank = banks.find(b => b.id === form.bank_id);
+
+  if (!bank) {
+    return notify('Rekening bank tidak ditemukan.');
+  }
+
+  if (form.type === 'expense' && Number(bank.balance) < amount) {
+    return notify('Saldo rekening tidak mencukupi');
+  }
+
+  const { error } = await sb
+    .from('transactions')
+    .insert({
+      transaction_date: form.date,
+      description: form.description,
+      amount,
+      type: form.type,
+      bank_id: form.bank_id,
+      category_id: form.category_id
+    });
+
+  if (error) {
+    notify(
+      'Gagal menyimpan: ' +
+      error.message +
+      ' | Detail: ' +
+      (error.details || '-') +
+      ' | Kode: ' +
+      (error.code || '-')
+    );
+  } else {
+    setModal('');
+    setForm({
+      date: today(),
+      amount: '',
+      description: '',
+      category_id: '',
+      bank_id: ''
+    });
+    load();
+    notify('Transaksi berhasil disimpan.');
+  }
+}
+
+
+async function saveBank(e) {
+  e.preventDefault();
   const name = (form.name || '').trim();
   const account_number = (form.account_number || '').trim();
 
