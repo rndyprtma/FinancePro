@@ -343,31 +343,47 @@
   margin-top: 5px;
   white-space: nowrap;
   text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-  /* PERJELAS SIDEBAR PADA LIGHT MODE */
+/* SIDEBAR LIGHT MODE - HIGH CONTRAST */
+
+.app.light .sidebar {
+  background: #e2e8f0 !important;
+  border-right: 1px solid #b8c5d4 !important;
+}
 
 .app.light .sidebar .navlabel {
-  color: #334155 !important;
-  font-weight: 800;
+  color: #172033 !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
 }
 
 .app.light .sidebar .nav {
-  color: #26364a !important;
-  font-weight: 650;
+  color: #111827 !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
 }
 
 .app.light .sidebar .nav svg {
-  color: #475569 !important;
+  color: #1e293b !important;
+  stroke-width: 2.5px;
 }
 
 .app.light .sidebar .nav:hover,
 .app.light .sidebar .nav.active {
-  color: #087d60 !important;
-  background: #d2eee4;
-  border-color: #a7d9c8;
+  color: #065f46 !important;
+  background: #bbf7d0 !important;
+  border: 1px solid #6ee7b7 !important;
 }
 
 .app.light .sidebar .nav:hover svg,
 .app.light .sidebar .nav.active svg {
-  color: #087d60 !important;
+  color: #065f46 !important;
 }
+
+.app.light .sidebar .brand b {
+  color: #111827 !important;
+}
+
+.app.light .sidebar .brand small {
+  color: #334155 !important;
+  font-weight: 800 !important;
 }
