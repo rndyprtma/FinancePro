@@ -388,24 +388,29 @@
   color: #334155 !important;
   font-weight: 800 !important;
 }
-/* GLOSSY EFFECT KHUSUS LIGHT MODE */
+/* SOFT GLOSSY LIGHT MODE */
 
 .app.light .panel,
 .app.light .stat {
+  background-color: #ffffff;
   background-image: linear-gradient(
-    110deg,
+    115deg,
     transparent 0%,
-    transparent 38%,
-    rgba(71,85,105,0.025) 48%,
-    rgba(71,85,105,0.09) 50%,
-    rgba(71,85,105,0.025) 52%,
-    transparent 62%,
+    transparent 45%,
+    rgba(255,255,255,0.35) 50%,
+    transparent 55%,
     transparent 100%
-  ) !important;
-  background-size: 250% 100% !important;
-  animation: glossyShine 5s ease-in-out infinite;
+  );
+  background-size: 250% 100%;
+  animation: glossyShine 7s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .app.light .panel,
+  .app.light .stat {
+    animation: none;
+  }
+}
 .app.light .stat::after {
   background: linear-gradient(
     110deg,
