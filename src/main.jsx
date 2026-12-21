@@ -546,6 +546,20 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
 
 {page==='reports'&&<div className="panel">
   <h3>Laporan Keuangan</h3>
+ <div style={{
+  marginTop:'15px',
+  marginBottom:'20px',
+  maxWidth:'250px'
+}}>
+  <label>
+    Pilih Periode Laporan
+    <input
+      type="month"
+      value={reportMonth}
+      onChange={e=>setReportMonth(e.target.value)}
+    />
+  </label>
+</div>
   <p className="muted tiny">Ringkasan keuangan berdasarkan transaksi yang tercatat.</p>
 
   {(() => {
