@@ -343,4 +343,31 @@
   margin-top: 5px;
   white-space: nowrap;
   text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  /* PERJELAS SIDEBAR PADA LIGHT MODE */
+
+.app.light .sidebar .navlabel {
+  color: #334155 !important;
+  font-weight: 800;
+}
+
+.app.light .sidebar .nav {
+  color: #26364a !important;
+  font-weight: 650;
+}
+
+.app.light .sidebar .nav svg {
+  color: #475569 !important;
+}
+
+.app.light .sidebar .nav:hover,
+.app.light .sidebar .nav.active {
+  color: #087d60 !important;
+  background: #d2eee4;
+  border-color: #a7d9c8;
+}
+
+.app.light .sidebar .nav:hover svg,
+.app.light .sidebar .nav.active svg {
+  color: #087d60 !important;
+}
 }
