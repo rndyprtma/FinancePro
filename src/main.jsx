@@ -121,7 +121,6 @@ async function saveTx(e) {
     load();
   }
 }
- else{setModal('');setForm({date:today(),amount:'',description:'',category_id:'',bank_id:''});load()}}
  async function saveTransfer(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0||form.from_bank_id===form.to_bank_id)return notify('Periksa nominal dan rekening');let{error}=await sb.rpc('make_bank_transfer',{p_from_bank_id:form.from_bank_id,p_to_bank_id:form.to_bank_id,p_amount:amount,p_transfer_date:form.date,p_note:form.note});if(error)notify(error.message);else{setModal('');load()}}
 
 async function saveBank(e) {
