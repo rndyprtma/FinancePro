@@ -338,11 +338,21 @@ async function addUser(e) {
     }
   });
 
-  if (error || data?.error) {
-    notify(data?.error || error.message);
-    return;
+if (error || data?.error) {
+  let message = data?.error || error?.message || 'Terjadi kesalahan.';
+
+  if (error?.context) {
+    try {
+      const detail = await error.context.json();
+      message = detail.error || JSON.stringify(detail);
+    } catch (e) {
+      message = error.message;
+    }
   }
 
+  notify(message);
+  return;
+}
   setModal('');
   notify('Pengguna berhasil ditambahkan.');
   await load();
