@@ -301,3 +301,47 @@
 .app[class*="theme-"] .staticon {
   color: var(--theme-accent);
 }
+/* FINANCEPRO BRAND - PREMIUM 3D */
+
+.brand {
+  gap: 12px;
+}
+
+.brandicon {
+  flex-shrink: 0;
+  color: #071321 !important;
+  font-size: 23px;
+  font-weight: 900;
+  text-shadow:
+    0 1px 1px rgba(255,255,255,0.35),
+    0 2px 3px rgba(0,0,0,0.35);
+  box-shadow:
+    0 5px 15px rgba(0,0,0,0.35),
+    inset 0 2px 3px rgba(255,255,255,0.45),
+    inset 0 -3px 5px rgba(0,0,0,0.2);
+}
+
+.app[class*="theme-"] .brand b {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  white-space: nowrap;
+}
+
+.app[class*="theme-"] .brand b span {
+  color: var(--theme-accent);
+  text-shadow: 0 0 10px var(--theme-accent);
+}
+
+.app[class*="theme-"] .brand small {
+  display: block;
+  color: #d0dbea;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-top: 5px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
