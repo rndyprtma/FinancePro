@@ -368,13 +368,14 @@ const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
  async function addUser(e){e.preventDefault();let{error}=await sb.from('profiles').insert({email:form.email,full_name:form.full_name,role:form.role});if(error)notify(error.message);else{setModal('');load()}}
+
 const open=(m,extra={})=>{
   setForm({
     date:today(),
     amount:'',
     description:'',
     type:m==='income'||m==='expense'?m:'',
-    category_id:'',
+    category_id:cats.find(c=>c.type===m)?.id||'',
     bank_id:banks[0]?.id||'',
     from_bank_id:banks[0]?.id||'',
     to_bank_id:banks[1]?.id||'',
