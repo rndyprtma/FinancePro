@@ -432,3 +432,18 @@
     transparent 62%
   );
 }
+/* RESET GLOSSY LIGHT MODE */
+
+.app.light .panel,
+.app.light .stat {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  animation: none !important;
+}
+
+.app.light .stat::after,
+.app.light .bankcard::after {
+  display: none !important;
+  animation: none !important;
+  background: none !important;
+}
