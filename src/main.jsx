@@ -75,8 +75,10 @@ async function load() {
 
  async function login(e){e.preventDefault();if(!sb)return;if(authMode==='signup'){let{error}=await sb.auth.signUp({email,password});if(error)notify(error.message);else notify('Pendaftaran berhasil. Periksa email untuk verifikasi.')}else{let{error}=await sb.auth.signInWithPassword({email,password});if(error)notify(error.message)}}
 
+
 async function saveTx(e) {
   e.preventDefault();
+
   const amount = Number(form.amount);
 
   if (!amount || amount <= 0) {
@@ -100,11 +102,6 @@ async function saveTx(e) {
   if (form.type === 'expense' && Number(bank.balance) < amount) {
     return notify('Saldo rekening tidak mencukupi');
   }
-
-    load();
-    notify('Transaksi berhasil disimpan.');
-  }
-}
 
   const { error } = await sb
     .from('transactions')
@@ -135,7 +132,42 @@ async function saveTx(e) {
       category_id: '',
       bank_id: ''
     });
-    load();
+    await load();
+    notify('Transaksi berhasil disimpan.');
+  }
+}
+
+async function saveTransfer(e) {
+  e.preventDefault();
+
+  const amount = Number(form.amount);
+
+  if (!amount || amount <= 0) {
+    return notify('Nominal transfer harus lebih dari nol.');
+  }
+
+  if (!form.from_bank_id || !form.to_bank_id) {
+    return notify('Silakan pilih rekening asal dan tujuan.');
+  }
+
+  if (form.from_bank_id === form.to_bank_id) {
+    return notify('Rekening asal dan tujuan tidak boleh sama.');
+  }
+
+  const { error } = await sb.rpc('make_bank_transfer', {
+    p_from_bank_id: form.from_bank_id,
+    p_to_bank_id: form.to_bank_id,
+    p_amount: amount,
+    p_transfer_date: form.date,
+    p_note: form.note
+  });
+
+  if (error) {
+    notify('Gagal melakukan transfer: ' + error.message);
+  } else {
+    setModal('');
+    await load();
+    notify('Transfer berhasil dilakukan.');
   }
 }
  async function saveTransfer(e){e.preventDefault();let amount=Number(form.amount);if(!amount||amount<=0||form.from_bank_id===form.to_bank_id)return notify('Periksa nominal dan rekening');let{error}=await sb.rpc('make_bank_transfer',{p_from_bank_id:form.from_bank_id,p_to_bank_id:form.to_bank_id,p_amount:amount,p_transfer_date:form.date,p_note:form.note});if(error)notify(error.message);else{setModal('');load()}}
