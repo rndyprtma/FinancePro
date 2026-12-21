@@ -551,7 +551,77 @@ return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><as
       <Trash2 size={14}/> Hapus
     </button>
   </p>
-)}<button className="secondary" onClick={()=>open('category',{type:'expense'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Pengguna</h3>{users.map(u=><p className="settingrow">{u.full_name||u.email} · {u.role}</p>)}<p className="muted tiny">Pembuatan akun autentikasi dilakukan melalui Supabase Authentication. Profil user dikelola sesuai kebijakan database.</p></div><div className="panel"><h3>Tema Warna</h3><button className="secondary" onClick={()=>setDark(true)}>Dark Glossy</button> <button className="secondary" onClick={()=>setDark(false)}>Light Elegant</button></div></div>}
+)}<button className="secondary" onClick={()=>open('category',{type:'expense'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Pengguna</h3>{users.map(u=><p className="settingrow">{u.full_name||u.email} · {u.role}</p>)}<p className="muted tiny">Pembuatan akun autentikasi dilakukan melalui Supabase Authentication. Profil user dikelola sesuai kebijakan database.</p></div>
+<div className="panel">
+  <h3>Tema Warna</h3>
+  <p className="muted tiny">
+    Pilih warna tampilan FinancePro sesuai selera.
+  </p>
+
+  <div style={{
+    display:'grid',
+    gridTemplateColumns:'repeat(2,minmax(0,1fr))',
+    gap:'10px',
+    marginTop:'18px'
+  }}>
+    {[
+      {id:'ocean',name:'Ocean Blue',color:'#38bdf8'},
+      {id:'emerald',name:'Emerald',color:'#34d399'},
+      {id:'purple',name:'Royal Purple',color:'#a78bfa'},
+      {id:'rose',name:'Rose',color:'#fb859f'},
+      {id:'gold',name:'Luxury Gold',color:'#fbbf24'},
+      {id:'slate',name:'Slate',color:'#90a4ae'}
+    ].map(t=>(
+      <button
+        key={t.id}
+        className="secondary"
+        onClick={()=>setColorTheme(t.id)}
+        style={{
+          display:'flex',
+          alignItems:'center',
+          gap:'9px',
+          justifyContent:'flex-start',
+          border:colorTheme===t.id
+            ? `2px solid ${t.color}`
+            : '1px solid var(--line)',
+          padding:'12px'
+        }}
+      >
+        <span style={{
+          width:'17px',
+          height:'17px',
+          borderRadius:'50%',
+          background:t.color,
+          flexShrink:0
+        }}/>
+        {t.name}
+        {colorTheme===t.id?' ✓':''}
+      </button>
+    ))}
+  </div>
+
+  <div style={{
+    marginTop:'20px',
+    borderTop:'1px solid var(--line)',
+    paddingTop:'15px'
+  }}>
+    <h3>Mode Tampilan</h3>
+    <button
+      className="secondary"
+      onClick={()=>setDark(true)}
+    >
+      Dark Glossy
+    </button>
+    {' '}
+    <button
+      className="secondary"
+      onClick={()=>setDark(false)}
+    >
+      Light Elegant
+    </button>
+  </div>
+</div>
+</div>}
 
 {page==='reports'&&<div className="panel">
   <h3>Laporan Keuangan</h3>
