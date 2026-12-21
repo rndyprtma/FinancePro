@@ -328,7 +328,7 @@ const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:
 async function addUser(e) {
   e.preventDefault();
 
-  const { data, error } = await sb.functions.invoke('manage-users', {
+  const { data, error } = await sb.functions.invoke('manage-users-', {
     body: {
       username: form.username,
       password: form.password,
