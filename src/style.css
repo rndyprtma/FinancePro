@@ -154,3 +154,27 @@
     animation: none;
   }
 }
+
+/* GLOSSY SHINE UNTUK KARTU SALDO */
+.bankcard {
+  position: relative;
+  overflow: hidden;
+}
+
+.bankcard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    110deg,
+    transparent 38%,
+    rgba(255,255,255,0.13) 48%,
+    rgba(255,255,255,0.22) 50%,
+    rgba(255,255,255,0.13) 52%,
+    transparent 62%
+  );
+  background-size: 250% 100%;
+  animation: glossyShine 5s ease-in-out infinite;
+}
