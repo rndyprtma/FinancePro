@@ -563,31 +563,35 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
   <p className="muted tiny">Ringkasan keuangan berdasarkan transaksi yang tercatat.</p>
 
   {(() => {
-    const income = tx
-      .filter(t=>t.type==='income')
-      .reduce((sum,t)=>sum+Number(t.amount||0),0);
+const reportTx = tx.filter(t =>
+  String(t.transaction_date || '').slice(0,7) === reportMonth
+);
 
-    const expense = tx
-      .filter(t=>t.type==='expense')
-      .reduce((sum,t)=>sum+Number(t.amount||0),0);
+const income = reportTx
+  .filter(t=>t.type==='income')
+  .reduce((sum,t)=>sum+Number(t.amount||0),0);
 
+const expense = reportTx
+  .filter(t=>t.type==='expense')
+  .reduce((sum,t)=>sum+Number(t.amount||0),0);
+ 
     const rupiah = n => new Intl.NumberFormat('id-ID',{
       style:'currency',
       currency:'IDR',
       maximumFractionDigits:0
     }).format(n);
 
-    const categoryTotals = cats
-      .filter(c=>c.type==='expense')
-      .map(c=>({
-        name:c.name,
-        total:tx
-          .filter(t=>t.type==='expense'&&t.category_id===c.id)
-          .reduce((sum,t)=>sum+Number(t.amount||0),0)
-      }))
-      .filter(c=>c.total>0)
-      .sort((a,b)=>b.total-a.total);
-
+const categoryTotals = cats
+  .filter(c=>c.type==='expense')
+  .map(c=>({
+    name:c.name,
+    total:reportTx
+      .filter(t=>t.type==='expense'&&t.category_id===c.id)
+      .reduce((sum,t)=>sum+Number(t.amount||0),0)
+  }))
+  .filter(c=>c.total>0)
+  .sort((a,b)=>b.total-a.total);
+ 
     return <>
       <div className="stats" style={{marginTop:'20px'}}>
         <div className="panel">
