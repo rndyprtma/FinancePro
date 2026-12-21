@@ -164,13 +164,20 @@ async function saveTransfer(e) {
     notify('Transfer berhasil dilakukan.');
   }
 }
+
 async function saveBank(e) {
   e.preventDefault();
+
   const name = (form.name || '').trim();
-  const account_number = (form.account_number || '').trim();
+  const initial_balance = Number(form.initial_balance || 0);
 
   if (!name) {
     notify('Nama bank wajib diisi.');
+    return;
+  }
+
+  if (!Number.isFinite(initial_balance) || initial_balance < 0) {
+    notify('Saldo awal tidak valid.');
     return;
   }
 
@@ -185,8 +192,8 @@ async function saveBank(e) {
 
   const { error } = await sb.from('banks').insert({
     name,
-    account_number,
-    balance: Number(form.balance || 0)
+    initial_balance,
+    balance: initial_balance
   });
 
   if (error) {
@@ -194,11 +201,10 @@ async function saveBank(e) {
   } else {
     setModal('');
     notify('Rekening bank berhasil ditambahkan.');
-    load();
+    await load();
   }
 }
-
-
+ 
 async function saveCat(e) {
   e.preventDefault();
 
@@ -380,7 +386,17 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
     {banks.map(b=>
       <div className="bankcard" key={b.id}>
         <Landmark/>
-        <h3>{b.name}</h3>
+       <div style={{
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: '8px'
+}}>
+  <h3>{b.name}</h3>
+  <small style={{fontSize:'11px', color:'#aab8cc'}}>
+    Saldo Awal: {money(b.initial_balance)}
+  </small>
+</div>
         <small>{b.account_number}</small>
         <h2>{money(b.balance)}</h2>
 
@@ -441,7 +457,7 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
 </>}
 {modal==='bank'&&<>
   {field('Nama bank','name')}
-  {field('Saldo awal (Rp)','balance','number')}
+{field('Saldo awal (Rp)','initial_balance','number')}
 </>}
   {modal==='category'&&<>
   {field('Nama kategori','name')}
