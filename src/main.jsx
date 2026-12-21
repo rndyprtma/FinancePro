@@ -621,7 +621,71 @@ const maxMonthlyValue = Math.max(
   ...monthlyTotals.flatMap(m=>[m.income,m.expense]),
   1
 );
+ const exportExcel = () => {
+  const rows = reportTx.map(t => {
+    const category = cats.find(c => c.id === t.category_id);
+    const bank = banks.find(b => b.id === t.bank_id);
+
+    return `
+      <tr>
+        <td>${t.transaction_date || ''}</td>
+        <td>${t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</td>
+        <td>${category?.name || '-'}</td>
+        <td>${bank?.name || '-'}</td>
+        <td>${Number(t.amount || 0)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const html = `
+    <html>
+    <head><meta charset="UTF-8"></head>
+    <body>
+      <h2>Laporan Keuangan FinancePro</h2>
+      <p>Periode: ${reportMonth}</p>
+      <p>Total Pemasukan: ${income}</p>
+      <p>Total Pengeluaran: ${expense}</p>
+      <table border="1">
+        <tr>
+          <th>Tanggal</th>
+          <th>Jenis</th>
+          <th>Kategori</th>
+          <th>Rekening</th>
+          <th>Nominal</th>
+        </tr>
+        ${rows}
+      </table>
+    </body>
+    </html>
+  `;
+
+  const blob = new Blob([html], {
+    type: 'application/vnd.ms-excel'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = `Laporan-FinancePro-${reportMonth}.xls`;
+  a.click();
+
+  URL.revokeObjectURL(url);
+};
     return <>
+     <div style={{
+  display:'flex',
+  justifyContent:'flex-end',
+  marginBottom:'15px'
+}}>
+  <button
+    className="primary"
+    onClick={exportExcel}
+  >
+    <Download size={16}/>
+    Export Excel
+  </button>
+</div>
       <div className="stats" style={{marginTop:'20px'}}>
         <div className="panel">
           <p className="muted tiny">Total Pemasukan</p>
