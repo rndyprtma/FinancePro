@@ -75,8 +75,8 @@ async function load() {
  async function login(e){e.preventDefault();if(!sb)return;if(authMode==='signup'){let{error}=await sb.auth.signUp({email,password});if(error)notify(error.message);else notify('Pendaftaran berhasil. Periksa email untuk verifikasi.')}else{let{error}=await sb.auth.signInWithPassword({email,password});if(error)notify(error.message)}}
 
 
+async function saveTx(e) {
   e.preventDefault();
-
   const amount = Number(form.amount);
 
   if (!amount || amount <= 0) {
