@@ -134,10 +134,6 @@ async function saveTx(e) {
     notify('Transaksi berhasil disimpan.');
   }
 }
-  e.preventDefault();
-
-  let amount = Number(form.amount);
-
   if (!amount || amount <= 0) {
     return notify('Nominal harus lebih dari nol');
   }
