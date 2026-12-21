@@ -313,14 +313,13 @@
   font-size: 23px;
   font-weight: 900;
   text-shadow:
-    0 1px 1px rgba(255,255,255,0.35),
-    0 2px 3px rgba(0,0,0,0.35);
+    0 1px 1px rgba(255,255,255,0.15),
+    0 2px 3px rgba(0,0,0,0.25);
   box-shadow:
-    0 5px 15px rgba(0,0,0,0.35),
-    inset 0 2px 3px rgba(255,255,255,0.45),
-    inset 0 -3px 5px rgba(0,0,0,0.2);
+    0 4px 12px rgba(0,0,0,0.22),
+    inset 0 1px 2px rgba(255,255,255,0.20),
+    inset 0 -2px 4px rgba(0,0,0,0.15);
 }
-
 .app[class*="theme-"] .brand b {
   color: #ffffff;
   font-size: 15px;
@@ -332,7 +331,7 @@
 
 .app[class*="theme-"] .brand b span {
   color: var(--theme-accent);
-  text-shadow: 0 0 10px var(--theme-accent);
+  text-shadow: 0 0 3px var(--theme-accent);
 }
 
 .app[class*="theme-"] .brand small {
