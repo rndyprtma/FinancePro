@@ -33,7 +33,11 @@ const [modal,setModal]=useState(''),[form,setForm]=useState({
     settings:false,
     users:false
   }
-}); const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authMode,setAuthMode]=useState('login');
+});
+ const [reportMonth,setReportMonth]=useState(
+  new Date().toISOString().slice(0,7)
+);
+ const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authMode,setAuthMode]=useState('login');
  const notify=m=>setError(m);
  useEffect(()=>{
   localStorage.setItem('financepro-theme',dark?'dark':'light');
