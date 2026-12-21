@@ -671,10 +671,121 @@ const maxMonthlyValue = Math.max(
 
   URL.revokeObjectURL(url);
 };
+ const exportPDF = () => {
+  const printWindow = window.open('', '_blank');
+
+  if (!printWindow) {
+    notify('Izinkan pop-up browser untuk mencetak laporan.');
+    return;
+  }
+
+  const rows = reportTx.map(t => {
+    const category = cats.find(c => c.id === t.category_id);
+    const bank = banks.find(b => b.id === t.bank_id);
+
+    return `
+      <tr>
+        <td>${t.transaction_date || '-'}</td>
+        <td>${t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</td>
+        <td>${category?.name || '-'}</td>
+        <td>${bank?.name || '-'}</td>
+        <td style="text-align:right">
+          ${Number(t.amount || 0).toLocaleString('id-ID')}
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Laporan FinancePro</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 30px;
+          color: #222;
+        }
+        h1 { color: #16a34a; }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+        }
+        th, td {
+          border: 1px solid #ddd;
+          padding: 9px;
+          font-size: 12px;
+        }
+        th {
+          background: #eee;
+        }
+        .summary {
+          margin: 20px 0;
+          line-height: 1.8;
+        }
+        @media print {
+          button { display: none; }
+        }
+      </style>
+    </head>
+    <body>
+      <h1>FinancePro</h1>
+      <h2>Laporan Keuangan</h2>
+      <p>Periode: ${reportMonth}</p>
+
+      <div class="summary">
+        <b>Total Pemasukan:</b>
+        Rp ${income.toLocaleString('id-ID')}<br>
+
+        <b>Total Pengeluaran:</b>
+        Rp ${expense.toLocaleString('id-ID')}<br>
+
+        <b>Selisih Bersih:</b>
+        Rp ${(income-expense).toLocaleString('id-ID')}
+      </div>
+
+      <h3>Rincian Transaksi</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Jenis</th>
+            <th>Kategori</th>
+            <th>Rekening</th>
+            <th>Nominal (Rp)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows || '<tr><td colspan="5">Tidak ada transaksi.</td></tr>'}
+        </tbody>
+      </table>
+
+      <script>
+        window.onload = function() {
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+};
     return <>
      <div style={{
   display:'flex',
   justifyContent:'flex-end',
+  marginBottom:'15px'
+}}>
+<div style={{
+  display:'flex',
+  justifyContent:'flex-end',
+  gap:'10px',
+  flexWrap:'wrap',
   marginBottom:'15px'
 }}>
   <button
@@ -684,7 +795,16 @@ const maxMonthlyValue = Math.max(
     <LockKeyhole size={16}/>
     Export Excel
   </button>
+
+  <button
+    className="primary"
+    onClick={exportPDF}
+  >
+    <LockKeyhole size={16}/>
+    Export PDF
+  </button>
 </div>
+     </div>
       <div className="stats" style={{marginTop:'20px'}}>
         <div className="panel">
           <p className="muted tiny">Total Pemasukan</p>
