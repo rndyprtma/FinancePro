@@ -11,8 +11,29 @@ const today=()=>new Date().toISOString().slice(0,10);
 function App(){
  const [session,setSession]=useState(null),[authLoading,setAuthLoading]=useState(true),[page,setPage]=useState('dashboard'),[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),[period,setPeriod]=useState('month'),[year,setYear]=useState(new Date().getFullYear());
  const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
- const [modal,setModal]=useState(''),[form,setForm]=useState({date:today(),amount:'',description:'',category_id:'',bank_id:'',from_bank_id:'',to_bank_id:'',note:''});
- const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authMode,setAuthMode]=useState('login');
+const [modal,setModal]=useState(''),[form,setForm]=useState({
+  date:today(),
+  amount:'',
+  description:'',
+  category_id:'',
+  bank_id:'',
+  from_bank_id:'',
+  to_bank_id:'',
+  note:'',
+  username:'',
+  password:'',
+  full_name:'',
+  role:'finance',
+  permissions:{
+    dashboard:true,
+    banks:false,
+    transactions:false,
+    transfers:false,
+    reports:false,
+    settings:false,
+    users:false
+  }
+}); const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authMode,setAuthMode]=useState('login');
  const notify=m=>setError(m);
  useEffect(()=>{
   localStorage.setItem('financepro-theme',dark?'dark':'light');
@@ -303,7 +324,29 @@ async function deleteCat(id, name) {
 const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:00:00');if(d.getFullYear()!==Number(year))return false;if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;if(period==='last'){let d0=new Date();d0.setMonth(d0.getMonth()-1);return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear()}return true}),[tx,period,year]);
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
- async function addUser(e){e.preventDefault();let{error}=await sb.from('profiles').insert({email:form.email,full_name:form.full_name,role:form.role});if(error)notify(error.message);else{setModal('');load()}}
+
+async function addUser(e) {
+  e.preventDefault();
+
+  const { data, error } = await sb.functions.invoke('manage-users', {
+    body: {
+      username: form.username,
+      password: form.password,
+      full_name: form.full_name,
+      role: form.role,
+      permissions: form.permissions || {}
+    }
+  });
+
+  if (error || data?.error) {
+    notify(data?.error || error.message);
+    return;
+  }
+
+  setModal('');
+  notify('Pengguna berhasil ditambahkan.');
+  await load();
+}
 
 const open=(m,extra={})=>{
   setForm({
@@ -356,7 +399,15 @@ const deleteTx = async (t) => {
 
  if(authLoading)return <div className="center">Memuat FinancePro…</div>;
  if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan perusahaan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button><button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}</div></div>;
- const nav=[['dashboard','Dashboard',LayoutDashboard],['transactions','Transaksi',ArrowLeftRight],['transfer','Pindah Dana',ArrowRightLeft],['banks','Rekening Bank',Landmark],['settings','Pengaturan',Settings]];
+const nav=[
+  ['dashboard','Dashboard',LayoutDashboard],
+  ['transactions','Transaksi',ArrowLeftRight],
+  ['transfers','Pindah Dana',ArrowRightLeft],
+  ['banks','Rekening Bank',Landmark],
+  ['reports','Laporan',TrendingUp],
+  ['settings','Pengaturan',Settings],
+  ['users','Manajemen Pengguna',Users]
+];
  const title=nav.find(n=>n[0]===page)?.[1]||'Dashboard';
  const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select
   value={form[name]||''}
@@ -368,7 +419,23 @@ const deleteTx = async (t) => {
 </select>:<input type={type} value={form[name]??''} onChange={e=>setForm({...form,[name]:e.target.value})} required/>}</label>;
 
 const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kind==='tx'?['Tanggal','Keterangan','Kategori','Bank','Jenis','Nominal','Aksi']:kind==='transfer'?['Tanggal','Dari','Ke','Catatan','Nominal']:['Nama','Nomor rekening','Saldo']).map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{rows.map(t=><tr key={t.id}>{kind==='tx'?<><td>{t.transaction_date}</td><td>{t.description}</td><td>{t.categories?.name||'—'}</td><td>{t.banks?.name||'—'}</td><td><span className={'tag '+t.type}>{t.type==='income'?'Pemasukan':'Pengeluaran'}</span></td><td className={t.type}>{money(t.amount)}</td><td><div className="actions"><button type="button" onClick={()=>editTx(t)}>Edit</button><button type="button" className="danger" onClick={()=>deleteTx(t)}>Hapus</button></div></td></>:kind==='transfer'?<><td>{t.transfer_date}</td><td>{t.from_bank?.name}</td><td>{t.to_bank?.name}</td><td>{t.note}</td><td>{money(t.amount)}</td></>:<><td>{t.name}</td><td>{t.account_number||'—'}</td><td>{money(t.balance)}</td></>}</tr>)}</tbody></table>{!rows.length&&<p className="empty">Belum ada data.</p>}</div>;
- return <div className={dark?'app dark':'app light'}><aside className="sidebar"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav.map(([id,n,I])=><button className={page===id?'nav active':'nav'} onClick={()=>setPage(id)}><I size={17}/>{n}</button>)}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main"><header><div><small className="eyebrow">FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
+ return <div className={dark?'app dark':'app light'}><aside className="sidebar"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav
+  .filter(([id]) => {
+    const profile = users.find(u => u.id === session?.user?.id);
+
+    return profile?.role === 'owner' ||
+      profile?.permissions?.[id] === true;
+  })
+  .map(([id,n,I]) => (
+    <button
+      key={id}
+      className={page===id?'nav active':'nav'}
+      onClick={()=>setPage(id)}
+    >
+      <I size={17}/>
+      {n}
+    </button>
+  ))}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main"><header><div><small className="eyebrow">FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
  {error&&<div className="notice" onClick={()=>setError('')}>{error}　×</div>}{loading&&<p className="muted">Memuat data…</p>}
  {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b><div><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Bulan ini</option><option value="last">Bulan lalu</option><option value="year">Tahun ini</option><option value="all">Semua tahun terpilih</option></select><select value={year} onChange={e=>setYear(e.target.value)}>{[year,year-1,year-2].map(y=><option>{y}</option>)}</select></div></div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><CartesianGrid strokeDasharray="3 3" stroke="#ffffff12"/><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar dataKey="income" name="Pemasukan" fill="#35d6a0" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Pengeluaran" fill="#fb858f" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel"><h3>Transaksi Terakhir</h3>{table(tx.slice(0,8))}</div></>}
  {page==='transactions'&&<div className="panel"><div className="panelhead"><h3>Daftar Transaksi</h3><div><button className="secondary" onClick={()=>open('expense',{type:'expense'})}>− Pengeluaran</button><button className="primary" onClick={()=>open('income',{type:'income'})}>＋ Pemasukan</button></div></div>{table(tx)}</div>}
@@ -464,7 +531,62 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
   <p className="muted tiny">
     Kategori {form.type==='income'?'pemasukan':'pengeluaran'}
   </p>
-</>}{modal==='user'&&<>{field('Nama','full_name')}{field('Email','email','email')}{field('Role','role','text',[{value:'admin',label:'Admin'},{value:'finance',label:'Staff Keuangan'},{value:'viewer',label:'Viewer'}])}</>}<button type="submit" className="primary wide">
+
+{modal==='user'&&<>
+  {field('Nama lengkap','full_name')}
+  {field('Username','username')}
+  {field('Password','password','password')}
+  {field('Role','role','text',[
+    {value:'admin',label:'Admin'},
+    {value:'finance',label:'Staff Keuangan'},
+    {value:'viewer',label:'Viewer'}
+  ])}
+
+  <div style={{marginTop:'15px'}}>
+    <b>Hak Akses Pengguna</b>
+    <p className="muted tiny">Centang fitur yang boleh diakses.</p>
+
+    {[
+      ['dashboard','Dashboard'],
+      ['banks','Rekening Bank'],
+      ['transactions','Transaksi'],
+      ['transfers','Transfer'],
+      ['reports','Laporan'],
+      ['settings','Pengaturan'],
+      ['users','Manajemen Pengguna']
+    ].map(([key,label])=>(
+      <label key={key} style={{
+        display:'flex',
+        alignItems:'center',
+        gap:'10px',
+        marginTop:'10px'
+      }}>
+        <input
+          type="checkbox"
+          checked={!!form.permissions?.[key]}
+          onChange={e=>setForm({
+            ...form,
+            permissions:{
+              ...form.permissions,
+              [key]:e.target.checked
+            }
+          })}
+          style={{width:'16px',height:'16px'}}
+        />
+        {label}
+      </label>
+    ))}
+  </div>
+</>}
+  {field('Nama lengkap','full_name')}
+  {field('Username','username')}
+  {field('Password','password','password')}
+  {field('Role','role','text',[
+    {value:'admin',label:'Admin'},
+    {value:'finance',label:'Staff Keuangan'},
+    {value:'viewer',label:'Viewer'}
+  ])}
+</>}<button type="submit" className="primary wide">
   Simpan
 </button></form></div>}
  </div>
