@@ -103,8 +103,8 @@ async function saveTx(e) {
 
   let result;
 
-  if (modal === 'editTx') {
-    result = await sb
+if (form.id) {
+ result = await sb
       .from('transactions')
       .update(data)
       .eq('id', form.id);
@@ -132,7 +132,9 @@ async function saveTransfer(e) {
   e.preventDefault();
 
   const amount = Number(form.amount);
-
+if (modal === 'editTx' && !form.id) {
+  return notify('ID transaksi tidak ditemukan. Perubahan dibatalkan.');
+}
   if (!amount || amount <= 0) {
     return notify('Nominal transfer harus lebih dari nol.');
   }
