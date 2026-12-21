@@ -375,7 +375,7 @@ const open=(m,extra={})=>{
     amount:'',
     description:'',
     type:m==='income'||m==='expense'?m:'',
-    category_id:cats.find(c=>c.type===m)?.id||'',
+    category_id:'',
     bank_id:banks[0]?.id||'',
     from_bank_id:banks[0]?.id||'',
     to_bank_id:banks[1]?.id||'',
@@ -388,7 +388,14 @@ const open=(m,extra={})=>{
  if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan perusahaan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button><button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}</div></div>;
  const nav=[['dashboard','Dashboard',LayoutDashboard],['transactions','Transaksi',ArrowLeftRight],['transfer','Pindah Dana',ArrowRightLeft],['banks','Rekening Bank',Landmark],['settings','Pengaturan',Settings]];
  const title=nav.find(n=>n[0]===page)?.[1]||'Dashboard';
- const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select value={form[name]||''} onChange={e=>setForm({...form,[name]:e.target.value})} required>{opts.map(o=><option value={o.value}>{o.label}</option>)}</select>:<input type={type} value={form[name]??''} onChange={e=>setForm({...form,[name]:e.target.value})} required/>}</label>;
+ const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select
+  value={form[name]||''}
+  onChange={e=>setForm({...form,[name]:e.target.value})}
+  required
+>
+  <option value="">Pilih {label.toLowerCase()}</option>
+  {opts.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
+</select>:<input type={type} value={form[name]??''} onChange={e=>setForm({...form,[name]:e.target.value})} required/>}</label>;
  const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kind==='tx'?['Tanggal','Keterangan','Kategori','Bank','Jenis','Nominal']:kind==='transfer'?['Tanggal','Dari','Ke','Catatan','Nominal']:['Nama','Nomor rekening','Saldo']).map(x=><th>{x}</th>)}</tr></thead><tbody>{rows.map(t=><tr>{kind==='tx'?<><td>{t.transaction_date}</td><td>{t.description}</td><td>{t.categories?.name||'—'}</td><td>{t.banks?.name||'—'}</td><td><span className={'tag '+t.type}>{t.type==='income'?'Pemasukan':'Pengeluaran'}</span></td><td className={t.type}>{money(t.amount)}</td></>:kind==='transfer'?<><td>{t.transfer_date}</td><td>{t.from_bank?.name}</td><td>{t.to_bank?.name}</td><td>{t.note}</td><td>{money(t.amount)}</td></>:<><td>{t.name}</td><td>{t.account_number||'—'}</td><td>{money(t.balance)}</td></>}</tr>)}</tbody></table>{!rows.length&&<p className="empty">Belum ada data.</p>}</div>;
  return <div className={dark?'app dark':'app light'}><aside className="sidebar"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav.map(([id,n,I])=><button className={page===id?'nav active':'nav'} onClick={()=>setPage(id)}><I size={17}/>{n}</button>)}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main"><header><div><small className="eyebrow">FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
  {error&&<div className="notice" onClick={()=>setError('')}>{error}　×</div>}{loading&&<p className="muted">Memuat data…</p>}
