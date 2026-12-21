@@ -178,3 +178,28 @@
   background-size: 250% 100%;
   animation: glossyShine 5s ease-in-out infinite;
 }
+
+/* GLOSSY SHINE UNTUK RINGKASAN DASHBOARD */
+.stat {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.stat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 38%,
+    rgba(255,255,255,0.10) 48%,
+    rgba(255,255,255,0.24) 50%,
+    rgba(255,255,255,0.10) 52%,
+    transparent 62%
+  );
+  background-size: 250% 100%;
+  animation: glossyShine 5s ease-in-out infinite;
+}
