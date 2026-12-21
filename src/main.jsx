@@ -501,6 +501,42 @@ const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kin
     </button>
   </p>
 )}<button className="secondary" onClick={()=>open('category',{type:'expense'})}>＋ Tambah Kategori</button></div><div className="panel"><h3>Pengguna</h3>{users.map(u=><p className="settingrow">{u.full_name||u.email} · {u.role}</p>)}<p className="muted tiny">Pembuatan akun autentikasi dilakukan melalui Supabase Authentication. Profil user dikelola sesuai kebijakan database.</p></div><div className="panel"><h3>Tema Warna</h3><button className="secondary" onClick={()=>setDark(true)}>Dark Glossy</button> <button className="secondary" onClick={()=>setDark(false)}>Light Elegant</button></div></div>}
+{page==='users'&&<div className="panel">
+  <div style={{
+    display:'flex',
+    justifyContent:'space-between',
+    alignItems:'center',
+    gap:'12px',
+    flexWrap:'wrap'
+  }}>
+    <div>
+      <h3>Manajemen Pengguna</h3>
+      <p className="muted tiny">Kelola akun dan hak akses Staff FinancePro.</p>
+    </div>
+    <button className="primary" onClick={()=>open('user')}>
+      <Plus size={16}/> Tambah Pengguna
+    </button>
+  </div>
+
+  <div style={{marginTop:'20px'}}>
+    {users.length===0
+      ? <p className="muted">Belum ada pengguna Staff.</p>
+      : users.map(u=>(
+        <div className="settingrow" key={u.id}>
+          <div>
+            <b>{u.full_name||u.username||u.email}</b>
+            <p className="muted tiny">
+              @{u.username||'-'} · {u.role}
+            </p>
+          </div>
+          <span className="muted tiny">
+            {u.is_active===false?'Nonaktif':'Aktif'}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+</div>}
  </main>
  {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'||modal==='editTx'?saveTx:modal==='transfer'?saveTransfer:modal==='bank'?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
 
