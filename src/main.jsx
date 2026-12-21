@@ -574,7 +574,7 @@ const income = reportTx
 const expense = reportTx
   .filter(t=>t.type==='expense')
   .reduce((sum,t)=>sum+Number(t.amount||0),0);
- 
+ const maxValue = Math.max(income, expense, 1);
     const rupiah = n => new Intl.NumberFormat('id-ID',{
       style:'currency',
       currency:'IDR',
@@ -607,7 +607,51 @@ const categoryTotals = cats
           <h3>{rupiah(income-expense)}</h3>
         </div>
       </div>
+<h3 style={{marginTop:'25px'}}>Grafik Pemasukan dan Pengeluaran</h3>
 
+<div style={{marginTop:'18px'}}>
+  <div style={{marginBottom:'18px'}}>
+    <div className="settingrow">
+      <b style={{color:'#16a34a'}}>Pemasukan</b>
+      <b>{rupiah(income)}</b>
+    </div>
+    <div style={{
+      width:'100%',
+      height:'14px',
+      background:'var(--border)',
+      borderRadius:'10px',
+      overflow:'hidden'
+    }}>
+      <div style={{
+        width:`${income/maxValue*100}%`,
+        height:'100%',
+        background:'#16a34a',
+        borderRadius:'10px'
+      }}/>
+    </div>
+  </div>
+
+  <div style={{marginBottom:'18px'}}>
+    <div className="settingrow">
+      <b style={{color:'#dc2626'}}>Pengeluaran</b>
+      <b>{rupiah(expense)}</b>
+    </div>
+    <div style={{
+      width:'100%',
+      height:'14px',
+      background:'var(--border)',
+      borderRadius:'10px',
+      overflow:'hidden'
+    }}>
+      <div style={{
+        width:`${expense/maxValue*100}%`,
+        height:'100%',
+        background:'#dc2626',
+        borderRadius:'10px'
+      }}/>
+    </div>
+  </div>
+</div>
       <h3 style={{marginTop:'25px'}}>Pengeluaran Berdasarkan Kategori</h3>
 
       {categoryTotals.length===0
