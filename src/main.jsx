@@ -211,7 +211,21 @@ const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
  async function addUser(e){e.preventDefault();let{error}=await sb.from('profiles').insert({email:form.email,full_name:form.full_name,role:form.role});if(error)notify(error.message);else{setModal('');load()}}
- const open=(m,extra={})=>{setForm({date:today(),amount:'',description:'',category_id:'',bank_id:banks[0]?.id||'',from_bank_id:banks[0]?.id||'',to_bank_id:banks[1]?.id||'',note:'',...extra});setModal(m)};
+const open=(m,extra={})=>{
+  setForm({
+    date:today(),
+    amount:'',
+    description:'',
+    type:m==='income'||m==='expense'?m:'',
+    category_id:'',
+    bank_id:banks[0]?.id||'',
+    from_bank_id:banks[0]?.id||'',
+    to_bank_id:banks[1]?.id||'',
+    note:'',
+    ...extra
+  });
+  setModal(m);
+};
  if(authLoading)return <div className="center">Memuat FinancePro…</div>;
  if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan perusahaan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button><button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}</div></div>;
  const nav=[['dashboard','Dashboard',LayoutDashboard],['transactions','Transaksi',ArrowLeftRight],['transfer','Pindah Dana',ArrowRightLeft],['banks','Rekening Bank',Landmark],['settings','Pengaturan',Settings]];
