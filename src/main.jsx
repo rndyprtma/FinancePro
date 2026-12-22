@@ -337,10 +337,41 @@ async function saveTransfer(e) {
     notify('Transfer berhasil dilakukan.');
   }
 }
+
 async function startMFAEnrollment() {
   setMfaChecking(true);
 
   try {
+    // Periksa faktor 2FA yang sudah ada
+    const { data: factorsData, error: factorsError } =
+      await sb.auth.mfa.listFactors();
+
+    if (factorsError) throw factorsError;
+
+    const existingFactor = factorsData.totp.find(
+      f => f.friendly_name === 'FinancePro Authenticator'
+    );
+
+    // Jika sudah aktif, jangan membuat faktor baru
+    if (existingFactor?.status === 'verified') {
+      setMfaFactorId(existingFactor.id);
+      setMfaEnabled(true);
+      setMfaQrCode('');
+      notify('2FA sudah aktif pada akun ini.');
+      return;
+    }
+
+    // Hapus faktor lama yang belum terverifikasi
+    if (existingFactor) {
+      const { error: removeError } =
+        await sb.auth.mfa.unenroll({
+          factorId: existingFactor.id
+        });
+
+      if (removeError) throw removeError;
+    }
+
+    // Buat faktor 2FA baru
     const { data, error } = await sb.auth.mfa.enroll({
       factorType: 'totp',
       friendlyName: 'FinancePro Authenticator'
@@ -369,6 +400,7 @@ async function startMFAEnrollment() {
     setMfaChecking(false);
   }
 }
+
 async function disableMFA() {
   const confirmed = window.confirm(
     'Apakah Anda yakin ingin menonaktifkan verifikasi 2FA pada akun ini?'
