@@ -79,9 +79,6 @@ useEffect(()=>{
 useEffect(()=>{
   let cancelled = false;
 
-useEffect(()=>{
-  let cancelled = false;
-
   async function checkMFA(){
     if(!session){
       setMfaRequired(false);
@@ -1620,9 +1617,7 @@ const maxMonthlyValue = Math.max(
 </>}<button type="submit" className="primary wide">
   Simpan
 </button></form></div>}
- </div>
-  );
+ </div>;
 }
-
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
