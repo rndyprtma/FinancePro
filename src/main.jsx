@@ -2,13 +2,16 @@ import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{createClient}from'@supabase/supabase-js';
 import{AreaChart,Area,BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,Legend}from'recharts';
-import{LayoutDashboard,ArrowLeftRight,Landmark,Settings,LogOut,Plus,Sun,Moon,Wallet,TrendingUp,TrendingDown,ArrowRightLeft,Trash2,Users,LockKeyhole,Download,ShieldCheck}from'lucide-react';import './style.css';
+import{LayoutDashboard,ArrowLeftRight,Landmark,Settings,LogOut,Plus,Sun,Moon,Wallet,TrendingUp,TrendingDown,ArrowRightLeft,Trash2,Users,LockKeyhole,Download,ShieldCheck,CalendarDays}from'lucide-react';import './style.css';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_ANON_KEY;
 const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
 function App(){
  const [session,setSession]=useState(null),[authLoading,setAuthLoading]=useState(true),[page,setPage]=useState('dashboard'),[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),[period,setPeriod]=useState('month'),[year,setYear]=useState(new Date().getFullYear());
+ const [startDate,setStartDate]=useState('');
+const [endDate,setEndDate]=useState('');
+ 
  const [mfaVerified,setMfaVerified]=useState(false);
 const [mfaChecking,setMfaChecking]=useState(false);
  const [mfaEnabled,setMfaEnabled]=useState(false);
@@ -645,7 +648,31 @@ async function deleteCat(id, name) {
   setCats(prev => prev.filter(c => c.id !== id));
   notify('Kategori "' + name + '" berhasil dihapus.');
 }
-const filtered=useMemo(()=>tx.filter(t=>{let d=new Date(t.transaction_date+'T00:00:00');if(d.getFullYear()!==Number(year))return false;if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;if(period==='last'){let d0=new Date();d0.setMonth(d0.getMonth()-1);return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear()}return true}),[tx,period,year]);
+const filtered=useMemo(()=>tx.filter(t=>{
+  const date=t.transaction_date;
+
+  // Jika tanggal manual dipilih, gunakan rentang tanggal tersebut
+  if(startDate || endDate){
+    if(startDate && date<startDate)return false;
+    if(endDate && date>endDate)return false;
+    return true;
+  }
+
+  let d=new Date(date+'T00:00:00');
+
+  if(d.getFullYear()!==Number(year))return false;
+
+  if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;
+
+  if(period==='last'){
+    let d0=new Date();
+    d0.setMonth(d0.getMonth()-1);
+    return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear();
+  }
+
+  return true;
+}),[tx,period,year,startDate,endDate]);
+ 
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
  const annualChart = Array.from({length:12},(_,i)=>{
@@ -857,7 +884,41 @@ return id === 'security' ||
     </button>
   ))}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main"><header><div><small className="eyebrow">FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
  {error&&<div className="notice" onClick={()=>setError('')}>{error}　×</div>}{loading&&<p className="muted">Memuat data…</p>}
- {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b><div><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Bulan ini</option><option value="last">Bulan lalu</option><option value="year">Tahun ini</option><option value="all">Semua tahun terpilih</option></select><select value={year} onChange={e=>setYear(e.target.value)}>{[year,year-1,year-2].map(y=><option>{y}</option>)}</select></div></div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar dataKey="income" name="Pemasukan" fill="#35d6a0" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Pengeluaran" fill="#fb858f" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel">
+ {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b>
+<div className="dashboard-filters">
+  <select value={period} onChange={e=>setPeriod(e.target.value)}>
+    <option value="month">Bulan ini</option>
+    <option value="last">Bulan lalu</option>
+    <option value="year">Tahun ini</option>
+    <option value="all">Semua tahun terpilih</option>
+  </select>
+
+  <select value={year} onChange={e=>setYear(e.target.value)}>
+    {[year,year-1,year-2].map(y=><option key={y} value={y}>{y}</option>)}
+  </select>
+
+  <div className="dashboard-date-field">
+    <input
+      type="date"
+      value={startDate}
+      onChange={e=>setStartDate(e.target.value)}
+      aria-label="Dari tanggal"
+    />
+    <CalendarDays size={18}/>
+  </div>
+
+  <div className="dashboard-date-field">
+    <input
+      type="date"
+      value={endDate}
+      min={startDate || undefined}
+      onChange={e=>setEndDate(e.target.value)}
+      aria-label="Sampai tanggal"
+    />
+    <CalendarDays size={18}/>
+  </div>
+</div>
+</div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar dataKey="income" name="Pemasukan" fill="#35d6a0" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Pengeluaran" fill="#fb858f" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel">
   <h3>Diagram Pemasukan vs Pengeluaran 12 Bulan</h3>
 
   <p className="muted tiny">
