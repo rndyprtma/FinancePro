@@ -361,7 +361,14 @@ async function saveTransfer(e) {
     note: t.note || ''
   });
 }
-
+function editBank(b) {
+  open('editBank', {
+    id: b.id,
+    name: b.name,
+    initial_balance: b.initial_balance ?? 0
+  });
+}
+ 
 async function deleteTransfer(t) {
   const confirmed = window.confirm(
     'Apakah Anda yakin ingin menghapus transfer ini?'
@@ -1104,10 +1111,26 @@ return id === 'security' ||
   gap: '8px'
 }}>
   <h3>{b.name}</h3>
+<div style={{
+  display:'flex',
+  alignItems:'center',
+  gap:'6px'
+}}>
   <small style={{fontSize:'11px', color:'#aab8cc'}}>
     Saldo Awal: {money(b.initial_balance)}
   </small>
+
+  <button
+    type="button"
+    className="iconbtn"
+    title="Edit saldo awal"
+    aria-label="Edit saldo awal"
+    onClick={()=>editBank(b)}
+  >
+    <Pencil size={14}/>
+  </button>
 </div>
+       </div>
         <small>{b.account_number}</small>
         <h2>{money(b.balance)}</h2>
 
@@ -1757,7 +1780,8 @@ const maxMonthlyValue = Math.max(
 </div>}
 
   </main>
- {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'||modal==='editTx'?saveTx:modal==='transfer'?saveTransfer:modal==='bank'?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
+ {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'||modal==='editTx'?saveTx:modal==='transfer'?saveTransfer:(modal==='bank'||modal==='editBank')?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',
+editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
 
 {(modal==='income'||modal==='expense'||modal==='editTx')&&<>
   {modal==='editTx'&&field('Jenis transaksi','type','text',[
@@ -1777,9 +1801,10 @@ const maxMonthlyValue = Math.max(
   {field('Bank tujuan','to_bank_id','text',banks.map(b=>({value:b.id,label:b.name})))}
   {field('Catatan','note')}
 </>}
-{modal==='bank'&&<>
-  {field('Nama bank','name')}
-{field('Saldo awal (Rp)','initial_balance','number')}
+
+{(modal==='bank'||modal==='editBank')&&<>
+  {modal==='bank'&&field('Nama bank','name')}
+  {field('Saldo awal (Rp)','initial_balance','number')}
 </>}
 
 {modal==='category'&&<>
