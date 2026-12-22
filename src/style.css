@@ -470,3 +470,36 @@
   background-image: none !important;
   box-shadow: none !important;
 }
+/* RESTORE GLOSSY EFFECT - LIGHT MODE */
+.app.light .stat,
+.app.light .bankcard {
+  position: relative;
+  overflow: hidden;
+}
+
+.app.light .stat::after,
+.app.light .bankcard::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 38%,
+    rgba(100,116,139,0.03) 48%,
+    rgba(100,116,139,0.13) 50%,
+    rgba(100,116,139,0.03) 52%,
+    transparent 62%
+  );
+  background-size: 250% 100%;
+  animation: glossyShine 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app.light .stat::after,
+  .app.light .bankcard::after {
+    animation: none;
+  }
+}
