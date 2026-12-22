@@ -1242,7 +1242,7 @@ onClick={()=>{
 width:'auto',
 minWidth:'150px',
 maxWidth:'100%',
-height:'26px',
+height:'30px',
        fontSize:'12px',
 padding:'6px 9px'
       }}
