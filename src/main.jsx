@@ -374,7 +374,7 @@ async function startMFAEnrollment() {
     // Buat faktor 2FA baru
     const { data, error } = await sb.auth.mfa.enroll({
       factorType: 'totp',
-      friendlyName: 'FinancePro Authenticator'
+      friendlyName: `FinancePro Authenticator ${Date.now()}`
     });
 
     if (error) throw error;
