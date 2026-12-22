@@ -523,7 +523,6 @@ return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><as
 
   <ResponsiveContainer width="100%" height={320}>
     <BarChart data={annualChart}>
-      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff12"/>
       <XAxis dataKey="month" stroke="#91a1b8"/>
       <YAxis
         stroke="#91a1b8"
