@@ -433,3 +433,32 @@
   box-shadow: none !important;
   content: none !important;
 }
+/* HILANGKAN GARIS DIAGONAL LIGHT MODE */
+
+.app.light,
+.app.light .main,
+.app.light .toolbar,
+.app.light .stats,
+.app.light .charts,
+.app.light .panel,
+.app.light .stat,
+.app.light .bankcard {
+  background-image: none !important;
+  animation: none !important;
+}
+
+.app.light .panel,
+.app.light .stat,
+.app.light .bankcard {
+  box-shadow: 0 4px 15px rgba(25, 45, 70, 0.06) !important;
+}
+
+.app.light .panel::before,
+.app.light .panel::after,
+.app.light .stat::before,
+.app.light .stat::after,
+.app.light .bankcard::before,
+.app.light .bankcard::after {
+  content: none !important;
+  display: none !important;
+}
