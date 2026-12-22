@@ -404,3 +404,19 @@
   background: none !important;
   animation: none !important;
 }
+/* FIX BACKGROUND DASHBOARD LIGHT MODE */
+
+.app.light {
+  background: #eef3f8 !important;
+  background-image: none !important;
+}
+
+.app.light .main {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.app.light .charts {
+  background: transparent !important;
+  background-image: none !important;
+}
