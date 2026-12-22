@@ -207,7 +207,52 @@
 .light .dashboard-date-field svg {
   color: #52647d;
 }
+@media(max-width:650px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
 
+  .app,
+  .main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .main > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 600px;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  .charts,
+  .bankcards,
+  .settingsgrid {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
 @media (max-width: 700px) {
   .dashboard-filters {
     width: 100%;
