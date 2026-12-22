@@ -1113,11 +1113,10 @@ const maxMonthlyValue = Math.max(
   </div>
 
   <div style={{marginTop:'20px'}}>
-    {users.length===0
-      ? <p className="muted">Belum ada pengguna Staff.</p>
-
-users.map(u=>(
-  <div
+{users.length===0
+  ? <p className="muted">Belum ada pengguna Staff.</p>
+  : users.map(u=>(
+   <div
     className="settingrow"
     key={u.id}
     style={{
