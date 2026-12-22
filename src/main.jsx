@@ -1115,19 +1115,43 @@ const maxMonthlyValue = Math.max(
   <div style={{marginTop:'20px'}}>
     {users.length===0
       ? <p className="muted">Belum ada pengguna Staff.</p>
-      : users.map(u=>(
-        <div className="settingrow" key={u.id}>
-          <div>
-            <b>{u.full_name||u.username||u.email}</b>
-            <p className="muted tiny">
-              @{u.username||'-'} · {u.role}
-            </p>
-          </div>
-          <span className="muted tiny">
-            {u.is_active===false?'Nonaktif':'Aktif'}
-          </span>
-        </div>
-      ))
+
+users.map(u=>(
+  <div
+    className="settingrow"
+    key={u.id}
+    style={{
+      display:'flex',
+      justifyContent:'space-between',
+      alignItems:'center',
+      gap:'12px',
+      flexWrap:'wrap'
+    }}
+  >
+    <div>
+      <b>{u.full_name||u.username||u.email}</b>
+      <p className="muted tiny">
+        @{u.username||'-'} · {u.role}
+      </p>
+      <span className="muted tiny">
+        {u.is_active===false?'Nonaktif':'Aktif'}
+      </span>
+    </div>
+
+    {u.role !== 'owner' && (
+      <button
+        className="danger"
+        onClick={()=>deleteUser(
+          u.id,
+          u.full_name||u.username||u.email
+        )}
+      >
+        Hapus
+      </button>
+    )}
+  </div>
+))
+     
     }
   </div>
 </div>}
