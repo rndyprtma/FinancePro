@@ -124,43 +124,6 @@
   border-color: #b5ddcd;
 }
 
-/* GLOSSY SHINE EFFECT */
-.panel {
-  background-image: linear-gradient(
-    110deg,
-    transparent 0%,
-    transparent 38%,
-    rgba(255,255,255,0.13) 48%,
-    rgba(255,255,255,0.22) 50%,
-    rgba(255,255,255,0.13) 52%,
-    transparent 62%,
-    transparent 100%
-  );
-  background-size: 250% 100%;
-  animation: glossyShine 5s ease-in-out infinite;
-}
-
-@keyframes glossyShine {
-  0%, 75% {
-    background-position: 150% 0;
-  }
-  100% {
-    background-position: -150% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panel {
-    animation: none;
-  }
-}
-
-/* GLOSSY SHINE UNTUK KARTU SALDO */
-.bankcard {
-  position: relative;
-  overflow: hidden;
-}
-
 .bankcard::after {
   content: "";
   position: absolute;
@@ -445,5 +408,23 @@
 .app.light .bankcard::after {
   display: none !important;
   animation: none !important;
+  background: none !important;
+}
+/* CLEAN RESET GLOSSY EFFECT */
+
+.app .panel,
+.app .stat,
+.app .bankcard {
+  animation: none !important;
+}
+
+.app .panel {
+  background-image: none;
+}
+
+.app .stat::after,
+.app .bankcard::after {
+  content: none !important;
+  display: none !important;
   background: none !important;
 }
