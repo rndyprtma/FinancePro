@@ -53,7 +53,59 @@
   color: #18263a;
   border-color: #d5dfeb;
 }
+.dashboard-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
+.dashboard-date-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 155px;
+}
+
+.dashboard-date-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 38px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.dashboard-date-field svg {
+  position: absolute;
+  right: 11px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.light .dashboard-date-field input {
+  background: #fff;
+  color: #18263a;
+  border-color: #d5dfeb;
+  color-scheme: light;
+}
+
+.light .dashboard-date-field svg {
+  color: #52647d;
+}
+
+@media (max-width: 700px) {
+  .dashboard-filters {
+    width: 100%;
+  }
+
+  .dashboard-date-field {
+    flex: 1;
+  }
+}
 .light .bankrow {
   border-bottom-color: #dce4ed;
 }
