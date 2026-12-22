@@ -17,7 +17,7 @@ const [session,setSession]=useState(null),
 [year,setYear]=useState(new Date().getFullYear());
  const [startDate,setStartDate]=useState('');
 const [endDate,setEndDate]=useState('');
- 
+ const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
  const [mfaVerified,setMfaVerified]=useState(false);
 const [mfaChecking,setMfaChecking]=useState(false);
  const [mfaEnabled,setMfaEnabled]=useState(false);
@@ -1082,7 +1082,7 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   {!rows.length&&<p className="empty">Belum ada data.</p>}
 </div>;
  
- return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><aside className="sidebar"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav
+ return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav
   .filter(([id]) => {
     const profile = users.find(u => u.id === session?.user?.id);
 
@@ -1094,12 +1094,27 @@ return id === 'security' ||
     <button
       key={id}
       className={page===id?'nav active':'nav'}
-      onClick={()=>setPage(id)}
-    >
+onClick={()=>{
+  setPage(id);
+  setMobileMenuOpen(false);
+}}
+     >
       <I size={17}/>
       {n}
     </button>
-  ))}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main"><header><div><small className="eyebrow">FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
+  ))}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main">
+<header>
+  <button
+    type="button"
+    className="mobile-menu-toggle"
+    onClick={()=>setMobileMenuOpen(true)}
+    aria-label="Buka menu navigasi"
+  >
+    ☰
+  </button>
+  <div>
+    <small className="eyebrow">
+     FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
  {error&&<div className="notice" onClick={()=>setError('')}>{error}　×</div>}{loading&&<p className="muted">Memuat data…</p>}
  {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b>
 <div className="dashboard-filters">
