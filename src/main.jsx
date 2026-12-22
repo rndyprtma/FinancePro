@@ -1239,8 +1239,9 @@ onClick={()=>{
         border:'1px solid var(--line)',
         background:'var(--panel)',
         color:'var(--text)',
-        minWidth:'130px',
-fontSize:'12px',
+width:'110px',
+height:'26px',
+       fontSize:'12px',
 padding:'6px 9px'
       }}
     >
