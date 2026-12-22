@@ -324,23 +324,64 @@ async function saveTransfer(e) {
     return notify('Rekening asal dan tujuan tidak boleh sama.');
   }
 
-  const { error } = await sb.rpc('make_bank_transfer', {
-    p_from_bank_id: form.from_bank_id,
-    p_to_bank_id: form.to_bank_id,
-    p_amount: amount,
-    p_transfer_date: form.date,
-    p_note: form.note
-  });
+  const isEdit = !!form.id;
+
+  const { error } = isEdit
+    ? await sb.rpc('update_bank_transfer', {
+        p_transfer_id: form.id,
+        p_from_bank_id: form.from_bank_id,
+        p_to_bank_id: form.to_bank_id,
+        p_amount: amount,
+        p_transfer_date: form.date,
+        p_note: form.note
+      })
+    : await sb.rpc('make_bank_transfer', {
+        p_from_bank_id: form.from_bank_id,
+        p_to_bank_id: form.to_bank_id,
+        p_amount: amount,
+        p_transfer_date: form.date,
+        p_note: form.note
+      });
 
   if (error) {
-    notify('Gagal melakukan transfer: ' + error.message);
+    notify('Gagal menyimpan transfer: ' + error.message);
   } else {
     setModal('');
     await load();
-    notify('Transfer berhasil dilakukan.');
+    notify(isEdit ? 'Transfer berhasil diperbarui.' : 'Transfer berhasil dilakukan.');
   }
 }
+ function editTransfer(t) {
+  open('transfer', {
+    id: t.id,
+    date: t.transfer_date,
+    amount: t.amount,
+    from_bank_id: t.from_bank_id,
+    to_bank_id: t.to_bank_id,
+    note: t.note || ''
+  });
+}
 
+async function deleteTransfer(t) {
+  const confirmed = window.confirm(
+    'Apakah Anda yakin ingin menghapus transfer ini?'
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await sb.rpc('delete_bank_transfer', {
+    p_transfer_id: t.id
+  });
+
+  if (error) {
+    notify('Gagal menghapus transfer: ' + error.message);
+    return;
+  }
+
+  await load();
+  notify('Transfer berhasil dihapus.');
+}
+ 
 async function startMFAEnrollment() {
   setMfaChecking(true);
   try {
@@ -864,8 +905,69 @@ if(!session)return <div className="auth"><div className="authbox"><div className
   {opts.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
 </select>:<input type={type} value={form[name]??''} onChange={e=>setForm({...form,[name]:e.target.value})} required/>}</label>;
 
-const table=(rows,kind='tx')=><div className="tablewrap"><table><thead><tr>{(kind==='tx'?['Tanggal','Keterangan','Kategori','Bank','Jenis','Nominal','Aksi']:kind==='transfer'?['Tanggal','Dari','Ke','Catatan','Nominal']:['Nama','Nomor rekening','Saldo']).map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{rows.map(t=><tr key={t.id}>{kind==='tx'?<><td>{t.transaction_date}</td><td>{t.description}</td><td>{t.categories?.name||'—'}</td><td>{t.banks?.name||'—'}</td><td><span className={'tag '+t.type}>{t.type==='income'?'Pemasukan':'Pengeluaran'}</span></td><td className={t.type}>{money(t.amount)}</td><td><div className="actions"><button type="button" onClick={()=>editTx(t)}>Edit</button><button type="button" className="danger" onClick={()=>deleteTx(t)}>Hapus</button></div></td></>:kind==='transfer'?<><td>{t.transfer_date}</td><td>{t.from_bank?.name}</td><td>{t.to_bank?.name}</td><td>{t.note}</td><td>{money(t.amount)}</td></>:<><td>{t.name}</td><td>{t.account_number||'—'}</td><td>{money(t.balance)}</td></>}</tr>)}</tbody></table>{!rows.length&&<p className="empty">Belum ada data.</p>}</div>;
-return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><aside className="sidebar"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav
+const table=(rows,kind='tx')=><div className="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        {(kind==='tx'
+          ? ['Tanggal','Keterangan','Kategori','Bank','Jenis','Nominal','Aksi']
+          : kind==='transfer'
+          ? ['Tanggal','Dari','Ke','Catatan','Nominal','Aksi']
+          : ['Nama','Nomor rekening','Saldo']
+        ).map(x=><th key={x}>{x}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(t=><tr key={t.id}>
+        {kind==='tx'?<>
+          <td>{t.transaction_date}</td>
+          <td>{t.description}</td>
+          <td>{t.categories?.name||'—'}</td>
+          <td>{t.banks?.name||'—'}</td>
+          <td>
+            <span className={'tag '+t.type}>
+              {t.type==='income'?'Pemasukan':'Pengeluaran'}
+            </span>
+          </td>
+          <td className={t.type}>{money(t.amount)}</td>
+          <td>
+            <div className="actions">
+              <button type="button" title="Edit transaksi" aria-label="Edit transaksi" onClick={()=>editTx(t)}>
+                <Pencil size={16}/>
+              </button>
+              <button type="button" className="danger" title="Hapus transaksi" aria-label="Hapus transaksi" onClick={()=>deleteTx(t)}>
+                <Trash2 size={16}/>
+              </button>
+            </div>
+          </td>
+        </>:kind==='transfer'?<>
+          <td>{t.transfer_date}</td>
+          <td>{t.from_bank?.name}</td>
+          <td>{t.to_bank?.name}</td>
+          <td>{t.note||'—'}</td>
+          <td>{money(t.amount)}</td>
+          <td>
+            <div className="actions">
+              <button type="button" title="Edit transfer" aria-label="Edit transfer" onClick={()=>editTransfer(t)}>
+                <Pencil size={16}/>
+              </button>
+              <button type="button" className="danger" title="Hapus transfer" aria-label="Hapus transfer" onClick={()=>deleteTransfer(t)}>
+                <Trash2 size={16}/>
+              </button>
+            </div>
+          </td>
+        </>:<>
+          <td>{t.name}</td>
+          <td>{t.account_number||'—'}</td>
+          <td>{money(t.balance)}</td>
+        </>}
+      </tr>)}
+    </tbody>
+  </table>
+  {!rows.length&&<p className="empty">Belum ada data.</p>}
+</div>;
+ 
+ return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><aside className="sidebar"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav
   .filter(([id]) => {
     const profile = users.find(u => u.id === session?.user?.id);
 
