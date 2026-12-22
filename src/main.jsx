@@ -8,7 +8,13 @@ const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
 function App(){
- const [session,setSession]=useState(null),[authLoading,setAuthLoading]=useState(true),[page,setPage]=useState('dashboard'),[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),[period,setPeriod]=useState('month'),[year,setYear]=useState(new Date().getFullYear());
+const [session,setSession]=useState(null),
+[authLoading,setAuthLoading]=useState(true),
+[googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
+[page,setPage]=useState('dashboard'),
+[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
+[period,setPeriod]=useState('month'),
+[year,setYear]=useState(new Date().getFullYear());
  const [startDate,setStartDate]=useState('');
 const [endDate,setEndDate]=useState('');
  
@@ -79,11 +85,48 @@ useEffect(()=>{
 
   return ()=>subscription.unsubscribe();
 },[]);
+
+// PEMERIKSAAN GOOGLE OWNER
+// PEMERIKSAAN GOOGLE OWNER
+useEffect(()=>{
+  if(!session) {
+    setGoogleCheckedUserId(null);
+    return;
+  }
+
+  async function checkGoogleOwner(){
+    const provider = session.user?.app_metadata?.provider;
+
+    if(provider !== 'google') return;
+
+    const userId = session.user.id;
+
+    const {data:profile,error} = await sb
+      .from('profiles')
+      .select('role')
+      .eq('id',userId)
+      .maybeSingle();
+
+    if(error || profile?.role !== 'owner'){
+      await sb.auth.signOut();
+      setSession(null);
+      setGoogleCheckedUserId(null);
+      notify('Akses Google ditolak. Login Google hanya untuk Owner.');
+      return;
+    }
+
+    setGoogleCheckedUserId(userId);
+  }
+
+  checkGoogleOwner();
+},[session]);
+
+// PEMERIKSAAN MFA
 useEffect(()=>{
   let cancelled = false;
 
   async function checkMFA(){
-    if(!session){
+   if(!session){
       setMfaRequired(false);
       setMfaVerified(false);
       setMfaEnabled(false);
@@ -251,6 +294,21 @@ async function login(e) {
   }
 }
  
+async function loginWithGoogle() {
+  if (!sb) return;
+
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin
+    }
+  });
+
+  if (error) {
+    notify('Gagal login dengan Google: ' + error.message);
+  }
+}
+
 async function saveTx(e) {
   e.preventDefault();
 
@@ -911,8 +969,37 @@ if(session && mfaRequired){
 if(session && !mfaVerified){
   return <div className="center">Menyiapkan keamanan akun…</div>;
 }
+if(
+  session?.user?.app_metadata?.provider==='google' &&
+  googleCheckedUserId!==session.user.id
+){
+  return <div className="auth">Memeriksa akses Owner...</div>;
+}
+if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="text" placeholder="Email atau Username" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button>
+{authMode==='login'&&<>
+  <div style={{
+    display:'flex',
+    alignItems:'center',
+    gap:'10px',
+    margin:'16px 0',
+    color:'var(--muted)',
+    fontSize:'12px'
+  }}>
+    <div style={{flex:1,height:'1px',background:'var(--line)'}}/>
+    ATAU
+    <div style={{flex:1,height:'1px',background:'var(--line)'}}/>
+  </div>
 
-if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="text" placeholder="Email atau Username" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button><button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}<p style={{marginTop:'25px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Dashboard laporan keuangan ini di buat oleh Rendy Pratama.</p></div></div>;
+  <button
+    type="button"
+    className="secondary wide"
+    onClick={loginWithGoogle}
+  >
+    <span style={{fontWeight:'700',marginRight:'9px'}}>G</span>
+    Masuk dengan Google
+  </button>
+</>}
+<button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}<p style={{marginTop:'25px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Dashboard laporan keuangan ini di buat oleh Rendy Pratama.</p></div></div>;
  const nav=[
   ['dashboard','Dashboard',LayoutDashboard],
   ['transactions','Transaksi',ArrowLeftRight],
