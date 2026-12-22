@@ -28,6 +28,7 @@ const [session,setSession]=useState(null),
  const [startDate,setStartDate]=useState('');
 const [endDate,setEndDate]=useState('');
  const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
+ const [transactionCategoryFilter,setTransactionCategoryFilter]=useState('all');
  const [mfaVerified,setMfaVerified]=useState(false);
 const [mfaChecking,setMfaChecking]=useState(false);
  const [mfaEnabled,setMfaEnabled]=useState(false);
@@ -1207,8 +1208,58 @@ onClick={()=>{
     </BarChart>
   </ResponsiveContainer>
 </div></>}
- {page==='transactions'&&<div className="panel"><div className="panelhead"><h3>Daftar Transaksi</h3><div><button className="secondary" onClick={()=>open('expense',{type:'expense'})}>− Pengeluaran</button><button className="primary" onClick={()=>open('income',{type:'income'})}>＋ Pemasukan</button></div></div>{table(tx)}</div>}
- {page==='transfers'&&<div className="panel formpanel"><h3>Transfer Antar Rekening</h3><p className="muted">Pemindahan dana tidak dihitung sebagai pemasukan atau pengeluaran.</p><button className="primary" onClick={()=>open('transfer')}>＋ Buat Transfer</button>{table(transfers,'transfer')}</div>}
+{page==='transactions'&&
+<div className="panel">
+  <div className="panelhead">
+    <h3>Daftar Transaksi</h3>
+    <div>
+      <button className="secondary" onClick={()=>open('expense',{type:'expense'})}>
+        − Pengeluaran
+      </button>
+      <button className="primary" onClick={()=>open('income',{type:'income'})}>
+        ＋ Pemasukan
+      </button>
+    </div>
+  </div>
+
+  <div style={{
+    display:'flex',
+    alignItems:'center',
+    gap:'10px',
+    marginBottom:'16px',
+    flexWrap:'wrap'
+  }}>
+    <label>Filter Kategori:</label>
+
+    <select
+      value={transactionCategoryFilter}
+      onChange={e=>setTransactionCategoryFilter(e.target.value)}
+      style={{
+        padding:'9px 12px',
+        borderRadius:'8px',
+        border:'1px solid var(--line)',
+        background:'var(--panel)',
+        color:'var(--text)',
+        minWidth:'180px'
+      }}
+    >
+      <option value="all">Semua Kategori</option>
+      {cats.map(c=>(
+        <option key={c.id} value={c.id}>
+          {c.name}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  {table(
+    transactionCategoryFilter==='all'
+      ? tx
+      : tx.filter(t=>String(t.category_id)===String(transactionCategoryFilter))
+  )}
+</div>
+}
+   {page==='transfers'&&<div className="panel formpanel"><h3>Transfer Antar Rekening</h3><p className="muted">Pemindahan dana tidak dihitung sebagai pemasukan atau pengeluaran.</p><button className="primary" onClick={()=>open('transfer')}>＋ Buat Transfer</button>{table(transfers,'transfer')}</div>}
 {page==='banks'&&
 <div className="panel">
   <div className="panelhead">
