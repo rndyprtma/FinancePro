@@ -671,3 +671,16 @@
   opacity: 1;
   cursor: pointer;
 }
+.mobile-menu-backdrop {
+  display: none;
+}
+
+@media(max-width:650px) {
+  .mobile-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    z-index: 99;
+  }
+}
