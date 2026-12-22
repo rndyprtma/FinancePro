@@ -1116,21 +1116,27 @@ return id === 'security' ||
   alignItems:'center',
   gap:'6px'
 }}>
-  <small style={{fontSize:'11px', color:'#aab8cc'}}>
-    Saldo Awal: {money(b.initial_balance)}
-  </small>
+<small style={{fontSize:'11px', color:'#aab8cc'}}>
+  Saldo Awal: {money(b.initial_balance)}
+</small>
 
-  <button
-    type="button"
-    className="iconbtn"
-    title="Edit saldo awal"
-    aria-label="Edit saldo awal"
-    onClick={()=>editBank(b)}
-  >
-    <Pencil size={14}/>
-  </button>
+<button
+  type="button"
+  className="iconbtn"
+  style={{
+    padding:'2px',
+    width:'22px',
+    height:'22px',
+    minWidth:'22px',
+    borderRadius:'6px'
+  }}
+  title="Edit saldo awal"
+  aria-label="Edit saldo awal"
+  onClick={()=>editBank(b)}
+>
+  <Pencil size={12}/>
+</button>
 </div>
-       </div>
         <small>{b.account_number}</small>
         <h2>{money(b.balance)}</h2>
 
