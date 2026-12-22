@@ -1621,7 +1621,8 @@ const maxMonthlyValue = Math.max(
   Simpan
 </button></form></div>}
  </div>
+  );
 }
- 
+
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
