@@ -340,8 +340,13 @@ async function saveTransfer(e) {
 
 async function startMFAEnrollment() {
   setMfaChecking(true);
-
   try {
+   const { data: checkData, error: checkError } =
+      await sb.auth.mfa.listFactors();
+
+    console.log('HASIL PEMERIKSAAN MFA:', checkData);
+    console.log('ERROR MFA:', checkError);
+   
     // Periksa faktor 2FA yang sudah ada
     const { data: factorsData, error: factorsError } =
       await sb.auth.mfa.listFactors();
