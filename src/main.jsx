@@ -554,19 +554,39 @@ async function confirmMFAEnrollment(e) {
 }
 
 
+
 async function saveBank(e) {
   e.preventDefault();
 
   const name = (form.name || '').trim();
   const initial_balance = Number(form.initial_balance || 0);
 
-  if (!name) {
-    notify('Nama bank wajib diisi.');
+  if (!Number.isFinite(initial_balance) || initial_balance < 0) {
+    notify('Saldo awal tidak valid.');
     return;
   }
 
-  if (!Number.isFinite(initial_balance) || initial_balance < 0) {
-    notify('Saldo awal tidak valid.');
+  // MODE EDIT SALDO AWAL
+  if (modal === 'editBank') {
+    const { error } = await sb.rpc('update_bank_initial_balance', {
+      p_bank_id: form.id,
+      p_new_initial_balance: initial_balance
+    });
+
+    if (error) {
+      notify('Gagal memperbarui saldo awal: ' + error.message);
+      return;
+    }
+
+    setModal('');
+    await load();
+    notify('Saldo awal rekening berhasil diperbarui.');
+    return;
+  }
+
+  // MODE TAMBAH REKENING BARU
+  if (!name) {
+    notify('Nama bank wajib diisi.');
     return;
   }
 
@@ -593,6 +613,7 @@ async function saveBank(e) {
     await load();
   }
 }
+
  
 async function saveCat(e) {
   e.preventDefault();
