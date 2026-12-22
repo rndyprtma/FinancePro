@@ -400,7 +400,6 @@ async function startMFAEnrollment() {
     setMfaChecking(false);
   }
 }
-
 async function disableMFA() {
   const confirmed = window.confirm(
     'Apakah Anda yakin ingin menonaktifkan verifikasi 2FA pada akun ini?'
