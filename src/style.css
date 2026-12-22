@@ -462,3 +462,11 @@
   content: none !important;
   display: none !important;
 }
+/* TES BERSIHKAN BACKGROUND DASHBOARD */
+.app.light .stats,
+.app.light .charts,
+.app.light .main {
+  background: #eef3f8 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
