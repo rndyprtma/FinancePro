@@ -415,6 +415,29 @@ if (error || data?.error) {
   await load();
 }
 
+async function deleteUser(userId, userName) {
+  const confirmed = window.confirm(
+    `Apakah Anda yakin ingin menghapus pengguna "${userName}"?`
+  );
+
+  if (!confirmed) return;
+
+  const { data, error } = await sb.functions.invoke('manage-users-', {
+    body: {
+      action: 'delete',
+      user_id: userId
+    }
+  });
+
+  if (error || data?.error) {
+    notify(data?.error || error?.message || 'Gagal menghapus pengguna.');
+    return;
+  }
+
+  notify('Pengguna berhasil dihapus.');
+  await load();
+}
+
 const open=(m,extra={})=>{
   setForm({
     date:today(),
