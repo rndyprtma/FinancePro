@@ -1235,12 +1235,13 @@ onClick={()=>{
       value={transactionCategoryFilter}
       onChange={e=>setTransactionCategoryFilter(e.target.value)}
       style={{
-        padding:'9px 12px',
         borderRadius:'8px',
         border:'1px solid var(--line)',
         background:'var(--panel)',
         color:'var(--text)',
-        minWidth:'180px'
+        minWidth:'130px',
+fontSize:'12px',
+padding:'6px 9px'
       }}
     >
       <option value="all">Semua Kategori</option>
