@@ -9,7 +9,9 @@ const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
 function App(){
  const [session,setSession]=useState(null),[authLoading,setAuthLoading]=useState(true),[page,setPage]=useState('dashboard'),[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),[period,setPeriod]=useState('month'),[year,setYear]=useState(new Date().getFullYear());
- 
+ const [mfaVerified,setMfaVerified]=useState(false);
+const [mfaChecking,setMfaChecking]=useState(false);
+ const [mfaEnabled,setMfaEnabled]=useState(false);
 const [colorTheme,setColorTheme]=useState(
   ()=>localStorage.getItem('financepro-color-theme')||'ocean'
 );
@@ -42,6 +44,12 @@ const [modal,setModal]=useState(''),[form,setForm]=useState({
   new Date().toISOString().slice(0,7)
 );
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authMode,setAuthMode]=useState('login');
+ const [mfaRequired,setMfaRequired]=useState(false);
+const [mfaCode,setMfaCode]=useState('');
+const [mfaFactorId,setMfaFactorId]=useState('');
+const [mfaChallengeId,setMfaChallengeId]=useState('');
+const [mfaQrCode,setMfaQrCode]=useState('');
+const [mfaSecret,setMfaSecret]=useState('');
  const notify=m=>setError(m);
  useEffect(()=>{
   localStorage.setItem('financepro-theme',dark?'dark':'light');
@@ -51,8 +59,114 @@ useEffect(()=>{
   localStorage.setItem('financepro-color-theme',colorTheme);
 },[colorTheme]);
 
- useEffect(()=>{if(!sb){setAuthLoading(false);return}sb.auth.getSession().then(({data})=>{setSession(data.session);setAuthLoading(false)});const{data:{subscription}}=sb.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
+useEffect(()=>{
+  if(!sb){
+    setAuthLoading(false);
+    return;
+  }
 
+  sb.auth.getSession().then(({data})=>{
+    setSession(data.session);
+    setAuthLoading(false);
+  });
+
+  const {data:{subscription}} = sb.auth.onAuthStateChange((_e,s)=>{
+    setSession(s);
+  });
+
+  return ()=>subscription.unsubscribe();
+},[]);
+useEffect(()=>{
+  let cancelled = false;
+
+useEffect(()=>{
+  let cancelled = false;
+
+  async function checkMFA(){
+    if(!session){
+      setMfaRequired(false);
+      setMfaVerified(false);
+      setMfaEnabled(false);
+      setMfaFactorId('');
+      setMfaChallengeId('');
+      return;
+    }
+
+    setMfaChecking(true);
+
+    try {
+      const {data:factors,error:factorsError} =
+        await sb.auth.mfa.listFactors();
+
+      if(factorsError) throw factorsError;
+      if(cancelled) return;
+
+      const factor = factors.totp.find(
+        f => f.status === 'verified'
+      );
+
+      if(!factor){
+        setMfaEnabled(false);
+        setMfaRequired(false);
+        setMfaVerified(true);
+        setMfaFactorId('');
+        setMfaChallengeId('');
+        return;
+      }
+
+      setMfaEnabled(true);
+      setMfaFactorId(factor.id);
+
+      const {data,error} =
+        await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if(error) throw error;
+      if(cancelled) return;
+
+      if(data.currentLevel === 'aal2'){
+        setMfaRequired(false);
+        setMfaVerified(true);
+        setMfaChallengeId('');
+        return;
+      }
+
+      if(data.nextLevel !== 'aal2'){
+        throw new Error('Tingkat autentikasi 2FA tidak sesuai.');
+      }
+
+      const {data:challenge,error:challengeError} =
+        await sb.auth.mfa.challenge({
+          factorId:factor.id
+        });
+
+      if(challengeError) throw challengeError;
+      if(cancelled) return;
+
+      setMfaChallengeId(challenge.id);
+      setMfaRequired(true);
+      setMfaVerified(false);
+
+    } catch(error) {
+      if(!cancelled){
+        setMfaRequired(true);
+        setMfaVerified(false);
+        notify('Pemeriksaan 2FA gagal: '+error.message);
+      }
+    } finally {
+      if(!cancelled){
+        setMfaChecking(false);
+      }
+    }
+  }
+
+  checkMFA();
+
+  return ()=>{
+    cancelled = true;
+  };
+},[session]);
+
+ 
 async function load() {
   if (!sb || !session) return;
 
@@ -226,6 +340,142 @@ async function saveTransfer(e) {
     notify('Transfer berhasil dilakukan.');
   }
 }
+async function startMFAEnrollment() {
+  setMfaChecking(true);
+
+  try {
+    const { data, error } = await sb.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: 'FinancePro Authenticator'
+    });
+
+    if (error) throw error;
+
+    setMfaFactorId(data.id);
+    setMfaQrCode(data.totp.qr_code);
+    setMfaSecret(data.totp.secret);
+
+    const { data: challenge, error: challengeError } =
+      await sb.auth.mfa.challenge({
+        factorId: data.id
+      });
+
+    if (challengeError) throw challengeError;
+
+    setMfaChallengeId(challenge.id);
+
+    notify('QR Code 2FA berhasil dibuat. Silakan pindai.');
+
+  } catch(error) {
+    notify('Gagal mengaktifkan 2FA: ' + error.message);
+  } finally {
+    setMfaChecking(false);
+  }
+}
+async function disableMFA() {
+  const confirmed = window.confirm(
+    'Apakah Anda yakin ingin menonaktifkan verifikasi 2FA pada akun ini?'
+  );
+
+  if (!confirmed) return;
+
+  if (!mfaFactorId) {
+    notify('Faktor 2FA tidak ditemukan.');
+    return;
+  }
+
+  setMfaChecking(true);
+
+  try {
+    const { error } = await sb.auth.mfa.unenroll({
+      factorId: mfaFactorId
+    });
+
+    if (error) throw error;
+
+    setMfaEnabled(false);
+    setMfaRequired(false);
+    setMfaVerified(true);
+    setMfaFactorId('');
+    setMfaChallengeId('');
+    setMfaQrCode('');
+    setMfaSecret('');
+    setMfaCode('');
+
+    notify('2FA berhasil dinonaktifkan.');
+
+  } catch(error) {
+    notify('Gagal menonaktifkan 2FA: ' + error.message);
+  } finally {
+    setMfaChecking(false);
+  }
+}
+ 
+async function verifyMFA(e) {
+  e.preventDefault();
+
+  if (!mfaFactorId || !mfaChallengeId || !mfaCode) {
+    notify('Kode verifikasi belum lengkap.');
+    return;
+  }
+
+  setMfaChecking(true);
+
+  try {
+    const { error } = await sb.auth.mfa.verify({
+      factorId: mfaFactorId,
+      challengeId: mfaChallengeId,
+      code: mfaCode.trim()
+    });
+
+    if (error) throw error;
+
+    setMfaRequired(false);
+    setMfaVerified(true);
+    setMfaCode('');
+
+    notify('Verifikasi 2FA berhasil.');
+  } catch(error) {
+    notify('Kode 2FA salah atau kedaluwarsa: ' + error.message);
+  } finally {
+    setMfaChecking(false);
+  }
+}
+
+async function confirmMFAEnrollment(e) {
+  e.preventDefault();
+
+  if (!mfaCode || !mfaFactorId || !mfaChallengeId) {
+    notify('Lengkapi kode verifikasi terlebih dahulu.');
+    return;
+  }
+
+  setMfaChecking(true);
+
+  try {
+    const { error } = await sb.auth.mfa.verify({
+      factorId: mfaFactorId,
+      challengeId: mfaChallengeId,
+      code: mfaCode.trim()
+    });
+
+    if (error) throw error;
+
+    setMfaQrCode('');
+    setMfaSecret('');
+    setMfaCode('');
+    setMfaRequired(false);
+    setMfaVerified(true);
+    setMfaEnabled(true);
+
+    notify('2FA berhasil diaktifkan!');
+  } catch(error) {
+    notify('Verifikasi gagal: ' + error.message);
+  } finally {
+    setMfaChecking(false);
+  }
+}
+
 
 async function saveBank(e) {
   e.preventDefault();
@@ -487,7 +737,52 @@ const deleteTx = async (t) => {
   }
 };
 
- if(authLoading)return <div className="center">Memuat FinancePro…</div>;
+if(authLoading)return <div className="center">Memuat FinancePro…</div>;
+
+if(session && mfaChecking){
+  return <div className="center">Memeriksa keamanan akun…</div>;
+}
+
+if(session && mfaRequired){
+  return (
+    <div className="auth">
+      <div className="authbox">
+        <div className="brand">
+          <span className="brandicon">F</span>
+          <div>
+            <b>FINANCE<span>PRO</span></b>
+            <small>VERIFIKASI KEAMANAN</small>
+          </div>
+        </div>
+
+        <h1>Verifikasi 2FA</h1>
+        <p>Masukkan kode 6 digit dari aplikasi Google Authenticator atau Microsoft Authenticator.</p>
+
+        <form onSubmit={verifyMFA}>
+          <input
+            type="text"
+            placeholder="Masukkan kode 6 digit"
+            value={mfaCode}
+            onChange={e=>setMfaCode(e.target.value)}
+            inputMode="numeric"
+            pattern="[0-9]{6}"
+            maxLength="6"
+            required
+          />
+
+          <button className="primary wide" disabled={mfaChecking}>
+            Verifikasi
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+if(session && !mfaVerified){
+  return <div className="center">Menyiapkan keamanan akun…</div>;
+}
+
 if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="text" placeholder="Email atau Username" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button><button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}<p style={{marginTop:'25px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Dashboard laporan keuangan ini di buat oleh Rendy Pratama.</p></div></div>;
  const nav=[
   ['dashboard','Dashboard',LayoutDashboard],
@@ -496,7 +791,8 @@ if(!session)return <div className="auth"><div className="authbox"><div className
   ['banks','Rekening Bank',Landmark],
   ['reports','Laporan',TrendingUp],
   ['settings','Pengaturan',Settings],
-  ['users','Manajemen Pengguna',Users]
+  ['users','Manajemen Pengguna',Users],
+  ['security','Keamanan',ShieldCheck]
 ];
  const title=nav.find(n=>n[0]===page)?.[1]||'Dashboard';
  const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select
@@ -513,8 +809,9 @@ return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}><as
   .filter(([id]) => {
     const profile = users.find(u => u.id === session?.user?.id);
 
-    return profile?.role === 'owner' ||
-      profile?.permissions?.[id] === true;
+return id === 'security' ||
+  profile?.role === 'owner' ||
+  profile?.permissions?.[id] === true;
   })
   .map(([id,n,I]) => (
     <button
@@ -1154,7 +1451,95 @@ const maxMonthlyValue = Math.max(
     }
   </div>
 </div>}
- </main>
+{page==='security'&&<div className="panel">
+  <h3>Keamanan Akun</h3>
+  <p className="muted tiny">
+    Lindungi akun FinancePro dengan verifikasi dua langkah (2FA).
+  </p>
+
+  <div className="settingrow">
+    <div>
+      <b>Google Authenticator / Microsoft Authenticator</b>
+      <p className="muted tiny">
+        Gunakan kode OTP 6 digit untuk melindungi akun.
+      </p>
+    </div>
+    <span className="muted tiny">
+{mfaEnabled
+  ? 'Aktif'
+  : mfaQrCode
+    ? 'Menunggu aktivasi'
+    : 'Belum aktif'}
+    </span>
+  </div>
+
+
+{!mfaQrCode && !mfaEnabled && (
+  <button
+    className="primary"
+    onClick={startMFAEnrollment}
+    disabled={mfaChecking}
+  >
+    {mfaChecking ? 'Memproses...' : 'Aktifkan 2FA'}
+  </button>
+)}
+
+{mfaQrCode && (
+  <div style={{marginTop:'20px'}}>
+    <h4>Pindai QR Code</h4>
+    <p className="muted tiny">
+      Buka aplikasi Authenticator dan pindai QR Code berikut.
+    </p>
+
+    <img
+      src={mfaQrCode}
+      alt="QR Code 2FA FinancePro"
+      style={{
+        width:'200px',
+        maxWidth:'100%',
+        background:'#fff',
+        padding:'12px',
+        borderRadius:'12px'
+      }}
+    />
+
+    <p className="muted tiny">Kode rahasia manual:</p>
+    <p style={{wordBreak:'break-all'}}>{mfaSecret}</p>
+
+    <form onSubmit={confirmMFAEnrollment}>
+      <input
+        type="text"
+        placeholder="Masukkan kode OTP 6 digit"
+        value={mfaCode}
+        onChange={e=>setMfaCode(e.target.value)}
+        inputMode="numeric"
+        pattern="[0-9]{6}"
+        maxLength="6"
+        required
+      />
+
+      <button
+        className="primary"
+        disabled={mfaChecking}
+      >
+        {mfaChecking ? 'Memverifikasi...' : 'Konfirmasi Aktivasi 2FA'}
+      </button>
+    </form>
+  </div>
+)}
+
+{mfaEnabled && !mfaQrCode && (
+  <button
+    className="danger"
+    onClick={disableMFA}
+    disabled={mfaChecking}
+  >
+    {mfaChecking ? 'Memproses...' : 'Nonaktifkan 2FA'}
+  </button>
+)}
+</div>}
+
+  </main>
  {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'||modal==='editTx'?saveTx:modal==='transfer'?saveTransfer:modal==='bank'?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
 
 {(modal==='income'||modal==='expense'||modal==='editTx')&&<>
@@ -1237,5 +1622,6 @@ const maxMonthlyValue = Math.max(
 </button></form></div>}
  </div>
 }
+ 
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
