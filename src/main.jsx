@@ -882,10 +882,10 @@ const open=(m,extra={})=>{
     description:'',
     type:m==='income'||m==='expense'?m:'',
     category_id:'',
-    bank_id:banks[0]?.id||'',
-    from_bank_id:banks[0]?.id||'',
-    to_bank_id:banks[1]?.id||'',
-    note:'',
+bank_id:'',
+from_bank_id:'',
+to_bank_id:'',
+   note:'',
     ...extra
   });
   setModal(m);
