@@ -1137,6 +1137,7 @@ return id === 'security' ||
   <Pencil size={12}/>
 </button>
 </div>
+  </div>
         <small>{b.account_number}</small>
         <h2>{money(b.balance)}</h2>
 
