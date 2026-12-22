@@ -420,3 +420,16 @@
   background: transparent !important;
   background-image: none !important;
 }
+/* MATIKAN GLOSSY KHUSUS LIGHT MODE */
+
+.app.light .stat,
+.app.light .stat::before,
+.app.light .stat::after,
+.app.light .bankcard,
+.app.light .bankcard::before,
+.app.light .bankcard::after {
+  animation: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  content: none !important;
+}
