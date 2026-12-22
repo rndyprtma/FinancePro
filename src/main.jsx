@@ -29,6 +29,7 @@ const [session,setSession]=useState(null),
 const [endDate,setEndDate]=useState('');
  const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
  const [transactionCategoryFilter,setTransactionCategoryFilter]=useState('all');
+ const [transactionTypeFilter,setTransactionTypeFilter]=useState('all');
  const [mfaVerified,setMfaVerified]=useState(false);
 const [mfaChecking,setMfaChecking]=useState(false);
  const [mfaEnabled,setMfaEnabled]=useState(false);
@@ -1221,7 +1222,6 @@ onClick={()=>{
       </button>
     </div>
   </div>
-
   <div style={{
     display:'flex',
     alignItems:'center',
@@ -1239,12 +1239,12 @@ onClick={()=>{
         border:'1px solid var(--line)',
         background:'var(--panel)',
         color:'var(--text)',
-width:'auto',
-minWidth:'150px',
-maxWidth:'100%',
-height:'30px',
-       fontSize:'12px',
-padding:'6px 9px'
+        width:'auto',
+        minWidth:'150px',
+        maxWidth:'100%',
+        height:'30px',
+        fontSize:'12px',
+        padding:'6px 9px'
       }}
     >
       <option value="all">Semua Kategori</option>
@@ -1254,12 +1254,38 @@ padding:'6px 9px'
         </option>
       ))}
     </select>
+
+    <label>Jenis:</label>
+
+    <select
+      value={transactionTypeFilter}
+      onChange={e=>setTransactionTypeFilter(e.target.value)}
+      style={{
+        borderRadius:'8px',
+        border:'1px solid var(--line)',
+        background:'var(--panel)',
+        color:'var(--text)',
+        width:'auto',
+        minWidth:'150px',
+        maxWidth:'100%',
+        height:'30px',
+        fontSize:'12px',
+        padding:'6px 9px'
+      }}
+    >
+      <option value="all">Semua Jenis</option>
+      <option value="income">Pemasukan</option>
+      <option value="expense">Pengeluaran</option>
+    </select>
   </div>
 
   {table(
-    transactionCategoryFilter==='all'
-      ? tx
-      : tx.filter(t=>String(t.category_id)===String(transactionCategoryFilter))
+    tx.filter(t=>
+      (transactionCategoryFilter==='all' ||
+        String(t.category_id)===String(transactionCategoryFilter)) &&
+      (transactionTypeFilter==='all' ||
+        t.type===transactionTypeFilter)
+    )
   )}
 </div>
 }
