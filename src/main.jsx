@@ -8,6 +8,16 @@ const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
 function App(){
+ useEffect(()=>{
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('/sw.js')
+        .catch(error=>{
+          console.error('FinancePro Service Worker:',error);
+        });
+    });
+  }
+},[]);
 const [session,setSession]=useState(null),
 [authLoading,setAuthLoading]=useState(true),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
