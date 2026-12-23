@@ -929,3 +929,46 @@
   color: #ffe5a6;
   transform: translateY(-2px);
 }
+/* FINANCEPRO - LUXURY GOLD BUTTONS */
+
+.dark .primary {
+  background: linear-gradient(
+    135deg,
+    #f5dfaa,
+    #d4af5f 55%,
+    #b88a3d
+  );
+  color: #211909;
+  border: 1px solid rgba(255,225,160,.4);
+  box-shadow: 0 5px 18px rgba(212,175,95,.2);
+  transition: all .22s ease;
+}
+
+.dark .primary:hover {
+  background: linear-gradient(
+    135deg,
+    #ffe9b8,
+    #e8c16a 55%,
+    #c99a49
+  );
+  box-shadow: 0 8px 24px rgba(212,175,95,.32);
+  transform: translateY(-2px);
+}
+
+.dark .primary:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 10px rgba(212,175,95,.2);
+}
+
+.dark .secondary {
+  background: linear-gradient(145deg,#26364d,#172438);
+  color: #e8c16a;
+  border: 1px solid rgba(212,175,95,.3);
+  transition: all .22s ease;
+}
+
+.dark .secondary:hover {
+  background: rgba(212,175,95,.12);
+  border-color: #e8c16a;
+  color: #ffe5a6;
+}
