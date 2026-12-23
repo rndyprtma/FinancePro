@@ -2702,15 +2702,24 @@ const exportPDF = () => {
     Simpan file backup di tempat yang aman. File tersebut berisi data keuangan dan harus dijaga kerahasiaannya.
   </div>
 
-  <div className="settingrow" style={{marginTop:'25px'}}>
-    <div>
-      <b>Restore Data</b>
-      <p className="muted tiny">
-        Fitur pemulihan data akan disiapkan setelah pemeriksaan keamanan database.
-      </p>
-    </div>
-    <LockKeyhole size={22}/>
+
+<div className="settingrow" style={{marginTop:'25px'}}>
+  <div>
+    <b>Restore Data</b>
+    <p className="muted tiny">
+      Pulihkan rekening, kategori, transaksi, dan transfer dari file backup JSON.
+    </p>
   </div>
+  <LockKeyhole size={22}/>
+</div>
+
+<input
+  type="file"
+  accept=".json,application/json"
+  onChange={restoreBackup}
+  style={{marginTop:'15px',width:'100%'}}
+/>
+
 </div>}
 
   </main>
