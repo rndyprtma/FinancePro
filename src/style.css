@@ -1204,3 +1204,20 @@
     padding: 19px;
   }
 }
+/* FINANCEPRO - LUXURY BANK ROW EFFECT */
+
+.dark .bankrow {
+  transition: all .25s ease;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.dark .bankrow:hover {
+  background: rgba(212,175,95,.07);
+  border-color: rgba(212,175,95,.35);
+  transform: translateX(3px);
+}
+
+.dark .bankbadge {
+  box-shadow: 0 3px 12px rgba(212,175,95,.15);
+}
