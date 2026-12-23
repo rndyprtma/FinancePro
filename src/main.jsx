@@ -1391,8 +1391,8 @@ onClick={()=>{
     boxShadow:'0 8px 25px rgba(0,0,0,.35)'
   }}
   labelStyle={{color:'#e8c16a'}}
-  itemStyle={{color:'#f2dfb4}}
-/>
+itemStyle={{color:'#f2dfb4'}}
+ />
      <Legend/>
    <Bar
   dataKey="income"
