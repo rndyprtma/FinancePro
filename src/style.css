@@ -972,3 +972,37 @@
   border-color: #e8c16a;
   color: #ffe5a6;
 }
+/* FINANCEPRO - LUXURY GOLD TABLE */
+
+.dark .tablewrap {
+  border: 1px solid rgba(212,175,95,.2);
+  border-radius: 13px;
+  background: rgba(13,24,40,.45);
+}
+
+.dark table th {
+  color: #d7b875;
+  background: rgba(212,175,95,.06);
+  border-bottom: 1px solid rgba(212,175,95,.28);
+}
+
+.dark table td {
+  border-bottom: 1px solid rgba(212,175,95,.09);
+  transition: background .2s ease;
+}
+
+.dark table tbody tr:hover td {
+  background: rgba(212,175,95,.07);
+}
+
+.dark .tag.income {
+  background: rgba(67,223,171,.12);
+  color: #65e8b8;
+  border: 1px solid rgba(67,223,171,.2);
+}
+
+.dark .tag.expense {
+  background: rgba(255,140,145,.12);
+  color: #ffabb0;
+  border: 1px solid rgba(255,140,145,.2);
+}
