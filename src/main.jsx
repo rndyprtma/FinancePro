@@ -79,6 +79,40 @@ const notify=(m,type='error')=>{
   setError(m);
   setTimeout(()=>setError(''),4000);
 };
+const exportBackup = () => {
+  const backupData = {
+    application: 'FinancePro',
+    version: '1.0',
+    backupDate: new Date().toISOString(),
+    userId: session?.user?.id,
+    data: {
+      banks,
+      categories: cats,
+      transactions: tx,
+      transfers
+    }
+  };
+
+  const json = JSON.stringify(backupData, null, 2);
+  const blob = new Blob(
+    [json],
+    { type: 'application/json;charset=utf-8' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = `FinancePro-Backup-${new Date().toISOString().slice(0,10)}.json`;
+
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  notify('Backup data berhasil dibuat.', 'success');
+};
  useEffect(()=>{
   localStorage.setItem('financepro-theme',dark?'dark':'light');
 },[dark]);
@@ -2295,41 +2329,7 @@ const exportPDF = () => {
   printWindow.document.close();
 };
 
-const exportBackup = () => {
-  const backupData = {
-    application: 'FinancePro',
-    version: '1.0',
-    backupDate: new Date().toISOString(),
-    userId: session?.user?.id,
-    data: {
-      banks,
-      categories: cats,
-      transactions: tx,
-      transfers
-    }
-  };
 
-  const json = JSON.stringify(backupData, null, 2);
-
-  const blob = new Blob(
-    [json],
-    { type: 'application/json;charset=utf-8' }
-  );
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-
-  a.href = url;
-  a.download = `FinancePro-Backup-${new Date().toISOString().slice(0,10)}.json`;
-
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-  notify('Backup data berhasil dibuat.', 'success');
-};
 
     return <>
      <div style={{
