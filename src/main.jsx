@@ -37,7 +37,16 @@ const [mfaChecking,setMfaChecking]=useState(false);
 const [colorTheme,setColorTheme]=useState(
   ()=>localStorage.getItem('financepro-color-theme')||'ocean'
 );
-
+const [budgets,setBudgets]=useState([]);
+const [budgetLoading,setBudgetLoading]=useState(false);
+const [budgetMonth,setBudgetMonth]=useState(
+  new Date().toISOString().slice(0,7)
+);
+const [budgetForm,setBudgetForm]=useState({
+  category_id:'',
+  amount:'',
+  budget_type:'recurring'
+});
 
 const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
 const [errorType,setErrorType]=useState('error');
