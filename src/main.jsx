@@ -1273,10 +1273,26 @@ onClick={()=>{
         padding:'6px 9px'
       }}
     >
-      <option value="all">Semua Jenis</option>
+<option value="all">Semua Jenis</option>
       <option value="income">Pemasukan</option>
       <option value="expense">Pengeluaran</option>
-    </select>
+       </select>
+
+    <label>Total Nominal:</label>
+
+    <strong style={{
+      fontSize:'13px',
+      color:'var(--text)'
+    }}>
+      {money(
+        tx.filter(t=>
+          (transactionCategoryFilter==='all' ||
+            String(t.category_id)===String(transactionCategoryFilter)) &&
+          (transactionTypeFilter==='all' ||
+            t.type===transactionTypeFilter)
+        ).reduce((sum,t)=>sum+Number(t.amount||0),0)
+      )}
+    </strong>
   </div>
 
   {table(
