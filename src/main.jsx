@@ -1081,7 +1081,68 @@ if(!session&&!showLogin)return (
           </div>
         ))}
       </section>
+<section style={{
+  marginTop:'70px',
+  maxWidth:'750px',
+  marginLeft:'auto',
+  marginRight:'auto',
+  textAlign:'left'
+}}>
+  <h2 style={{
+    textAlign:'center',
+    fontSize:'28px',
+    marginBottom:'30px'
+  }}>
+    Pertanyaan Umum tentang FinancePro
+  </h2>
 
+  {[
+    [
+      'Apa itu FinancePro?',
+      'FinancePro adalah aplikasi pengelolaan keuangan pribadi untuk membantu mencatat pemasukan, pengeluaran, dan memantau kondisi keuangan.'
+    ],
+    [
+      'Apakah FinancePro dapat mencatat pemasukan dan pengeluaran?',
+      'Ya. FinancePro menyediakan fitur pencatatan transaksi pemasukan dan pengeluaran.'
+    ],
+    [
+      'Apakah FinancePro menyediakan laporan keuangan?',
+      'Ya. Anda dapat melihat ringkasan dan laporan keuangan untuk membantu memantau kondisi keuangan.'
+    ],
+    [
+      'Apakah data keuangan saya aman?',
+      'FinancePro menyediakan sistem autentikasi akun dan fitur keamanan tambahan berupa verifikasi dua faktor atau 2FA.'
+    ],
+    [
+      'Bagaimana cara menggunakan FinancePro?',
+      'Tekan tombol Masuk untuk masuk ke akun Anda. Jika belum memiliki akun, gunakan pilihan pendaftaran pada halaman login.'
+    ]
+  ].map(([question,answer])=>(
+    <details style={{
+      background:'#111c2e',
+      border:'1px solid #263449',
+      borderRadius:'12px',
+      padding:'18px',
+      marginBottom:'12px'
+    }} key={question}>
+      <summary style={{
+        cursor:'pointer',
+        fontWeight:'600',
+        color:'#f1f5f9'
+      }}>
+        {question}
+      </summary>
+      <p style={{
+        color:'#94a3b8',
+        fontSize:'14px',
+        lineHeight:'1.8',
+        marginBottom:0
+      }}>
+        {answer}
+      </p>
+    </details>
+  ))}
+</section>
       <footer style={{
         marginTop:'75px',
         padding:'25px',
