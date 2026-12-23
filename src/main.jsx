@@ -1396,15 +1396,6 @@ onClick={()=>{
     Perbandingan keuangan selama tahun {year}.
   </p>
 
-  <div style={{
-    display:'flex',
-    gap:'18px',
-    marginBottom:'15px',
-    flexWrap:'wrap'
-  }}>
-    <span style={{color:'#35d6a0'}}>● Pemasukan</span>
-    <span style={{color:'#fb858f'}}>● Pengeluaran</span>
-  </div>
 
   <ResponsiveContainer width="100%" height={320}>
    <BarChart data={annualChart}>
