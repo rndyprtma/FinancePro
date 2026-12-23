@@ -22,6 +22,7 @@ const [session,setSession]=useState(null),
 [authLoading,setAuthLoading]=useState(true),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
 [page,setPage]=useState('dashboard'),
+ [showLogin,setShowLogin]=useState(false),
 [dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
 [period,setPeriod]=useState('month'),
 [year,setYear]=useState(new Date().getFullYear());
@@ -987,7 +988,112 @@ if(
 ){
   return <div className="auth">Memeriksa akses Owner...</div>;
 }
-if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="text" placeholder="Email atau Username" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button>
+if(!session&&!showLogin)return (
+  <div style={{
+    minHeight:'100vh',
+    background:'#080e1b',
+    color:'#f1f5f9',
+    fontFamily:'inherit'
+  }}>
+    <header style={{
+      maxWidth:'1100px',
+      margin:'auto',
+      padding:'24px',
+      display:'flex',
+      justifyContent:'space-between',
+      alignItems:'center'
+    }}>
+      <div className="brand">
+        <span className="brandicon">F</span>
+        <div>
+          <b>FINANCE<span>PRO</span></b>
+          <small>SMART FINANCIAL MANAGEMENT</small>
+        </div>
+      </div>
+      <button className="primary" onClick={()=>setShowLogin(true)}>
+        Masuk
+      </button>
+    </header>
+
+    <main style={{
+      maxWidth:'1000px',
+      margin:'auto',
+      padding:'65px 24px',
+      textAlign:'center'
+    }}>
+      <p style={{color:'#38bdf8',fontWeight:'700'}}>
+        KELOLA KEUANGAN LEBIH MUDAH
+      </p>
+
+      <h1 style={{
+        fontSize:'clamp(32px,6vw,56px)',
+        lineHeight:'1.2',
+        margin:'20px 0'
+      }}>
+        Kendali Keuangan Pribadi dalam Satu Dashboard
+      </h1>
+
+      <p style={{
+        color:'#94a3b8',
+        fontSize:'17px',
+        lineHeight:'1.8',
+        maxWidth:'700px',
+        margin:'auto'
+      }}>
+        FinancePro membantu Anda mencatat pemasukan,
+        pengeluaran, mengelola rekening, dan memantau
+        laporan keuangan dengan lebih praktis.
+      </p>
+
+      <button
+        className="primary"
+        style={{marginTop:'30px',padding:'14px 30px'}}
+        onClick={()=>setShowLogin(true)}
+      >
+        Mulai Sekarang
+      </button>
+
+      <section style={{
+        display:'grid',
+        gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',
+        gap:'20px',
+        marginTop:'75px',
+        textAlign:'left'
+      }}>
+        {[
+          ['Pencatatan Transaksi','Catat pemasukan dan pengeluaran dengan mudah.'],
+          ['Manajemen Rekening','Pantau saldo dan kelola rekening bank.'],
+          ['Laporan Keuangan','Lihat ringkasan dan perkembangan keuangan.'],
+          ['Keamanan Akun','Dilengkapi pengaturan keamanan dan verifikasi 2FA.']
+        ].map(([title,description])=>(
+          <div key={title} style={{
+            background:'#111c2e',
+            border:'1px solid #263449',
+            borderRadius:'14px',
+            padding:'24px'
+          }}>
+            <h3 style={{color:'#38bdf8'}}>{title}</h3>
+            <p style={{
+              color:'#94a3b8',
+              lineHeight:'1.7',
+              fontSize:'14px'
+            }}>{description}</p>
+          </div>
+        ))}
+      </section>
+
+      <footer style={{
+        marginTop:'75px',
+        padding:'25px',
+        color:'#64748b',
+        fontSize:'12px'
+      }}>
+        © {new Date().getFullYear()} FinancePro. All rights reserved.
+      </footer>
+    </main>
+  </div>
+);
+ if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="text" placeholder="Email atau Username" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button>
 {authMode==='login'&&<>
   <div style={{
     display:'flex',
