@@ -1822,7 +1822,172 @@ itemStyle={{color:'#f2dfb4'}}
     )}
   </div>
 </div>
-} {page==='settings'&&<div className="settingsgrid"><div className="panel"><h3>Kategori Pemasukan</h3>{cats.filter(c=>c.type==='income').map(c=>
+}
+{page==='budgets'&&(()=>{
+  const expenseCats = cats.filter(c=>c.type==='expense');
+
+  const visibleBudgets = expenseCats.map(category=>{
+    const monthly = budgets.find(b=>
+      b.category_id===category.id &&
+      b.budget_type==='monthly' &&
+      b.budget_month===`${budgetMonth}-01`
+    );
+
+    const recurring = budgets.find(b=>
+      b.category_id===category.id &&
+      b.budget_type==='recurring'
+    );
+
+    const budget = monthly || recurring;
+    if(!budget) return null;
+
+    const spent = tx
+      .filter(t=>
+        t.type==='expense' &&
+        t.category_id===category.id &&
+        String(t.transaction_date).slice(0,7)===budgetMonth
+      )
+      .reduce((sum,t)=>sum+Number(t.amount),0);
+
+    const percent = spent / Number(budget.amount) * 100;
+
+    return {category,budget,spent,percent};
+  }).filter(Boolean);
+
+  return (
+    <div className="panel">
+      <h2>Anggaran Pengeluaran</h2>
+      <p className="muted">
+        Atur batas pengeluaran dan pantau pemakaian anggaran.
+      </p>
+
+      <div className="field" style={{marginTop:'20px'}}>
+        <label>Periode Anggaran</label>
+        <input
+          type="month"
+          value={budgetMonth}
+          onChange={e=>setBudgetMonth(e.target.value)}
+        />
+      </div>
+
+      <div className="panel" style={{marginTop:'20px'}}>
+        <h3>Tambah atau Perbarui Anggaran</h3>
+
+        <form onSubmit={saveBudget}>
+          <div className="field">
+            <label>Kategori Pengeluaran</label>
+            <select
+              value={budgetForm.category_id}
+              onChange={e=>setBudgetForm({
+                ...budgetForm,
+                category_id:e.target.value
+              })}
+              required
+            >
+              <option value="">Pilih kategori</option>
+              {expenseCats.map(c=>(
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label>Jenis Anggaran</label>
+            <select
+              value={budgetForm.budget_type}
+              onChange={e=>setBudgetForm({
+                ...budgetForm,
+                budget_type:e.target.value
+              })}
+            >
+              <option value="recurring">Rutin setiap bulan</option>
+              <option value="monthly">Khusus bulan ini</option>
+            </select>
+          </div>
+
+          <div className="field">
+            <label>Nominal Anggaran</label>
+            <input
+              type="number"
+              min="1"
+              placeholder="Masukkan nominal anggaran"
+              value={budgetForm.amount}
+              onChange={e=>setBudgetForm({
+                ...budgetForm,
+                amount:e.target.value
+              })}
+              required
+            />
+          </div>
+
+          <button className="primary" type="submit">
+            Simpan Anggaran
+          </button>
+        </form>
+      </div>
+
+      <h3 style={{marginTop:'28px'}}>Daftar Anggaran</h3>
+
+      {visibleBudgets.length===0 ? (
+        <p className="muted">
+          Belum ada anggaran untuk periode ini.
+        </p>
+      ) : visibleBudgets.map(item=>{
+        const remaining = Number(item.budget.amount)-item.spent;
+        const percent = item.percent;
+        const progress = Math.min(100,Math.max(0,percent));
+
+        return (
+          <div className="panel" key={item.category.id} style={{marginTop:'14px'}}>
+            <div style={{
+              display:'flex',
+              justifyContent:'space-between',
+              gap:'12px',
+              flexWrap:'wrap'
+            }}>
+              <strong>{item.category.name}</strong>
+              <span className="muted tiny">
+                {item.budget.budget_type==='monthly'
+                  ? 'Khusus bulan ini'
+                  : 'Anggaran rutin'}
+              </span>
+            </div>
+
+            <p>
+              Terpakai: <strong>{money(item.spent)}</strong>
+              {' / '}
+              {money(item.budget.amount)}
+            </p>
+
+            <div style={{
+              height:'9px',
+              background:'var(--line)',
+              borderRadius:'20px',
+              overflow:'hidden'
+            }}>
+              <div style={{
+                width:`${progress}%`,
+                height:'100%',
+                background:percent>=100?'#ef4444':percent>=90?'#f97316':percent>=80?'#eab308':'#22c55e',
+                borderRadius:'20px'
+              }}/>
+            </div>
+
+            <p className="tiny muted">
+              {percent.toFixed(1)}% terpakai
+            </p>
+
+            <p>
+              {remaining>=0?'Sisa anggaran: ':'Melebihi anggaran: '}
+              <strong>{money(Math.abs(remaining))}</strong>
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+})()}
+ {page==='settings'&&<div className="settingsgrid"><div className="panel"><h3>Kategori Pemasukan</h3>{cats.filter(c=>c.type==='income').map(c=>
   <p className="settingrow" key={c.id}>
     <span>{c.name}</span>
     <button
