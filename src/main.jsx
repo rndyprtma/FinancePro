@@ -1289,6 +1289,7 @@ if(!session&&!showLogin)return (
   ['transfers','Pindah Dana',ArrowRightLeft],
   ['banks','Rekening Bank',Landmark],
   ['reports','Laporan',TrendingUp],
+  ['budgets','Anggaran',Wallet],
   ['settings','Pengaturan',Settings],
   ['users','Manajemen Pengguna',Users],
   ['backup','Backup & Restore',Download],
