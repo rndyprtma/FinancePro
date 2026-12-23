@@ -729,3 +729,57 @@
     z-index: 99;
   }
 }
+
+/* FINANCEPRO - LUXURY GOLD DASHBOARD */
+
+.dark .stat {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(212,175,95,.13),
+      transparent 45%
+    ),
+    linear-gradient(145deg,#1b2b43,#101a2c 75%);
+  border: 1px solid rgba(212,175,95,.28);
+  box-shadow:
+    0 12px 35px rgba(0,0,0,.25),
+    inset 0 1px rgba(255,255,255,.06);
+  transition: transform .25s ease, border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+.dark .stat:hover {
+  transform: translateY(-4px);
+  border-color: rgba(232,193,106,.65);
+  box-shadow: 0 16px 38px rgba(0,0,0,.32);
+}
+
+.dark .stat strong {
+  color: #f5e5bd;
+  font-weight: 750;
+}
+
+.dark .stat small {
+  color: #a9b7ca;
+  letter-spacing: .3px;
+}
+
+.dark .staticon.gold {
+  background: linear-gradient(145deg,#59482a,#30291e);
+  color: #f5d58b;
+  border: 1px solid rgba(232,193,106,.3);
+}
+
+.dark .staticon.green {
+  border: 1px solid rgba(67,223,171,.2);
+}
+
+.dark .staticon.red {
+  border: 1px solid rgba(255,140,145,.2);
+}
+
+.dark .staticon.blue {
+  border: 1px solid rgba(126,175,255,.2);
+}
