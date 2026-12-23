@@ -937,10 +937,22 @@ const deleteTx = async (t) => {
   }
 };
 
-if(authLoading)return <div className="center">Memuat FinancePro…</div>;
 
-if(session && mfaChecking){
-  return <div className="center">Memeriksa keamanan akun…</div>;
+if(authLoading || (session && mfaChecking)){
+  return (
+    <div className="premium-loading">
+      <div className="loading-brand">
+        <span className="loading-logo">F</span>
+        <div>
+          <b>FINANCE<span>PRO</span></b>
+          <small>{authLoading ? 'MEMUAT APLIKASI' : 'MEMERIKSA KEAMANAN'}</small>
+        </div>
+      </div>
+
+      <div className="loading-spinner"></div>
+      <p>Mohon tunggu sebentar...</p>
+    </div>
+  );
 }
 
 if(session && mfaRequired){
