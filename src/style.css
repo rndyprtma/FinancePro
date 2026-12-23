@@ -829,3 +829,67 @@
   border-color: rgba(232,193,106,.48);
   box-shadow: 0 16px 40px rgba(0,0,0,.3);
 }
+/* FINANCEPRO - LUXURY GOLD SIDEBAR */
+
+.dark .sidebar {
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      rgba(212,175,95,.12),
+      transparent 40%
+    ),
+    linear-gradient(160deg,#17263d,#0b1424 85%);
+  border-right: 1px solid rgba(212,175,95,.22);
+}
+
+.dark .brandicon {
+  background: linear-gradient(145deg,#f5dfaa,#bd9145);
+  color: #241b0c;
+  box-shadow: 0 5px 22px rgba(212,175,95,.2);
+}
+
+.dark .brand b span {
+  color: #e8c16a;
+}
+
+.dark .navlabel {
+  color: #b29a69;
+}
+
+.dark .nav {
+  color: #aebbd0;
+  transition: all .22s ease;
+}
+
+.dark .nav:hover {
+  background: rgba(212,175,95,.09);
+  color: #f1d28e;
+  border-color: rgba(212,175,95,.2);
+  transform: translateX(3px);
+}
+
+.dark .nav.active {
+  background: linear-gradient(
+    110deg,
+    rgba(212,175,95,.2),
+    rgba(212,175,95,.06)
+  );
+  color: #f5d58b;
+  border-color: rgba(232,193,106,.4);
+  box-shadow: inset 3px 0 #e8c16a;
+}
+
+.dark .sidefoot {
+  background: rgba(212,175,95,.06);
+  border-color: rgba(212,175,95,.24);
+  color: #e8c16a;
+}
+
+.dark .sidefoot small {
+  color: #a9b7ca;
+}
+
+.dark .online {
+  background: #e8c16a;
+  box-shadow: 0 0 8px rgba(232,193,106,.5);
+}
