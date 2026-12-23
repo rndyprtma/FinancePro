@@ -1926,8 +1926,16 @@ return (
           Atur batas pengeluaran dan pantau pemakaian anggaran.
         </p>
       </div>
-     
-      <div className="field" style={{marginTop:'20px'}}>
+     <div
+  className="field budget-period-field"
+  style={{
+    marginTop:'20px',
+    maxWidth:'500px',
+    marginLeft:'auto',
+    marginRight:'auto',
+    width:'100%'
+  }}
+>
         <label>Periode Anggaran</label>
         <input
           type="month"
