@@ -1393,12 +1393,21 @@ onClick={()=>{
 
   <ResponsiveContainer width="100%" height={320}>
     <BarChart data={annualChart}>
-      <XAxis dataKey="month" stroke="#91a1b8"/>
-      <YAxis
-        stroke="#91a1b8"
-        tickFormatter={v=>v>=1000000?(v/1000000)+'jt':v}
-      />
-<Tooltip
+<XAxis
+  dataKey="month"
+  stroke="#b9a77e"
+  tick={{fill:'#c9c1ad',fontSize:11}}
+  axisLine={{stroke:'#66583b'}}
+  tickLine={false}
+/>
+<YAxis
+  stroke="#b9a77e"
+  tick={{fill:'#c9c1ad',fontSize:11}}
+  axisLine={false}
+  tickLine={false}
+  tickFormatter={v=>v>=1000000?(v/1000000)+'jt':v}
+/>
+     <Tooltip
   formatter={v=>money(v)}
   contentStyle={{
     background:'#142137',
