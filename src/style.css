@@ -783,3 +783,49 @@
 .dark .staticon.blue {
   border: 1px solid rgba(126,175,255,.2);
 }
+
+/* FINANCEPRO - LUXURY GOLD CHARTS */
+
+.dark .charts .panel,
+.dark > .panel {
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(212,175,95,.09),
+      transparent 45%
+    ),
+    linear-gradient(145deg,#1b2b43,#101a2c 80%);
+  border-color: rgba(212,175,95,.24);
+  box-shadow:
+    0 14px 38px rgba(0,0,0,.24),
+    inset 0 1px rgba(255,255,255,.05);
+}
+
+.dark .panel h3 {
+  color: #f0dfb6;
+  letter-spacing: .2px;
+}
+
+.dark .bankrow {
+  border-bottom-color: rgba(212,175,95,.13);
+}
+
+.dark .bankbadge {
+  background: linear-gradient(145deg,#3c392b,#202b38);
+  color: #e8c16a;
+  border: 1px solid rgba(232,193,106,.2);
+}
+
+.dark .bankrow strong {
+  color: #f1dfb5;
+}
+
+.dark .charts .panel,
+.dark > .panel {
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.dark .charts .panel:hover {
+  border-color: rgba(232,193,106,.48);
+  box-shadow: 0 16px 40px rgba(0,0,0,.3);
+}
