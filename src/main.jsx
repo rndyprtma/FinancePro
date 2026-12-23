@@ -1361,7 +1361,16 @@ onClick={()=>{
   labelStyle={{color:'#e8c16a'}}
   itemStyle={{color:'#f2dfb4'}}
 />
-/><Legend/><Bar
+<Legend
+  wrapperStyle={{
+    color:'#e8d9b5',
+    fontSize:'12px',
+    paddingTop:'12px'
+  }}
+  iconType="circle"
+  iconSize={9}
+/>
+ <Bar
   dataKey="income"
   name="Pemasukan"
   fill="#e8c16a"
@@ -1419,8 +1428,16 @@ onClick={()=>{
   labelStyle={{color:'#e8c16a'}}
 itemStyle={{color:'#f2dfb4'}}
  />
-     <Legend/>
-   <Bar
+<Legend
+  wrapperStyle={{
+    color:'#e8d9b5',
+    fontSize:'12px',
+    paddingTop:'12px'
+  }}
+  iconType="circle"
+  iconSize={9}
+/>
+     <Bar
   dataKey="income"
   name="Pemasukan"
   fill="#e8c16a"
