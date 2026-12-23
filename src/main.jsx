@@ -1854,13 +1854,15 @@ itemStyle={{color:'#f2dfb4'}}
     return {category,budget,spent,percent};
   }).filter(Boolean);
 
-  return (
-    <div className="panel">
-      <h2>Anggaran Pengeluaran</h2>
-      <p className="muted">
-        Atur batas pengeluaran dan pantau pemakaian anggaran.
-      </p>
-
+return (
+    <div className="budget-page">
+      <div className="panel budget-header">
+        <h2>Anggaran Pengeluaran</h2>
+        <p className="muted">
+          Atur batas pengeluaran dan pantau pemakaian anggaran.
+        </p>
+      </div>
+     
       <div className="field" style={{marginTop:'20px'}}>
         <label>Periode Anggaran</label>
         <input
@@ -1869,11 +1871,10 @@ itemStyle={{color:'#f2dfb4'}}
           onChange={e=>setBudgetMonth(e.target.value)}
         />
       </div>
+<div className="panel">
+  <h3>Tambah atau Perbarui Anggaran</h3>
 
-      <div className="panel" style={{marginTop:'20px'}}>
-        <h3>Tambah atau Perbarui Anggaran</h3>
-
-        <form onSubmit={saveBudget}>
+  <form onSubmit={saveBudget} className="budget-form">
           <div className="field">
             <label>Kategori Pengeluaran</label>
             <select
@@ -1920,10 +1921,10 @@ itemStyle={{color:'#f2dfb4'}}
             />
           </div>
 
-          <button className="primary" type="submit">
-            Simpan Anggaran
-          </button>
-        </form>
+<button className="primary budget-submit" type="submit">
+  Simpan Anggaran
+</button>
+  </form>
       </div>
 
       <h3 style={{marginTop:'28px'}}>Daftar Anggaran</h3>
@@ -1938,8 +1939,8 @@ itemStyle={{color:'#f2dfb4'}}
         const progress = Math.min(100,Math.max(0,percent));
 
         return (
-          <div className="panel" key={item.category.id} style={{marginTop:'14px'}}>
-            <div style={{
+<div className="budget-card" key={item.category.id}>
+         <div style={{
               display:'flex',
               justifyContent:'space-between',
               gap:'12px',
@@ -1958,13 +1959,7 @@ itemStyle={{color:'#f2dfb4'}}
               {' / '}
               {money(item.budget.amount)}
             </p>
-
-            <div style={{
-              height:'9px',
-              background:'var(--line)',
-              borderRadius:'20px',
-              overflow:'hidden'
-            }}>
+<div className="budget-progress">
               <div style={{
                 width:`${progress}%`,
                 height:'100%',
