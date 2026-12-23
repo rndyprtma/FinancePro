@@ -1229,8 +1229,7 @@ onClick={()=>{
     marginBottom:'16px',
     flexWrap:'wrap'
   }}>
-    <label>Filter Kategori:</label>
-
+<label style={{fontSize:'11px'}}>Filter Kategori:</label>
     <select
       value={transactionCategoryFilter}
       onChange={e=>setTransactionCategoryFilter(e.target.value)}
@@ -1255,8 +1254,7 @@ onClick={()=>{
       ))}
     </select>
 
-    <label>Jenis:</label>
-
+<label style={{fontSize:'11px'}}>Jenis:</label>
     <select
       value={transactionTypeFilter}
       onChange={e=>setTransactionTypeFilter(e.target.value)}
@@ -1278,8 +1276,7 @@ onClick={()=>{
       <option value="expense">Pengeluaran</option>
        </select>
 
-    <label>Total Nominal:</label>
-
+<label style={{fontSize:'11px'}}>Total Nominal:</label>
     <strong style={{
       fontSize:'13px',
       color:'var(--text)'
