@@ -1221,3 +1221,23 @@
 .dark .bankbadge {
   box-shadow: 0 3px 12px rgba(212,175,95,.15);
 }
+/* FINANCEPRO - PREMIUM BUTTON INTERACTION */
+
+.dark button {
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease,
+    transform .2s ease;
+}
+
+.dark button.primary:hover {
+  box-shadow: 0 5px 18px rgba(212,175,95,.25);
+  transform: translateY(-2px);
+}
+
+.dark button.secondary:hover {
+  border-color: #d4af5f;
+  color: #e8c16a;
+  transform: translateY(-2px);
+}
