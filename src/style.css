@@ -1307,3 +1307,84 @@
     animation: none;
   }
 }
+
+/* FINANCEPRO - PREMIUM LOADING SCREEN */
+
+.premium-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse at center,
+    #172942 0%,
+    #080e1b 70%
+  );
+  color: #e8d9b5;
+  gap: 22px;
+}
+
+.loading-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.loading-logo {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: linear-gradient(135deg,#e8c16a,#80652f);
+  color: #101827;
+  font-size: 28px;
+  font-weight: 900;
+  box-shadow: 0 5px 25px rgba(212,175,95,.25);
+}
+
+.loading-brand b {
+  display: block;
+  font-size: 21px;
+  letter-spacing: 1px;
+  color: #f5dfaa;
+}
+
+.loading-brand b span {
+  color: #d4af5f;
+}
+
+.loading-brand small {
+  display: block;
+  margin-top: 4px;
+  color: #91a1b8;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.loading-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid rgba(212,175,95,.18);
+  border-top-color: #d4af5f;
+  border-radius: 50%;
+  animation: financeSpin .8s linear infinite;
+}
+
+.premium-loading p {
+  color: #91a1b8;
+  font-size: 12px;
+}
+
+@keyframes financeSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
+}
