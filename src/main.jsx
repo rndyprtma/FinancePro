@@ -1372,18 +1372,18 @@ onClick={()=>{
       />
       <Tooltip formatter={v=>money(v)}/>
       <Legend/>
-      <Bar
-        dataKey="income"
-        name="Pemasukan"
-        fill="#35d6a0"
-        radius={[5,5,0,0]}
-      />
-      <Bar
-        dataKey="expense"
-        name="Pengeluaran"
-        fill="#fb858f"
-        radius={[5,5,0,0]}
-      />
+   <Bar
+  dataKey="income"
+  name="Pemasukan"
+  fill="#e8c16a"
+  radius={[6,6,0,0]}
+/>
+<Bar
+  dataKey="expense"
+  name="Pengeluaran"
+  fill="#e87985"
+  radius={[6,6,0,0]}
+/>
     </BarChart>
   </ResponsiveContainer>
 </div></>}
