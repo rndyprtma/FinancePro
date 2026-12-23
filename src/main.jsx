@@ -38,7 +38,9 @@ const [colorTheme,setColorTheme]=useState(
   ()=>localStorage.getItem('financepro-color-theme')||'ocean'
 );
 
- const [banks,setBanks]=useState([])const [errorType,setErrorType]=useState('error');,[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
+
+const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
+const [errorType,setErrorType]=useState('error');
 const [modal,setModal]=useState(''),[form,setForm]=useState({
   date:today(),
   amount:'',
