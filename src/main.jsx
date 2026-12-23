@@ -311,16 +311,24 @@ async function load() {
   setLoading(true);
 
   try {
-    const results = await Promise.all([
-      sb.from('banks').select('*').order('name'),
-      sb.from('categories').select('*').order('name'),
-      sb.from('transactions').select('*,banks(name),categories(name)').order('transaction_date', { ascending: false }),
-      sb.from('transfers').select('*,from_bank:banks!transfers_from_bank_id_fkey(name),to_bank:banks!transfers_to_bank_id_fkey(name)').order('transfer_date', { ascending: false }),
-      sb.from('profiles').select('*')
-    ]);
+const results = await Promise.all([
+  sb.from('banks').select('*').order('name'),
+  sb.from('categories').select('*').order('name'),
+  sb.from('transactions').select('*,banks(name),categories(name)').order('transaction_date', { ascending: false }),
+  sb.from('transfers').select('*,from_bank:banks!transfers_from_bank_id_fkey(name),to_bank:banks!transfers_to_bank_id_fkey(name)').order('transfer_date', { ascending: false }),
+  sb.from('profiles').select('*'),
+  sb.from('budgets').select('*')
+]);
 
-    const [bankResult, catResult, txResult, transferResult, userResult] = results;
-
+const [
+  bankResult,
+  catResult,
+  txResult,
+  transferResult,
+  userResult,
+  budgetResult
+] = results;
+   
     if (bankResult.error) {
       notify('Gagal memuat rekening bank: ' + bankResult.error.message);
     } else {
@@ -350,6 +358,11 @@ async function load() {
     } else {
       setUsers(userResult.data || []);
     }
+   if (budgetResult.error) {
+  notify('Gagal memuat anggaran: ' + budgetResult.error.message);
+} else {
+  setBudgets(budgetResult.data || []);
+}
 
   } catch (err) {
     notify('Terjadi kesalahan saat memuat data: ' + err.message);
