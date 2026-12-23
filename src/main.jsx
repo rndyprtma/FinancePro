@@ -1381,8 +1381,19 @@ onClick={()=>{
         stroke="#91a1b8"
         tickFormatter={v=>v>=1000000?(v/1000000)+'jt':v}
       />
-      <Tooltip formatter={v=>money(v)}/>
-      <Legend/>
+<Tooltip
+  formatter={v=>money(v)}
+  contentStyle={{
+    background:'#142137',
+    border:'1px solid #d4af5f',
+    borderRadius:'10px',
+    color:'#f5dfaa',
+    boxShadow:'0 8px 25px rgba(0,0,0,.35)'
+  }}
+  labelStyle={{color:'#e8c16a'}}
+  itemStyle={{color:'#f2dfb4}}
+/>
+     <Legend/>
    <Bar
   dataKey="income"
   name="Pemasukan"
