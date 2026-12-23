@@ -113,6 +113,39 @@ const exportBackup = () => {
 
   notify('Backup data berhasil dibuat.', 'success');
 };
+ const restoreBackup = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  try {
+    const backupData = JSON.parse(await file.text());
+
+    if (!window.confirm(
+      'Pulihkan data dari file backup ini? Data lama yang tidak ada di backup akan tetap dipertahankan.'
+    )) {
+      e.target.value = '';
+      return;
+    }
+
+    const { data, error } = await sb.rpc(
+      'restore_financepro_backup',
+      { p_backup: backupData }
+    );
+
+    if (error) throw error;
+
+    await load();
+
+    notify(
+      data?.message || 'Restore berhasil.',
+      'success'
+    );
+  } catch (error) {
+    notify('Restore gagal: ' + error.message);
+  } finally {
+    e.target.value = '';
+  }
+};
  useEffect(()=>{
   localStorage.setItem('financepro-theme',dark?'dark':'light');
 },[dark]);
