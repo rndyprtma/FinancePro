@@ -47,7 +47,8 @@ const [budgetForm,setBudgetForm]=useState({
   amount:'',
   budget_type:'recurring'
 });
-
+const [editingBudgetId,setEditingBudgetId]=useState(null);
+ 
 const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
 const [errorType,setErrorType]=useState('error');
 const [modal,setModal]=useState(''),[form,setForm]=useState({
@@ -528,7 +529,12 @@ async function saveBudget(e) {
     return notify('Gagal memeriksa anggaran: ' + findError.message);
   }
 
-  const result = existing
+const result = editingBudgetId
+  ? await sb
+      .from('budgets')
+      .update(data)
+      .eq('id', editingBudgetId)
+  : existing
     ? await sb
         .from('budgets')
         .update(data)
@@ -536,10 +542,11 @@ async function saveBudget(e) {
     : await sb
         .from('budgets')
         .insert(data);
-
   if (result.error) {
     notify('Gagal menyimpan anggaran: ' + result.error.message);
-  } else {
+} else {
+    const wasEditing = Boolean(editingBudgetId);
+
     await load();
 
     setBudgetForm({
@@ -548,8 +555,65 @@ async function saveBudget(e) {
       budget_type: 'recurring'
     });
 
-    notify('Anggaran berhasil disimpan.', 'success');
+    setEditingBudgetId(null);
+
+    notify(
+      wasEditing
+        ? 'Anggaran berhasil diperbarui.'
+        : 'Anggaran berhasil disimpan.',
+      'success'
+    );
+}
+}
+
+async function deleteBudget(budget) {
+  const confirmed = window.confirm(
+    'Apakah kamu yakin ingin menghapus anggaran ini?'
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await sb
+    .from('budgets')
+    .delete()
+    .eq('id', budget.id);
+
+  if (error) {
+    return notify('Gagal menghapus anggaran: ' + error.message);
   }
+
+  if (editingBudgetId === budget.id) {
+    setEditingBudgetId(null);
+    setBudgetForm({
+      category_id: '',
+      amount: '',
+      budget_type: 'recurring'
+    });
+  }
+
+  await load();
+  notify('Anggaran berhasil dihapus.', 'success');
+}
+
+function editBudget(budget) {
+  setEditingBudgetId(budget.id);
+
+  setBudgetForm({
+    category_id: budget.category_id,
+    amount: String(budget.amount),
+    budget_type: budget.budget_type
+  });
+
+  if (budget.budget_month) {
+    setBudgetMonth(
+      String(budget.budget_month).slice(0,7)
+    );
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
 }
 
 async function saveTransfer(e) {
@@ -1922,7 +1986,7 @@ return (
           </div>
 
 <button className="primary budget-submit" type="submit">
-  Simpan Anggaran
+  {editingBudgetId ? 'Simpan Perubahan' : 'Simpan Anggaran'}
 </button>
   </form>
       </div>
@@ -1940,19 +2004,40 @@ return (
 
         return (
 <div className="budget-card" key={item.category.id}>
-         <div style={{
-              display:'flex',
-              justifyContent:'space-between',
-              gap:'12px',
-              flexWrap:'wrap'
-            }}>
-              <strong>{item.category.name}</strong>
-              <span className="muted tiny">
-                {item.budget.budget_type==='monthly'
-                  ? 'Khusus bulan ini'
-                  : 'Anggaran rutin'}
-              </span>
-            </div>
+  <div style={{
+    display:'flex',
+    justifyContent:'space-between',
+    alignItems:'center',
+    gap:'12px',
+    flexWrap:'wrap'
+  }}>
+    <div>
+      <strong>{item.category.name}</strong>
+      <p className="muted tiny">
+        {item.budget.budget_type==='monthly'
+          ? 'Khusus bulan ini'
+          : 'Anggaran rutin'}
+      </p>
+    </div>
+
+<div style={{display:'flex',gap:'8px'}}>
+  <button
+    type="button"
+    className="secondary"
+    onClick={()=>editBudget(item.budget)}
+  >
+    <Pencil size={14}/> Edit
+  </button>
+
+  <button
+    type="button"
+    className="secondary deletebtn"
+    onClick={()=>deleteBudget(item.budget)}
+  >
+    <Trash2 size={14}/> Hapus
+  </button>
+</div>
+  </div>
 
             <p>
               Terpakai: <strong>{money(item.spent)}</strong>
