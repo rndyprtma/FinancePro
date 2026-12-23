@@ -1006,3 +1006,37 @@
   color: #ffabb0;
   border: 1px solid rgba(255,140,145,.2);
 }
+/* FINANCEPRO - LUXURY GOLD BANK CARDS */
+
+.dark .bankcard {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(212,175,95,.18),
+      transparent 48%
+    ),
+    linear-gradient(145deg,#1c3049,#101a2c);
+  border: 1px solid rgba(212,175,95,.3);
+  box-shadow: 0 12px 30px rgba(0,0,0,.2);
+  transition: all .25s ease;
+}
+
+.dark .bankcard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(232,193,106,.65);
+  box-shadow: 0 16px 36px rgba(0,0,0,.3);
+}
+
+.dark .bankcard h3 {
+  color: #f0dfb6;
+}
+
+.dark .bankcard h2 {
+  color: #e8c16a;
+}
+
+.dark .bankcard small {
+  color: #a9b7ca;
+}
