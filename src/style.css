@@ -1040,3 +1040,62 @@
 .dark .bankcard small {
   color: #a9b7ca;
 }
+/* FINANCEPRO - LUXURY GOLD LOGIN */
+
+.dark .auth {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(212,175,95,.13),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      #172b43,
+      transparent 60%
+    ),
+    #080e1b;
+}
+
+.dark .authbox {
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(212,175,95,.1),
+      transparent 45%
+    ),
+    linear-gradient(145deg,#1b2b43,#101a2c);
+  border: 1px solid rgba(212,175,95,.38);
+  box-shadow:
+    0 25px 80px rgba(0,0,0,.5),
+    0 0 35px rgba(212,175,95,.07),
+    inset 0 1px rgba(255,255,255,.06);
+}
+
+.dark .authbox h1 {
+  color: #f2dfb4;
+}
+
+.dark .authbox p,
+.dark .authbox label {
+  color: #a9b7ca;
+}
+
+.dark .authbox input {
+  background: #0b1628;
+  border-color: rgba(212,175,95,.25);
+  color: #f3f5fa;
+}
+
+.dark .authbox input:focus {
+  border-color: #e8c16a;
+  box-shadow: 0 0 0 3px rgba(212,175,95,.1);
+}
+
+.dark .link {
+  color: #e8c16a;
+}
+
+.dark .link:hover {
+  color: #ffe5a6;
+}
