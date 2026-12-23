@@ -1335,7 +1335,8 @@ onClick={()=>{
     <CalendarDays size={18}/>
   </div>
 </div>
-</div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip
+</div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/>
+ <Tooltip
   formatter={v=>money(v)}
   contentStyle={{
     background:'#142137',
@@ -1346,6 +1347,7 @@ onClick={()=>{
   }}
   labelStyle={{color:'#e8c16a'}}
   itemStyle={{color:'#f2dfb4'}}
+/>
 /><Legend/><Bar
   dataKey="income"
   name="Pemasukan"
@@ -1357,7 +1359,9 @@ onClick={()=>{
   name="Pengeluaran"
   fill="#e87985"
   radius={[6,6,0,0]}
-/></BarChart></ResponsiveContainer></div><div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel">
+/></BarChart></ResponsiveContainer>
+</div>
+ <div className="panel"><h3>Saldo Rekening Bank</h3><div className="banklist">{banks.map(b=><div className="bankrow"><span className="bankbadge">{b.name.slice(0,2).toUpperCase()}</span><div className="bankinfo"><b>{b.name}</b><small>{b.account_number||'Rekening'}</small></div><strong>{money(b.balance)}</strong></div>)}</div></div></div><div className="panel">
   <h3>Diagram Pemasukan vs Pengeluaran 12 Bulan</h3>
 
   <p className="muted tiny">
