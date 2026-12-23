@@ -1269,3 +1269,41 @@
   background: rgba(212,175,95,.35);
   color: #fff;
 }
+/* FINANCEPRO - PREMIUM ENTRANCE ANIMATION */
+
+@keyframes financeFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dark .stat,
+.dark .panel,
+.dark .bankcard {
+  animation: financeFadeUp .45s ease both;
+}
+
+.dark .stat:nth-child(2) {
+  animation-delay: .05s;
+}
+
+.dark .stat:nth-child(3) {
+  animation-delay: .1s;
+}
+
+.dark .stat:nth-child(4) {
+  animation-delay: .15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark .stat,
+  .dark .panel,
+  .dark .bankcard {
+    animation: none;
+  }
+}
