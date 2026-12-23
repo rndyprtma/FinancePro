@@ -1930,21 +1930,26 @@ return (
   className="field"
   style={{
     marginTop:'20px',
-    display:'grid',
-    gridTemplateColumns:'1fr 1fr',
+    display:'flex',
     alignItems:'center',
-    gap:'20px'
+    justifyContent:'center',
+    gap:'14px'
   }}
 >
-  <label style={{margin:0}}>
+ <label style={{margin:0}}>
     Periode Anggaran
   </label>
+<input
+  type="month"
+  value={budgetMonth}
+  onChange={e=>setBudgetMonth(e.target.value)}
+  style={{
+    width:'180px',
+    padding:'8px 10px',
+    fontSize:'13px'
+  }}
+/>
 
-  <input
-    type="month"
-    value={budgetMonth}
-    onChange={e=>setBudgetMonth(e.target.value)}
-  />
 </div>
 <div className="panel">
   <h3>Tambah atau Perbarui Anggaran</h3>
