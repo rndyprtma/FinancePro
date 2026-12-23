@@ -893,3 +893,39 @@
   background: #e8c16a;
   box-shadow: 0 0 8px rgba(232,193,106,.5);
 }
+/* FINANCEPRO - LUXURY GOLD HEADER */
+
+.dark header {
+  border-bottom: 1px solid rgba(212,175,95,.16);
+  padding-bottom: 18px;
+}
+
+.dark header h1 {
+  color: #f2dfb4;
+  letter-spacing: -.6px;
+}
+
+.dark .eyebrow {
+  color: #b69b65;
+}
+
+.dark .avatar {
+  background: linear-gradient(145deg,#f5dfaa,#bd9145);
+  color: #241b0c;
+  border: 1px solid rgba(255,225,160,.35);
+  box-shadow: 0 4px 18px rgba(212,175,95,.2);
+}
+
+.dark .iconbtn {
+  background: linear-gradient(145deg,#26344a,#172337);
+  border-color: rgba(212,175,95,.3);
+  color: #e8c16a;
+  transition: all .2s ease;
+}
+
+.dark .iconbtn:hover {
+  background: rgba(212,175,95,.15);
+  border-color: #e8c16a;
+  color: #ffe5a6;
+  transform: translateY(-2px);
+}
