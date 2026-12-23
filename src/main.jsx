@@ -474,6 +474,84 @@ notify(
   }
 }
 
+async function saveBudget(e) {
+  e.preventDefault();
+
+  const amount = Number(budgetForm.amount);
+
+  if (!budgetForm.category_id) {
+    return notify('Silakan pilih kategori pengeluaran.');
+  }
+
+  if (!amount || amount <= 0) {
+    return notify('Nominal anggaran harus lebih dari nol.');
+  }
+
+  const category = cats.find(
+    c => c.id === budgetForm.category_id
+  );
+
+  if (!category || category.type !== 'expense') {
+    return notify('Kategori harus berupa kategori pengeluaran.');
+  }
+
+  const budgetDate =
+    budgetForm.budget_type === 'monthly'
+      ? `${budgetMonth}-01`
+      : null;
+
+  const data = {
+    user_id: session.user.id,
+    category_id: budgetForm.category_id,
+    amount,
+    budget_type: budgetForm.budget_type,
+    budget_month: budgetDate
+  };
+
+  let existingQuery = sb
+    .from('budgets')
+    .select('id')
+    .eq('category_id', budgetForm.category_id)
+    .eq('budget_type', budgetForm.budget_type);
+
+  if (budgetDate) {
+    existingQuery = existingQuery.eq(
+      'budget_month',
+      budgetDate
+    );
+  }
+
+  const { data: existing, error: findError } =
+    await existingQuery.maybeSingle();
+
+  if (findError) {
+    return notify('Gagal memeriksa anggaran: ' + findError.message);
+  }
+
+  const result = existing
+    ? await sb
+        .from('budgets')
+        .update(data)
+        .eq('id', existing.id)
+    : await sb
+        .from('budgets')
+        .insert(data);
+
+  if (result.error) {
+    notify('Gagal menyimpan anggaran: ' + result.error.message);
+  } else {
+    await load();
+
+    setBudgetForm({
+      category_id: '',
+      amount: '',
+      budget_type: 'recurring'
+    });
+
+    notify('Anggaran berhasil disimpan.', 'success');
+  }
+}
+
 async function saveTransfer(e) {
   e.preventDefault();
 
