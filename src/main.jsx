@@ -1335,7 +1335,13 @@ onClick={()=>{
     <CalendarDays size={18}/>
   </div>
 </div>
-</div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><XAxis
+</div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}>
+  <CartesianGrid
+    stroke="#66583b"
+    strokeDasharray="3 6"
+    vertical={false}
+  />
+ <XAxis
   dataKey="month"
   stroke="#b9a77e"
   tick={{fill:'#c9c1ad',fontSize:11}}
