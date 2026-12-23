@@ -1425,9 +1425,15 @@ onClick={()=>{
   tick={{fill:'#c9c1ad',fontSize:11}}
   axisLine={false}
   tickLine={false}
-  tickFormatter={v=>v>=1000000?(v/1000000)+'jt':v}
+  tickFormatter={v=>
+    v>=1000000
+      ? (v/1000000).toFixed(1)+' jt'
+      : v>=1000
+        ? (v/1000).toFixed(0)+' rb'
+        : v
+  }
 />
-     <Tooltip
+    <Tooltip
   formatter={v=>money(v)}
   contentStyle={{
     background:'#142137',
