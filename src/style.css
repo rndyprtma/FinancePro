@@ -1149,3 +1149,58 @@
   background: rgba(3,7,18,.82);
   backdrop-filter: blur(9px);
 }
+/* FINANCEPRO - PREMIUM MOBILE RESPONSIVE */
+
+@media(max-width:650px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .main {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  header {
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .headactions {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbar > div,
+  .dashboard-filters {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-filters select,
+  .dashboard-date-field {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tablewrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dialog {
+    width: 100%;
+    max-width: 480px;
+    padding: 18px;
+  }
+
+  .authbox {
+    padding: 19px;
+  }
+}
