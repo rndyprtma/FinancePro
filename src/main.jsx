@@ -2021,7 +2021,8 @@ const exportExcel = () => {
   URL.revokeObjectURL(url);
 };
 
- const exportPDF = () => {
+
+const exportPDF = () => {
   const printWindow = window.open('', '_blank');
 
   if (!printWindow) {
@@ -2029,19 +2030,43 @@ const exportExcel = () => {
     return;
   }
 
-  const rows = reportTx.map(t => {
+  const reportIncome = reportTx
+    .filter(t => t.type === 'income')
+    .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+  const reportExpense = reportTx
+    .filter(t => t.type === 'expense')
+    .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+  const netBalance = reportIncome - reportExpense;
+
+  const moneyPDF = n =>
+    'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+  const safe = value =>
+    String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+
+  const rows = reportTx.map((t, i) => {
     const category = cats.find(c => c.id === t.category_id);
     const bank = banks.find(b => b.id === t.bank_id);
 
     return `
       <tr>
-        <td>${t.transaction_date || '-'}</td>
-        <td>${t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</td>
-        <td>${category?.name || '-'}</td>
-        <td>${bank?.name || '-'}</td>
-        <td style="text-align:right">
-          ${Number(t.amount || 0).toLocaleString('id-ID')}
+        <td>${i + 1}</td>
+        <td>${safe(t.transaction_date || '-')}</td>
+        <td>${safe(t.description || '-')}</td>
+        <td class="${t.type === 'income' ? 'income' : 'expense'}">
+          ${t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
         </td>
+        <td>${safe(category?.name || '-')}</td>
+        <td>${safe(bank?.name || '-')}</td>
+        <td class="amount">${moneyPDF(t.amount)}</td>
       </tr>
     `;
   }).join('');
@@ -2052,67 +2077,209 @@ const exportExcel = () => {
     <head>
       <meta charset="UTF-8">
       <title>Laporan FinancePro</title>
+
       <style>
+        * {
+          box-sizing: border-box;
+        }
+
         body {
           font-family: Arial, sans-serif;
           padding: 30px;
-          color: #222;
+          color: #1e293b;
+          background: #fff;
         }
-        h1 { color: #16a34a; }
+
+        .header {
+          background: #142137;
+          color: #e8c16a;
+          padding: 25px;
+          border-radius: 10px;
+        }
+
+        .header h1 {
+          margin: 0;
+          font-size: 26px;
+          letter-spacing: 1px;
+        }
+
+        .header p {
+          margin: 8px 0 0;
+          color: #d5dce5;
+          font-size: 12px;
+        }
+
+        .period {
+          margin-top: 22px;
+          font-size: 13px;
+          color: #64748b;
+        }
+
+        .summary {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 12px;
+          margin: 22px 0;
+        }
+
+        .summary-card {
+          border: 1px solid #d5dce5;
+          border-radius: 9px;
+          padding: 14px;
+        }
+
+        .summary-card small {
+          display: block;
+          color: #64748b;
+          font-size: 11px;
+          margin-bottom: 9px;
+        }
+
+        .summary-card strong {
+          font-size: 15px;
+        }
+
+        .income {
+          color: #15803d;
+          font-weight: bold;
+        }
+
+        .expense {
+          color: #b91c1c;
+          font-weight: bold;
+        }
+
+        .balance {
+          color: #a16207;
+          font-weight: bold;
+        }
+
+        h3 {
+          margin-top: 28px;
+          color: #142137;
+          font-size: 16px;
+        }
+
         table {
           width: 100%;
           border-collapse: collapse;
-          margin-top: 20px;
+          margin-top: 14px;
         }
-        th, td {
-          border: 1px solid #ddd;
-          padding: 9px;
-          font-size: 12px;
-        }
+
         th {
-          background: #eee;
+          background: #142137;
+          color: #e8c16a;
+          padding: 11px 8px;
+          border: 1px solid #b9a77e;
+          font-size: 11px;
+          text-align: left;
         }
-        .summary {
-          margin: 20px 0;
-          line-height: 1.8;
+
+        td {
+          padding: 9px 8px;
+          border: 1px solid #d5dce5;
+          font-size: 10px;
         }
+
+        tbody tr:nth-child(even) {
+          background: #f1f5f9;
+        }
+
+        .amount {
+          text-align: right;
+          white-space: nowrap;
+        }
+
+        .footer {
+          margin-top: 30px;
+          padding-top: 12px;
+          border-top: 1px solid #d5dce5;
+          color: #64748b;
+          font-size: 10px;
+          text-align: center;
+        }
+
+        @page {
+          size: A4 landscape;
+          margin: 15mm;
+        }
+
         @media print {
-          button { display: none; }
+          body {
+            padding: 0;
+          }
+
+          .header {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+          }
+
+          th, tbody tr:nth-child(even) {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+          }
+
+          .summary-card {
+            break-inside: avoid;
+          }
+
+          tr {
+            break-inside: avoid;
+          }
         }
       </style>
     </head>
+
     <body>
-      <h1>FinancePro</h1>
-      <h2>Laporan Keuangan</h2>
-      <p>Periode: ${reportMonth}</p>
-
-      <div class="summary">
-        <b>Total Pemasukan:</b>
-        Rp ${income.toLocaleString('id-ID')}<br>
-
-        <b>Total Pengeluaran:</b>
-        Rp ${expense.toLocaleString('id-ID')}<br>
-
-        <b>Selisih Bersih:</b>
-        Rp ${(income-expense).toLocaleString('id-ID')}
+      <div class="header">
+        <h1>FINANCEPRO</h1>
+        <p>PROFESSIONAL FINANCIAL REPORT</p>
       </div>
 
-      <h3>Rincian Transaksi</h3>
+      <div class="period">
+        Periode Laporan: <b>${safe(reportMonth)}</b>
+      </div>
+
+      <div class="summary">
+        <div class="summary-card">
+          <small>TOTAL PEMASUKAN</small>
+          <strong class="income">${moneyPDF(reportIncome)}</strong>
+        </div>
+
+        <div class="summary-card">
+          <small>TOTAL PENGELUARAN</small>
+          <strong class="expense">${moneyPDF(reportExpense)}</strong>
+        </div>
+
+        <div class="summary-card">
+          <small>SALDO BERSIH PERIODE</small>
+          <strong class="balance">${moneyPDF(netBalance)}</strong>
+        </div>
+      </div>
+
+      <h3>Rincian Rekap Transaksi</h3>
 
       <table>
         <thead>
           <tr>
+            <th>No</th>
             <th>Tanggal</th>
+            <th>Keterangan</th>
             <th>Jenis</th>
             <th>Kategori</th>
             <th>Rekening</th>
-            <th>Nominal (Rp)</th>
+            <th>Nominal</th>
           </tr>
         </thead>
+
         <tbody>
-          ${rows || '<tr><td colspan="5">Tidak ada transaksi.</td></tr>'}
+          ${rows || '<tr><td colspan="7">Tidak ada transaksi.</td></tr>'}
         </tbody>
       </table>
+
+      <div class="footer">
+        FinancePro — Laporan Keuangan | Dokumen dibuat secara otomatis
+      </div>
 
       <script>
         window.onload = function() {
@@ -2125,6 +2292,7 @@ const exportExcel = () => {
 
   printWindow.document.close();
 };
+
     return <>
      <div style={{
   display:'flex',
