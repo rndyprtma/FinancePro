@@ -1544,3 +1544,11 @@
     grid-template-columns: 1fr;
   }
 }
+.budget-page .field label {
+  display: block;
+  margin-bottom: 9px;
+}
+
+.budget-page input[type="month"] {
+  padding: 12px 14px;
+}
