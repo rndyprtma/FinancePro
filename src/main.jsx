@@ -1224,6 +1224,7 @@ if(!session&&!showLogin)return (
   ['reports','Laporan',TrendingUp],
   ['settings','Pengaturan',Settings],
   ['users','Manajemen Pengguna',Users],
+  ['backup','Backup & Restore',Download],
   ['security','Keamanan',ShieldCheck]
 ];
  const title=nav.find(n=>n[0]===page)?.[1]||'Dashboard';
@@ -1304,7 +1305,8 @@ const table=(rows,kind='tx')=><div className="tablewrap">
     onClick={()=>setMobileMenuOpen(false)}
   />
 )}
-  <aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>{nav
+  <aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>
+   {nav
   .filter(([id]) => {
     const profile = users.find(u => u.id === session?.user?.id);
 
@@ -2293,6 +2295,42 @@ const exportPDF = () => {
   printWindow.document.close();
 };
 
+const exportBackup = () => {
+  const backupData = {
+    application: 'FinancePro',
+    version: '1.0',
+    backupDate: new Date().toISOString(),
+    userId: session?.user?.id,
+    data: {
+      banks,
+      categories: cats,
+      transactions: tx,
+      transfers
+    }
+  };
+
+  const json = JSON.stringify(backupData, null, 2);
+
+  const blob = new Blob(
+    [json],
+    { type: 'application/json;charset=utf-8' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = `FinancePro-Backup-${new Date().toISOString().slice(0,10)}.json`;
+
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  notify('Backup data berhasil dibuat.', 'success');
+};
+
     return <>
      <div style={{
   display:'flex',
@@ -2599,6 +2637,47 @@ const exportPDF = () => {
     {mfaChecking ? 'Memproses...' : 'Nonaktifkan 2FA'}
   </button>
 )}
+</div>}
+
+{page==='backup'&&<div className="panel">
+  <h3>Backup & Restore Data</h3>
+
+  <p className="muted tiny">
+    Kelola salinan data keuangan FinancePro untuk menjaga keamanan data.
+  </p>
+
+  <div className="settingrow" style={{marginTop:'25px'}}>
+    <div>
+      <b>Backup Data Keuangan</b>
+      <p className="muted tiny">
+        Unduh seluruh rekening, kategori, transaksi, dan transfer dalam format JSON.
+      </p>
+    </div>
+    <Download size={22}/>
+  </div>
+
+  <button
+    className="primary"
+    style={{marginTop:'15px'}}
+    onClick={exportBackup}
+  >
+    <Download size={16}/>
+    Unduh Backup Data
+  </button>
+
+  <div className="notice" style={{marginTop:'25px'}}>
+    Simpan file backup di tempat yang aman. File tersebut berisi data keuangan dan harus dijaga kerahasiaannya.
+  </div>
+
+  <div className="settingrow" style={{marginTop:'25px'}}>
+    <div>
+      <b>Restore Data</b>
+      <p className="muted tiny">
+        Fitur pemulihan data akan disiapkan setelah pemeriksaan keamanan database.
+      </p>
+    </div>
+    <LockKeyhole size={22}/>
+  </div>
 </div>}
 
   </main>
