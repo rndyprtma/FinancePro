@@ -452,9 +452,18 @@ function editBank(b) {
   });
 }
  
+
 async function deleteTransfer(t) {
+  const fromBank = banks.find(b => b.id === t.from_bank_id);
+  const toBank = banks.find(b => b.id === t.to_bank_id);
+
   const confirmed = window.confirm(
-    'Apakah Anda yakin ingin menghapus transfer ini?'
+    'KONFIRMASI HAPUS TRANSFER\n\n' +
+    'Tanggal: ' + (t.transfer_date || '-') + '\n' +
+    'Dari: ' + (fromBank?.name || '-') + '\n' +
+    'Ke: ' + (toBank?.name || '-') + '\n' +
+    'Nominal: ' + money(t.amount) + '\n\n' +
+    'Transfer ini akan dihapus. Lanjutkan?'
   );
 
   if (!confirmed) return;
@@ -929,9 +938,14 @@ const editTx = (t) => {
   });
 };
 
+
 const deleteTx = async (t) => {
   const confirmDelete = window.confirm(
-    'Yakin ingin menghapus transaksi ini? Saldo rekening akan disesuaikan otomatis.'
+    'KONFIRMASI HAPUS TRANSAKSI\n\n' +
+    'Tanggal: ' + t.transaction_date + '\n' +
+    'Keterangan: ' + t.description + '\n' +
+    'Nominal: ' + money(t.amount) + '\n\n' +
+    'Transaksi ini akan dihapus secara permanen. Lanjutkan?'
   );
 
   if (!confirmDelete) return;
@@ -948,7 +962,6 @@ const deleteTx = async (t) => {
     notify('Transaksi berhasil dihapus.');
   }
 };
-
 
 if(authLoading || (session && mfaChecking)){
   return (
