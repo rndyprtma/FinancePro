@@ -1407,7 +1407,12 @@ onClick={()=>{
   </div>
 
   <ResponsiveContainer width="100%" height={320}>
-    <BarChart data={annualChart}>
+   <BarChart data={annualChart}>
+  <CartesianGrid
+    stroke="#66583b"
+    strokeDasharray="3 6"
+    vertical={false}
+  />
 <XAxis
   dataKey="month"
   stroke="#b9a77e"
