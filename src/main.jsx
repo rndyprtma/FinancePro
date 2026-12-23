@@ -1335,7 +1335,18 @@ onClick={()=>{
     <CalendarDays size={18}/>
   </div>
 </div>
-</div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip formatter={v=>money(v)}/><Legend/><Bar
+</div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}><XAxis dataKey="month" stroke="#91a1b8"/><YAxis stroke="#91a1b8" tickFormatter={v=>v>=1e6?(v/1e6)+'jt':v}/><Tooltip
+  formatter={v=>money(v)}
+  contentStyle={{
+    background:'#142137',
+    border:'1px solid #d4af5f',
+    borderRadius:'10px',
+    color:'#f5dfaa',
+    boxShadow:'0 8px 25px rgba(0,0,0,.35)'
+  }}
+  labelStyle={{color:'#e8c16a'}}
+  itemStyle={{color:'#f2dfb4'}}
+/><Legend/><Bar
   dataKey="income"
   name="Pemasukan"
   fill="#e8c16a"
