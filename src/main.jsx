@@ -1823,57 +1823,204 @@ const maxMonthlyValue = Math.max(
   ...monthlyTotals.flatMap(m=>[m.income,m.expense]),
   1
 );
- const exportExcel = () => {
-  const rows = reportTx.map(t => {
+
+const exportExcel = () => {
+  const reportIncome = reportTx
+    .filter(t => t.type === 'income')
+    .reduce((s,t) => s + Number(t.amount || 0), 0);
+
+  const reportExpense = reportTx
+    .filter(t => t.type === 'expense')
+    .reduce((s,t) => s + Number(t.amount || 0), 0);
+
+  const netBalance = reportIncome - reportExpense;
+
+  const moneyExcel = n =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0
+    }).format(n);
+
+  const safe = value =>
+    String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+
+  const rows = reportTx.map((t, i) => {
     const category = cats.find(c => c.id === t.category_id);
     const bank = banks.find(b => b.id === t.bank_id);
 
     return `
       <tr>
-        <td>${t.transaction_date || ''}</td>
+        <td>${i + 1}</td>
+        <td>${safe(t.transaction_date)}</td>
+        <td>${safe(t.description || '-')}</td>
         <td>${t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</td>
-        <td>${category?.name || '-'}</td>
-        <td>${bank?.name || '-'}</td>
-        <td>${Number(t.amount || 0)}</td>
+        <td>${safe(category?.name || '-')}</td>
+        <td>${safe(bank?.name || '-')}</td>
+        <td class="amount">${Number(t.amount || 0)}</td>
       </tr>
     `;
   }).join('');
 
   const html = `
     <html>
-    <head><meta charset="UTF-8"></head>
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          color: #1e293b;
+        }
+
+        .title {
+          background: #142137;
+          color: #e8c16a;
+          font-size: 22px;
+          font-weight: bold;
+          padding: 18px;
+        }
+
+        .subtitle {
+          color: #64748b;
+          padding: 10px;
+        }
+
+        .summary {
+          background: #142137;
+          color: #ffffff;
+          font-weight: bold;
+          padding: 12px;
+        }
+
+        .income {
+          background: #dcfce7;
+          color: #15803d;
+          font-weight: bold;
+        }
+
+        .expense {
+          background: #fee2e2;
+          color: #b91c1c;
+          font-weight: bold;
+        }
+
+        .balance {
+          background: #fef3c7;
+          color: #92400e;
+          font-weight: bold;
+        }
+
+        table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+
+        th {
+          background: #142137;
+          color: #e8c16a;
+          padding: 12px;
+          border: 1px solid #b9a77e;
+          font-weight: bold;
+        }
+
+        td {
+          padding: 9px;
+          border: 1px solid #d5dce5;
+        }
+
+        tr:nth-child(even) {
+          background: #f1f5f9;
+        }
+
+        .amount {
+          text-align: right;
+          mso-number-format: "#,##0";
+        }
+      </style>
+    </head>
+
     <body>
-      <h2>Laporan Keuangan FinancePro</h2>
-      <p>Periode: ${reportMonth}</p>
-      <p>Total Pemasukan: ${income}</p>
-      <p>Total Pengeluaran: ${expense}</p>
-      <table border="1">
+      <table>
         <tr>
+          <td colspan="7" class="title">
+            FINANCEPRO - LAPORAN KEUANGAN
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="7" class="subtitle">
+            Periode Laporan: ${safe(reportMonth)}
+          </td>
+        </tr>
+
+        <tr><td colspan="7"></td></tr>
+
+        <tr>
+          <td colspan="2" class="summary">TOTAL PEMASUKAN</td>
+          <td colspan="2" class="income">${moneyExcel(reportIncome)}</td>
+          <td colspan="3"></td>
+        </tr>
+
+        <tr>
+          <td colspan="2" class="summary">TOTAL PENGELUARAN</td>
+          <td colspan="2" class="expense">${moneyExcel(reportExpense)}</td>
+          <td colspan="3"></td>
+        </tr>
+
+        <tr>
+          <td colspan="2" class="summary">SALDO BERSIH PERIODE</td>
+          <td colspan="2" class="balance">${moneyExcel(netBalance)}</td>
+          <td colspan="3"></td>
+        </tr>
+
+        <tr><td colspan="7"></td></tr>
+
+        <tr>
+          <td colspan="7" class="title">
+            DETAIL REKAP TRANSAKSI
+          </td>
+        </tr>
+
+        <tr>
+          <th>No</th>
           <th>Tanggal</th>
+          <th>Keterangan</th>
           <th>Jenis</th>
           <th>Kategori</th>
           <th>Rekening</th>
-          <th>Nominal</th>
+          <th>Nominal (Rp)</th>
         </tr>
+
         ${rows}
       </table>
     </body>
     </html>
   `;
 
-  const blob = new Blob([html], {
-    type: 'application/vnd.ms-excel'
-  });
+  const blob = new Blob(
+    ['\ufeff', html],
+    { type: 'application/vnd.ms-excel;charset=utf-8;' }
+  );
 
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
 
   a.href = url;
-  a.download = `Laporan-FinancePro-${reportMonth}.xls`;
+  a.download = `FinancePro-Laporan-${reportMonth}.xls`;
+
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
 
   URL.revokeObjectURL(url);
 };
+
  const exportPDF = () => {
   const printWindow = window.open('', '_blank');
 
