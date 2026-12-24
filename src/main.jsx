@@ -329,11 +329,10 @@ const [
   txResult,
   transferResult,
   userResult,
-  budgetResult
- subscriptionResult
+  budgetResult,
+  subscriptionResult
 ] = results;
-   
-    if (bankResult.error) {
+   if (bankResult.error) {
       notify('Gagal memuat rekening bank: ' + bankResult.error.message);
     } else {
       setBanks(bankResult.data || []);
