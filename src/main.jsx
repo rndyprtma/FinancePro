@@ -910,8 +910,8 @@ async function saveBank(e) {
 
     setModal('');
     await load();
-    notify('Saldo awal rekening berhasil diperbarui.');
-    return;
+notify('Saldo awal rekening berhasil diperbarui.', 'success');
+   return;
   }
 
   // MODE TAMBAH REKENING BARU
