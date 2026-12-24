@@ -841,7 +841,7 @@ async function verifyMFA(e) {
     setMfaVerified(true);
     setMfaCode('');
 
-    notify('Verifikasi 2FA berhasil.');
+notify('Verifikasi 2FA berhasil.', 'success');
   } catch(error) {
     notify('Kode 2FA salah atau kedaluwarsa: ' + error.message);
   } finally {
