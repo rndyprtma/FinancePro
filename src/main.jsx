@@ -319,7 +319,8 @@ const results = await Promise.all([
   sb.from('transactions').select('*,banks(name),categories(name)').order('transaction_date', { ascending: false }),
   sb.from('transfers').select('*,from_bank:banks!transfers_from_bank_id_fkey(name),to_bank:banks!transfers_to_bank_id_fkey(name)').order('transfer_date', { ascending: false }),
   sb.from('profiles').select('*'),
-  sb.from('budgets').select('*')
+sb.from('budgets').select('*'),
+sb.from('subscriptions').select('*').eq('user_id', session.user.id).maybeSingle()
 ]);
 
 const [
@@ -329,6 +330,7 @@ const [
   transferResult,
   userResult,
   budgetResult
+ subscriptionResult
 ] = results;
    
     if (bankResult.error) {
