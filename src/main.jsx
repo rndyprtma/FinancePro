@@ -366,7 +366,12 @@ const [
 } else {
   setBudgets(budgetResult.data || []);
 }
-
+if (subscriptionResult.error) {
+  notify('Gagal memuat langganan: ' + subscriptionResult.error.message);
+  setSubscription(null);
+} else {
+  setSubscription(subscriptionResult.data || null);
+}
   } catch (err) {
     notify('Terjadi kesalahan saat memuat data: ' + err.message);
   } finally {
