@@ -1454,10 +1454,10 @@ if(!session&&!showLogin)return (
   ['banks','Rekening Bank',Landmark],
   ['reports','Laporan',TrendingUp],
   ['budgets','Anggaran',Wallet],
-  ['settings','Pengaturan',Settings],
   ['users','Manajemen Pengguna',Users],
   ['backup','Backup & Restore',Download],
   ['security','Keamanan',ShieldCheck]
+  ['settings','Pengaturan',Settings],
 ];
  const title=nav.find(n=>n[0]===page)?.[1]||'Dashboard';
  const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select
