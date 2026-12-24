@@ -2007,8 +2007,32 @@ style={{
   </form>
       </div>
 
-      <h3 style={{marginTop:'28px'}}>Daftar Anggaran</h3>
+<div style={{
+  marginTop:'28px',
+  display:'flex',
+  justifyContent:'space-between',
+  alignItems:'center',
+  gap:'12px',
+  flexWrap:'wrap'
+}}>
+  <h3 style={{margin:0}}>Daftar Anggaran</h3>
 
+  <div style={{textAlign:'right'}}>
+    <span className="muted tiny">Total Anggaran</span>
+    <div style={{
+      fontSize:'18px',
+      fontWeight:'700',
+      color:'#22c55e'
+    }}>
+      {money(
+        visibleBudgets.reduce(
+          (sum,item)=>sum+Number(item.budget.amount),
+          0
+        )
+      )}
+    </div>
+  </div>
+</div>
       {visibleBudgets.length===0 ? (
         <p className="muted">
           Belum ada anggaran untuk periode ini.
