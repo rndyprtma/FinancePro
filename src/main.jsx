@@ -1571,11 +1571,25 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   <aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>
    {nav
   .filter(([id]) => {
-    const profile = users.find(u => u.id === session?.user?.id);
+const profile = users.find(u => u.id === session?.user?.id);
+
+const membership = businessMembers.find(
+  m => m.user_id === session?.user?.id
+);
+
+const isPremiumOwner =
+  !membership &&
+  subscription?.plan === 'premium' &&
+  subscription?.status === 'active' &&
+  (
+    !subscription.current_period_end ||
+    new Date(subscription.current_period_end) > new Date()
+  );
 
 return id === 'security' ||
   profile?.role === 'owner' ||
-  profile?.permissions?.[id] === true;
+  isPremiumOwner ||
+  membership?.permissions?.[id] === true;
   })
   .map(([id,n,I]) => (
     <button
