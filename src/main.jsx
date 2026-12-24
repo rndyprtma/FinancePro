@@ -203,15 +203,15 @@ useEffect(()=>{
       .eq('id',userId)
       .maybeSingle();
 
-    if(error || profile?.role !== 'owner'){
-      await sb.auth.signOut();
-      setSession(null);
-      setGoogleCheckedUserId(null);
-      notify('Akses Google ditolak. Login Google hanya untuk Owner.');
-      return;
-    }
+if(error || !profile || profile.is_active === false){
+  await sb.auth.signOut();
+  setSession(null);
+  setGoogleCheckedUserId(null);
+  notify('Akses ditolak. Akun tidak aktif atau profil tidak ditemukan.');
+  return;
+}
 
-    setGoogleCheckedUserId(userId);
+setGoogleCheckedUserId(userId);
   }
 
   checkGoogleOwner();
