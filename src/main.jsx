@@ -324,13 +324,13 @@ sb.from('business_members').select('*'),
 sb.from('budgets').select('*'),
  sb.from('subscriptions').select('*').eq('user_id', session.user.id).maybeSingle()
 ]);
-
 const [
   bankResult,
   catResult,
   txResult,
   transferResult,
   userResult,
+  businessMemberResult,
   budgetResult,
   subscriptionResult
 ] = results;
