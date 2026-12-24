@@ -363,6 +363,11 @@ const [
     } else {
       setUsers(userResult.data || []);
     }
+   if (businessMemberResult.error) {
+  notify('Gagal memuat keanggotaan bisnis: ' + businessMemberResult.error.message);
+} else {
+  setBusinessMembers(businessMemberResult.data || []);
+}
    if (budgetResult.error) {
   notify('Gagal memuat anggaran: ' + budgetResult.error.message);
 } else {
