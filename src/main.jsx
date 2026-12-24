@@ -38,6 +38,7 @@ const [colorTheme,setColorTheme]=useState(
   ()=>localStorage.getItem('financepro-color-theme')||'ocean'
 );
 const [budgets,setBudgets]=useState([]);
+ const [subscription,setSubscription]=useState(null);
 const [budgetLoading,setBudgetLoading]=useState(false);
 const [budgetMonth,setBudgetMonth]=useState(
   new Date().toISOString().slice(0,7)
