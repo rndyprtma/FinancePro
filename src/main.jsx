@@ -39,6 +39,7 @@ const [colorTheme,setColorTheme]=useState(
 );
 const [budgets,setBudgets]=useState([]);
  const [subscription,setSubscription]=useState(null);
+ const [businessMembers,setBusinessMembers]=useState([]);
 const [budgetLoading,setBudgetLoading]=useState(false);
 const [budgetMonth,setBudgetMonth]=useState(
   new Date().toISOString().slice(0,7)
@@ -318,9 +319,10 @@ const results = await Promise.all([
   sb.from('categories').select('*').order('name'),
   sb.from('transactions').select('*,banks(name),categories(name)').order('transaction_date', { ascending: false }),
   sb.from('transfers').select('*,from_bank:banks!transfers_from_bank_id_fkey(name),to_bank:banks!transfers_to_bank_id_fkey(name)').order('transfer_date', { ascending: false }),
-  sb.from('profiles').select('*'),
+sb.from('profiles').select('*'),
+sb.from('business_members').select('*'),
 sb.from('budgets').select('*'),
-sb.from('subscriptions').select('*').eq('user_id', session.user.id).maybeSingle()
+ sb.from('subscriptions').select('*').eq('user_id', session.user.id).maybeSingle()
 ]);
 
 const [
@@ -1000,6 +1002,8 @@ async function saveCat(e) {
 
   notify('Kategori "' + name + '" berhasil disimpan.');
 } 
+
+ 
 async function deleteBank(id, name) {
   const confirmed = window.confirm(
     'Apakah Anda yakin ingin menghapus rekening "' + name + '"?'
