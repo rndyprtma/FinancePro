@@ -1943,12 +1943,12 @@ return (
   type="month"
   value={budgetMonth}
   onChange={e=>setBudgetMonth(e.target.value)}
-  style={{
-    width:'180px',
-    padding:'8px 10px',
-    fontSize:'13px'
-  }}
-/>
+style={{
+  width:'150px',
+  padding:'5px 7px',
+  fontSize:'12px'
+}}
+ />
 
 </div>
 <div className="panel">
