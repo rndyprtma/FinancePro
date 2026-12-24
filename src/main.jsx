@@ -1454,7 +1454,22 @@ if(!session&&!showLogin)return (
   </button>
 </>}
 <button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}<p style={{marginTop:'25px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Dashboard laporan keuangan ini di buat oleh Rendy Pratama.</p></div></div>;
-const nav=[
+const currentProfile = users.find(
+  u => u.id === session?.user?.id
+);
+
+const isOwner = currentProfile?.role === 'owner';
+
+const isPremium =
+  subscription?.plan === 'premium' &&
+  subscription?.status === 'active' &&
+  (
+    !subscription?.current_period_end ||
+    new Date(subscription.current_period_end) > new Date()
+  );
+
+const isFree = !isOwner && !isPremium;
+ const nav=[
   ['dashboard','Dashboard',LayoutDashboard],
   ['transactions','Transaksi',ArrowLeftRight],
   ['transfers','Pindah Dana',ArrowRightLeft],
