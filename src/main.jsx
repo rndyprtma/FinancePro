@@ -1591,11 +1591,11 @@ const isPremium =
     !subscription?.current_period_end ||
     new Date(subscription.current_period_end) > new Date()
   );
-
-const isFree = !isOwner && !isPremium;
- const membership = businessMembers.find(
+const membership = businessMembers.find(
   m => m.user_id === session?.user?.id
 );
+
+const isFree = !membership && !isOwner && !isPremium;
  const nav=[
   ['dashboard','Dashboard',LayoutDashboard],
   ['transactions','Transaksi',ArrowLeftRight],
