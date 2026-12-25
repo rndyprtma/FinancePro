@@ -384,9 +384,11 @@ const [
     } else {
       setUsers(userResult.data || []);
     }
-   if (businessMemberResult.error) {
+if (businessMemberResult.error) {
+  console.error('MEMBERSHIP ERROR:', businessMemberResult.error);
   notify('Gagal memuat keanggotaan bisnis: ' + businessMemberResult.error.message);
 } else {
+  console.log('MEMBERSHIP DATA:', businessMemberResult.data);
   setBusinessMembers(businessMemberResult.data || []);
 }
    if (budgetResult.error) {
