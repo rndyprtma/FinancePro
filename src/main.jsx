@@ -1745,32 +1745,51 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   />
 )}
   <aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>
-   {nav
-  .filter(([id]) => {
-const profile = users.find(u => u.id === session?.user?.id);
 
-const isPremiumOwner =
-  !membership &&
-  subscription?.plan === 'premium' &&
-  subscription?.status === 'active' &&
-  (
-    !subscription.current_period_end ||
-    new Date(subscription.current_period_end) > new Date()
+.filter(([id]) => {
+  const profile = users.find(
+    u => u.id === session?.user?.id
   );
-return (!membership && (id === 'security' || id === 'settings')) ||
-   (isFree && [
+
+  const isPremiumOwner =
+    !membership &&
+    subscription?.plan === 'premium' &&
+    subscription?.status === 'active' &&
+    (
+      !subscription.current_period_end ||
+      new Date(subscription.current_period_end) > new Date()
+    );
+
+  // Owner dan Premium mendapatkan seluruh menu
+  if (profile?.role === 'owner' || isPremiumOwner) {
+    return true;
+  }
+
+  // Staff hanya mendapatkan menu sesuai permission Owner
+  if (membership) {
+    return (
+      membership.permissions?.[id] === true ||
+      membership.permissions?.[`${id}.view`] === true
+    );
+  }
+
+  // Pengaturan dan keamanan tersedia untuk akun pribadi
+  if (id === 'security' || id === 'settings') {
+    return true;
+  }
+
+  // Menu akun Free
+  return isFree && [
     'dashboard',
     'transactions',
     'transfers',
     'banks',
     'reports',
     'budgets'
-  ].includes(id)) ||
-  profile?.role === 'owner' ||
-  isPremiumOwner ||
-  membership?.permissions?.[id] === true;
-  })
-  .map(([id,n,I]) => (
+  ].includes(id);
+})
+
+   .map(([id,n,I]) => (
     <button
       key={id}
       className={page===id?'nav active':'nav'}
