@@ -1011,12 +1011,23 @@ async function saveCat(e) {
     return;
   }
 
+  const { data: ownerId, error: ownerError } =
+    await sb.rpc('current_business_owner_id');
+
+  if (ownerError) {
+    notify('Gagal memeriksa pemilik kategori: ' + ownerError.message);
+    return;
+  }
+
   const { data, error } = await sb
     .from('categories')
-    .insert({ name, type })
+    .insert({
+      user_id: ownerId || session.user.id,
+      name,
+      type
+    })
     .select()
     .single();
-
   if (error) {
     notify('Gagal menyimpan kategori: ' + error.message);
     return;
