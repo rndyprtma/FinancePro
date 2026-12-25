@@ -3341,19 +3341,7 @@ const exportPDF = () => {
 
   </main>
  {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} 
-onSubmit={
-  modal==='income'||modal==='expense'||modal==='editTx'
-    ? saveTx
-    : modal==='transfer'
-      ? saveTransfer
-      : (modal==='bank'||modal==='editBank')
-        ? saveBank
-        : modal==='category'
-          ? saveCat
-          : modal==='editUser'
-            ? updateUser
-            : addUser
-}
+onSubmit={handleModalSubmit}
 ><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',
 editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User',
 editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
@@ -3456,10 +3444,14 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
     ))}
   </div>
 </>}
-<button type="submit" className="primary wide">
-  Simpan
+<button
+  type="submit"
+  className="primary wide"
+  disabled={isSaving}
+>
+  {isSaving ? '⏳ Menyimpan...' : 'Simpan'}
 </button>
-</form></div>}
+ </form></div>}
 </div>;
 }
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
