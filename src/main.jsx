@@ -3321,7 +3321,8 @@ const exportPDF = () => {
             : addUser
 }
                                                               ><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',
-editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
+editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User',
+editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
 
 {(modal==='income'||modal==='expense'||modal==='editTx')&&<>
   {modal==='editTx'&&field('Jenis transaksi','type','text',[
@@ -3354,10 +3355,26 @@ editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User'})[
   </p>
 </>}
 
-{modal==='user'&&<>
+{(modal==='user'||modal==='editUser')&&<>
   {field('Nama lengkap','full_name')}
   {field('Username','username')}
-  {field('Password','password','password')}
+
+  {modal==='user'
+    ? field('Password','password','password')
+    : <label>
+        Password baru (opsional)
+        <input
+          type="password"
+          value={form.password||''}
+          onChange={e=>setForm({
+            ...form,
+            password:e.target.value
+          })}
+          placeholder="Kosongkan jika tidak ingin mengubah"
+        />
+      </label>
+  }
+
   {field('Role','role','text',[
     {value:'admin',label:'Admin'},
     {value:'finance',label:'Staff Keuangan'},
@@ -3366,13 +3383,24 @@ editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User'})[
 
   <div style={{marginTop:'15px'}}>
     <b>Hak Akses Pengguna</b>
-    <p className="muted tiny">Centang fitur yang boleh diakses.</p>
+    <p className="muted tiny">
+      Centang fitur yang boleh diakses.
+    </p>
 
     {[
       ['dashboard','Dashboard'],
-      ['banks','Rekening Bank'],
-      ['transactions','Transaksi'],
-      ['transfers','Transfer'],
+[
+  ['dashboard','Dashboard'],
+  ['banks','Rekening Bank'],
+  ['categories','Kategori'],
+  ['transactions','Transaksi'],
+  ['transfers','Transfer'],
+  ['budgets','Anggaran'],
+  ['reports','Laporan'],
+  ['settings','Pengaturan'],
+  ['users','Manajemen Pengguna']
+]
+ ['transfers','Transfer'],
       ['reports','Laporan'],
       ['settings','Pengaturan'],
       ['users','Manajemen Pengguna']
@@ -3399,10 +3427,7 @@ editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User'})[
       </label>
     ))}
   </div>
-</>}<button type="submit" className="primary wide">
-  Simpan
-</button></form></div>}
- </div>;
-}
+</>}
+
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
