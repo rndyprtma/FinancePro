@@ -1205,14 +1205,16 @@ const deleteTx = async (t) => {
   );
 
   if (!confirmDelete) return;
-
-  const { error } = await sb
+  const { data: deletedRows, error } = await sb
     .from('transactions')
     .delete()
-    .eq('id', t.id);
+    .eq('id', t.id)
+    .select('id');
 
   if (error) {
     notify('Gagal menghapus transaksi: ' + error.message);
+  } else if (!deletedRows?.length) {
+    notify('Transaksi tidak terhapus. Periksa izin akses Anda.');
   } else {
     await load();
     notify('Transaksi berhasil dihapus.');
