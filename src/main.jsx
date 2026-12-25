@@ -1744,10 +1744,12 @@ const table=(rows,kind='tx')=><div className="tablewrap">
     onClick={()=>setMobileMenuOpen(false)}
   />
 )}
-  <aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><small className="navlabel">MENU UTAMA</small>
+  <aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div>
+<small className="navlabel">MENU UTAMA</small>
 
+{nav
 .filter(([id]) => {
-  const profile = users.find(
+   const profile = users.find(
     u => u.id === session?.user?.id
   );
 
