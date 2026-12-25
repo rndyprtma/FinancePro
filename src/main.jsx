@@ -1623,23 +1623,23 @@ const isPremium =
     !subscription?.current_period_end ||
     new Date(subscription.current_period_end) > new Date()
   );
+
+const isExpired =
+  subscription?.plan === 'premium' &&
+  (
+    subscription?.status === 'expired' ||
+    (
+      subscription?.current_period_end &&
+      new Date(subscription.current_period_end) <= new Date()
+    )
+  );
+
 const membership = businessMembers.find(
   m => m.user_id === session?.user?.id
 );
 
 const isFree = !membership && !isOwner && !isPremium;
- const nav=[
-  ['dashboard','Dashboard',LayoutDashboard],
-  ['transactions','Transaksi',ArrowLeftRight],
-  ['transfers','Pindah Dana',ArrowRightLeft],
-  ['banks','Rekening Bank',Landmark],
-  ['reports','Laporan',TrendingUp],
-  ['budgets','Anggaran',Wallet],
-  ['users','Manajemen Pengguna',Users],
-  ['backup','Backup & Restore',Download],
-  ['security','Keamanan',ShieldCheck],
-  ['settings','Pengaturan',Settings],
-];
+
  const title=nav.find(n=>n[0]===page)?.[1]||'Dashboard';
  const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select
   value={form[name]||''}
@@ -2347,45 +2347,37 @@ style={{
             : 'FREE'}
       </h2>
 
-      <p className="muted tiny">
-        {isOwner
-          ? 'Anda memiliki akses penuh sebagai Owner FinancePro.'
-          : isPremium
-            ? 'Anda sedang menikmati seluruh fitur Premium FinancePro.'
-            : subscription?.status === 'expired' ||
-              (
-                subscription?.current_period_end &&
-                new Date(subscription.current_period_end) <= new Date()
-              )
-              ? 'Masa langganan Premium Anda telah berakhir.'
-              : 'Anda sedang menggunakan paket Free FinancePro.'}
-      </p>
-    </div>
 
-    <span style={{
-      padding:'7px 13px',
-      borderRadius:'20px',
-      fontSize:'12px',
-      fontWeight:700,
-      background: isOwner || isPremium
-        ? '#173d32' : '#293950',
-      color: isOwner || isPremium
-        ? '#60c69b' : '#b7c4d5'
-    }}>
-      {isOwner
-        ? 'AKSES OWNER'
-        : isPremium
-          ? 'PREMIUM AKTIF'
-          : subscription?.status === 'expired' ||
-            (
-              subscription?.current_period_end &&
-              new Date(subscription.current_period_end) <= new Date()
-            )
-            ? 'KEDALUWARSA'
-            : 'FREE AKTIF'}
-    </span>
+<p className="muted tiny">
+  {isOwner
+    ? 'Anda memiliki akses penuh sebagai Owner FinancePro.'
+    : isPremium
+      ? 'Anda sedang menikmati seluruh fitur Premium FinancePro.'
+      : isExpired
+        ? 'Masa langganan Premium Anda telah berakhir.'
+        : 'Anda sedang menggunakan paket Free FinancePro.'}
+</p>
+</div>
+
+<span style={{
+  padding:'7px 13px',
+  borderRadius:'20px',
+  fontSize:'12px',
+  fontWeight:700,
+  background: isOwner || isPremium
+    ? '#173d32' : '#293950',
+  color: isOwner || isPremium
+    ? '#60c69b' : '#b7c4d5'
+}}>
+  {isOwner
+    ? 'AKSES OWNER'
+    : isPremium
+      ? 'PREMIUM AKTIF'
+      : isExpired
+        ? 'KEDALUWARSA'
+        : 'FREE AKTIF'}
+</span>
   </div>
-
   {!isOwner && subscription?.plan === 'premium' && (
     <div style={{
       borderTop:'1px solid var(--line)',
