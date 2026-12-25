@@ -92,6 +92,15 @@ const notify=(m,type='error')=>{
   setTimeout(()=>setError(''),4000);
 };
 const exportBackup = () => {
+  const canUseBackup =
+    profile?.role === 'owner' ||
+    (!membership && isPremium);
+
+  if (!canUseBackup) {
+    notify('Backup hanya tersedia untuk Owner dan Premium.');
+    return;
+  }
+
   const backupData = {
     application: 'FinancePro',
     version: '1.0',
