@@ -2369,17 +2369,21 @@ style={{
     marginTop:'15px'
   }}>
     <div>
-      <h2 style={{
-        margin:'0 0 7px',
-        color: isOwner ? '#e8c16a' :
-          isPremium ? '#60c69b' : '#b7c4d5'
-      }}>
-        {isOwner
-          ? 'OWNER'
-          : isPremium
-            ? 'PREMIUM'
-            : 'FREE'}
-      </h2>
+
+<h2 style={{
+  margin:'0 0 7px',
+  color: isOwner ? '#e8c16a' :
+    (isPremium || membership) ? '#60c69b' : '#b7c4d5'
+}}>
+  {isOwner
+    ? 'OWNER'
+    : membership
+      ? 'STAFF'
+      : isPremium
+        ? 'PREMIUM'
+        : 'FREE'}
+</h2>
+
 
 
 <p className="muted tiny">
