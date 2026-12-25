@@ -452,8 +452,16 @@ async function saveTx(e) {
   if (!form.category_id) {
     return notify('Silakan pilih kategori.');
   }
+  const selectedBank = banks.find(
+    b => b.id === form.bank_id
+  );
+
+  if (!selectedBank?.user_id) {
+    return notify('Pemilik rekening tidak ditemukan.');
+  }
 
   const data = {
+    user_id: selectedBank.user_id,
     transaction_date: form.date,
     description: form.description,
     amount,
@@ -461,13 +469,14 @@ async function saveTx(e) {
     bank_id: form.bank_id,
     category_id: form.category_id
   };
-
   let result;
 
   if (form.id) {
+    const { user_id, ...updateData } = data;
+
     result = await sb
       .from('transactions')
-      .update(data)
+      .update(updateData)
       .eq('id', form.id);
   } else {
     result = await sb
