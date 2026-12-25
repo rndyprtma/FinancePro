@@ -956,12 +956,19 @@ notify('Saldo awal rekening berhasil diperbarui.', 'success');
     return;
   }
 
+  const { data: ownerId, error: ownerError } =
+    await sb.rpc('current_business_owner_id');
+
+  if (ownerError) {
+    return notify('Gagal memeriksa pemilik rekening: ' + ownerError.message);
+  }
+
   const { error } = await sb.from('banks').insert({
+    user_id: ownerId || session.user.id,
     name,
     initial_balance,
     balance: initial_balance
   });
-
   if (error) {
     notify('Gagal menyimpan bank: ' + error.message);
   } else {
