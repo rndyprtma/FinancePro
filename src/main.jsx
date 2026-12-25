@@ -1649,10 +1649,10 @@ const nav = [
   ['budgets','Anggaran',Wallet],
   ['users','Manajemen Pengguna',Users],
   ['backup','Backup & Restore',Download],
+  ['upgrade','Upgrade Premium',Wallet],
   ['security','Keamanan',ShieldCheck],
   ['settings','Pengaturan',Settings],
 ];
-
  const title=nav.find(n=>n[0]===page)?.[1]||'Dashboard';
  const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select
   value={form[name]||''}
@@ -1762,11 +1762,20 @@ const table=(rows,kind='tx')=><div className="tablewrap">
       new Date(subscription.current_period_end) > new Date()
     );
 
-  // Owner dan Premium mendapatkan seluruh menu
-  if (profile?.role === 'owner' || isPremiumOwner) {
-    return true;
-  }
+// Owner tidak memerlukan menu Upgrade Premium
+if (profile?.role === 'owner') {
+  return id !== 'upgrade';
+}
 
+// Premium aktif tidak memerlukan menu Upgrade
+if (isPremiumOwner) {
+  return id !== 'upgrade';
+}
+
+// Menu Upgrade hanya untuk akun pribadi Free atau kedaluwarsa
+if (id === 'upgrade') {
+  return !membership;
+}
   // Staff hanya mendapatkan menu sesuai permission Owner
   if (membership) {
     return (
@@ -2355,6 +2364,85 @@ style={{
     </div>
   );
 })()}
+   
+{page==='upgrade'&&(
+  <div className="settingsgrid">
+
+    <div className="panel">
+      <div style={{textAlign:'center',padding:'25px 10px'}}>
+        <h2 style={{color:'#e8c16a',marginBottom:'8px'}}>
+          Upgrade ke FinancePro Premium
+        </h2>
+
+        <p className="muted">
+          Kelola keuangan dan bisnis Anda tanpa batas.
+        </p>
+      </div>
+
+      <div style={{
+        display:'grid',
+        gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',
+        gap:'16px'
+      }}>
+
+        <div className="panel">
+          <h3>Premium Bulanan</h3>
+          <h2 style={{color:'#e8c16a'}}>
+            Rp29.000
+          </h2>
+          <p className="muted tiny">Masa akses 1 bulan</p>
+          <button
+            className="primary"
+            style={{width:'100%'}}
+            onClick={()=>notify('Pembayaran Premium Bulanan akan segera tersedia.')}
+          >
+            Pilih Bulanan
+          </button>
+        </div>
+
+        <div className="panel" style={{
+          border:'1px solid #e8c16a'
+        }}>
+          <h3>Premium Tahunan</h3>
+          <h2 style={{color:'#e8c16a'}}>
+            Rp249.000
+          </h2>
+          <p className="muted tiny">Masa akses 12 bulan</p>
+          <button
+            className="primary"
+            style={{width:'100%'}}
+            onClick={()=>notify('Pembayaran Premium Tahunan akan segera tersedia.')}
+          >
+            Pilih Tahunan
+          </button>
+        </div>
+
+      </div>
+
+      <div style={{
+        marginTop:'20px',
+        padding:'15px',
+        background:'var(--bg)',
+        borderRadius:'10px'
+      }}>
+        <h3>Keuntungan Premium</h3>
+        <ul className="muted">
+          <li>Rekening bank tanpa batas.</li>
+          <li>Kategori pemasukan dan pengeluaran tanpa batas.</li>
+          <li>Manajemen pengguna dan Staff bisnis.</li>
+          <li>Backup dan Restore data.</li>
+          <li>Akses seluruh fitur Premium FinancePro.</li>
+        </ul>
+        <p className="muted tiny">
+          Pembayaran satu kali untuk masa berlangganan yang dipilih.
+          Tidak ada perpanjangan atau penagihan otomatis.
+        </p>
+      </div>
+    </div>
+
+  </div>
+)}
+
  {page==='settings'&&<div className="settingsgrid">
 
 <div className="panel">
