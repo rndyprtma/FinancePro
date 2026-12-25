@@ -1036,10 +1036,11 @@ async function deleteBank(id, name) {
 
   if (!confirmed) return;
 
-  const { error } = await sb
+  const { data: deletedRows, error } = await sb
     .from('banks')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
 
   if (error) {
     notify(
@@ -1049,6 +1050,10 @@ async function deleteBank(id, name) {
     return;
   }
 
+  if (!deletedRows?.length) {
+    notify('Rekening tidak terhapus. Periksa izin akses Anda.');
+    return;
+  }
   setBanks(prev => prev.filter(b => b.id !== id));
   notify('Rekening "' + name + '" berhasil dihapus.');
 }
