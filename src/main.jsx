@@ -1076,11 +1076,11 @@ async function deleteCat(id, name) {
 
   if (!confirmed) return;
 
-  const { error } = await sb
+  const { data: deletedRows, error } = await sb
     .from('categories')
     .delete()
-    .eq('id', id);
-
+    .eq('id', id)
+    .select('id');
   if (error) {
     notify(
       'Kategori tidak dapat dihapus. Mungkin masih digunakan dalam transaksi. Detail: ' +
@@ -1088,7 +1088,10 @@ async function deleteCat(id, name) {
     );
     return;
   }
-
+  if (!deletedRows?.length) {
+    notify('Kategori tidak terhapus. Periksa izin akses Anda.');
+    return;
+  }
   setCats(prev => prev.filter(c => c.id !== id));
   notify('Kategori "' + name + '" berhasil dihapus.');
 }
