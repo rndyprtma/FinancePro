@@ -596,15 +596,19 @@ async function deleteBudget(budget) {
 
   if (!confirmed) return;
 
-  const { error } = await sb
+  const { data: deletedRows, error } = await sb
     .from('budgets')
     .delete()
-    .eq('id', budget.id);
+    .eq('id', budget.id)
+    .select('id');
 
   if (error) {
     return notify('Gagal menghapus anggaran: ' + error.message);
   }
 
+  if (!deletedRows?.length) {
+    return notify('Anggaran tidak terhapus. Periksa izin akses Anda.');
+  }
   if (editingBudgetId === budget.id) {
     setEditingBudgetId(null);
     setBudgetForm({
