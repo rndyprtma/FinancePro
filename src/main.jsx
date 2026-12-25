@@ -1561,7 +1561,10 @@ const isFree = !isOwner && !isPremium;
   <option value="">Pilih {label.toLowerCase()}</option>
   {opts.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
 </select>:<input type={type} value={form[name]??''} onChange={e=>setForm({...form,[name]:e.target.value})} required/>}</label>;
-
+const canEditTx = !membership || isOwner || membership?.permissions?.['transactions.update'] === true;
+const canDeleteTx = !membership || isOwner || membership?.permissions?.['transactions.delete'] === true;
+const canEditTransfer = !membership || isOwner || membership?.permissions?.['transfers.update'] === true;
+const canDeleteTransfer = !membership || isOwner || membership?.permissions?.['transfers.delete'] === true;
 const table=(rows,kind='tx')=><div className="tablewrap">
   <table>
     <thead>
@@ -1588,14 +1591,19 @@ const table=(rows,kind='tx')=><div className="tablewrap">
           </td>
           <td className={t.type}>{money(t.amount)}</td>
           <td>
-            <div className="actions">
-              <button type="button" title="Edit transaksi" aria-label="Edit transaksi" onClick={()=>editTx(t)}>
-                <Pencil size={16}/>
-              </button>
-              <button type="button" className="danger" title="Hapus transaksi" aria-label="Hapus transaksi" onClick={()=>deleteTx(t)}>
-                <Trash2 size={16}/>
-              </button>
-            </div>
+<div className="actions">
+  {canEditTx && (
+    <button type="button" title="Edit transaksi" aria-label="Edit transaksi" onClick={()=>editTx(t)}>
+      <Pencil size={16}/>
+    </button>
+  )}
+
+  {canDeleteTx && (
+    <button type="button" className="danger" title="Hapus transaksi" aria-label="Hapus transaksi" onClick={()=>deleteTx(t)}>
+      <Trash2 size={16}/>
+    </button>
+  )}
+</div>
           </td>
         </>:kind==='transfer'?<>
           <td>{t.transfer_date}</td>
@@ -1604,14 +1612,19 @@ const table=(rows,kind='tx')=><div className="tablewrap">
           <td>{t.note||'—'}</td>
           <td>{money(t.amount)}</td>
           <td>
-            <div className="actions">
-              <button type="button" title="Edit transfer" aria-label="Edit transfer" onClick={()=>editTransfer(t)}>
-                <Pencil size={16}/>
-              </button>
-              <button type="button" className="danger" title="Hapus transfer" aria-label="Hapus transfer" onClick={()=>deleteTransfer(t)}>
-                <Trash2 size={16}/>
-              </button>
-            </div>
+<div className="actions">
+  {canEditTransfer && (
+    <button type="button" title="Edit transfer" aria-label="Edit transfer" onClick={()=>editTransfer(t)}>
+      <Pencil size={16}/>
+    </button>
+  )}
+
+  {canDeleteTransfer && (
+    <button type="button" className="danger" title="Hapus transfer" aria-label="Hapus transfer" onClick={()=>deleteTransfer(t)}>
+      <Trash2 size={16}/>
+    </button>
+  )}
+</div>
           </td>
         </>:<>
           <td>{t.name}</td>
