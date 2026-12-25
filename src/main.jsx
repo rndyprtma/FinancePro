@@ -314,6 +314,14 @@ async function load() {
   setLoading(true);
 
   try {
+   const { data: businessOwnerId, error: ownerError } =
+  await sb.rpc('current_business_owner_id');
+
+if (ownerError) {
+  throw ownerError;
+}
+
+const subscriptionUserId = businessOwnerId || session.user.id;
 const results = await Promise.all([
   sb.from('banks').select('*').order('name'),
   sb.from('categories').select('*').order('name'),
@@ -322,7 +330,7 @@ const results = await Promise.all([
 sb.from('profiles').select('*'),
 sb.from('business_members').select('*'),
 sb.from('budgets').select('*'),
- sb.from('subscriptions').select('*').eq('user_id', session.user.id).maybeSingle()
+sb.from('subscriptions').select('*').eq('user_id', subscriptionUserId).maybeSingle()
 ]);
 const [
   bankResult,
@@ -1626,8 +1634,16 @@ const isPremiumOwner =
     !subscription.current_period_end ||
     new Date(subscription.current_period_end) > new Date()
   );
-
 return id === 'security' ||
+  id === 'settings' ||
+  (isFree && [
+    'dashboard',
+    'transactions',
+    'transfers',
+    'banks',
+    'reports',
+    'budgets'
+  ].includes(id)) ||
   profile?.role === 'owner' ||
   isPremiumOwner ||
   membership?.permissions?.[id] === true;
