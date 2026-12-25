@@ -1160,6 +1160,22 @@ const filtered=useMemo(()=>tx.filter(t=>{
   };
 });
 
+const editUser = (u) => {
+  const member = businessMembers.find(
+    m => m.user_id === u.id
+  );
+
+  setForm({
+    full_name: u.full_name || '',
+    username: u.username || '',
+    password: '',
+    role: u.role || 'finance',
+    permissions: member?.permissions || {}
+  });
+
+  setModal('editUser');
+};
+
 async function addUser(e) {
   e.preventDefault();
 
