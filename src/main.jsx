@@ -1166,6 +1166,7 @@ const editUser = (u) => {
   );
 
   setForm({
+    id: u.id,
     full_name: u.full_name || '',
     username: u.username || '',
     password: '',
