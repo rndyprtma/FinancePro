@@ -134,10 +134,9 @@ const canUseBackup =
   notify('Backup data berhasil dibuat.', 'success');
 };
 const restoreBackup = async (e) => {
-  const canUseBackup =
-    profile?.role === 'owner' ||
+const canUseBackup =
+    isOwner ||
     (!membership && isPremium);
-
   if (!canUseBackup) {
     notify('Restore hanya tersedia untuk Owner dan Premium.');
     e.target.value = '';
