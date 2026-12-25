@@ -177,6 +177,28 @@ const restoreBackup = async (e) => {
     e.target.value = '';
   }
 };
+ // PEMERIKSAAN STATUS LOGIN
+useEffect(()=>{
+  if(!sb){
+    setAuthLoading(false);
+    return;
+  }
+
+  sb.auth.getSession().then(({data,error})=>{
+    if(error){
+      console.error('Gagal memeriksa sesi:',error);
+    }
+
+    setSession(data?.session || null);
+    setAuthLoading(false);
+  });
+
+  const {data:{subscription}} = sb.auth.onAuthStateChange((_e,s)=>{
+    setSession(s);
+  });
+
+  return ()=>subscription.unsubscribe();
+},[]);
 // PEMERIKSAAN GOOGLE OWNER
 // PEMERIKSAAN GOOGLE OWNER
 useEffect(()=>{
