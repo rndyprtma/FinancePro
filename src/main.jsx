@@ -1710,9 +1710,8 @@ const isPremiumOwner =
     !subscription.current_period_end ||
     new Date(subscription.current_period_end) > new Date()
   );
-return id === 'security' ||
-  id === 'settings' ||
-  (isFree && [
+return (!membership && (id === 'security' || id === 'settings')) ||
+   (isFree && [
     'dashboard',
     'transactions',
     'transfers',
