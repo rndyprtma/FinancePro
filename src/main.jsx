@@ -2385,11 +2385,13 @@ style={{
 <p className="muted tiny">
   {isOwner
     ? 'Anda memiliki akses penuh sebagai Owner FinancePro.'
-    : isPremium
-      ? 'Anda sedang menikmati seluruh fitur Premium FinancePro.'
-      : isExpired
-        ? 'Masa langganan Premium Anda telah berakhir.'
-        : 'Anda sedang menggunakan paket Free FinancePro.'}
+    : membership
+      ? 'Anda terdaftar sebagai Staff pada bisnis Owner FinancePro.'
+      : isPremium
+        ? 'Anda sedang menikmati seluruh fitur Premium FinancePro.'
+        : isExpired
+          ? 'Masa langganan Premium Anda telah berakhir.'
+          : 'Anda sedang menggunakan paket Free FinancePro.'}
 </p>
 </div>
 
@@ -2398,20 +2400,23 @@ style={{
   borderRadius:'20px',
   fontSize:'12px',
   fontWeight:700,
-  background: isOwner || isPremium
+  background: isOwner || isPremium || membership
     ? '#173d32' : '#293950',
-  color: isOwner || isPremium
+  color: isOwner || isPremium || membership
     ? '#60c69b' : '#b7c4d5'
 }}>
   {isOwner
     ? 'AKSES OWNER'
-    : isPremium
-      ? 'PREMIUM AKTIF'
-      : isExpired
-        ? 'KEDALUWARSA'
-        : 'FREE AKTIF'}
+    : membership
+      ? 'AKSES STAFF'
+      : isPremium
+        ? 'PREMIUM AKTIF'
+        : isExpired
+          ? 'KEDALUWARSA'
+          : 'FREE AKTIF'}
 </span>
   </div>
+
   {!isOwner && subscription?.plan === 'premium' && (
     <div style={{
       borderTop:'1px solid var(--line)',
