@@ -2321,7 +2321,111 @@ style={{
     </div>
   );
 })()}
- {page==='settings'&&<div className="settingsgrid"><div className="panel"><h3>Kategori Pemasukan</h3>{cats.filter(c=>c.type==='income').map(c=>
+ {page==='settings'&&<div className="settingsgrid">
+
+<div className="panel">
+  <h3>Status Langganan FinancePro</h3>
+
+  <div style={{
+    display:'flex',
+    justifyContent:'space-between',
+    alignItems:'center',
+    gap:'12px',
+    flexWrap:'wrap',
+    marginTop:'15px'
+  }}>
+    <div>
+      <h2 style={{
+        margin:'0 0 7px',
+        color: isOwner ? '#e8c16a' :
+          isPremium ? '#60c69b' : '#b7c4d5'
+      }}>
+        {isOwner
+          ? 'OWNER'
+          : isPremium
+            ? 'PREMIUM'
+            : 'FREE'}
+      </h2>
+
+      <p className="muted tiny">
+        {isOwner
+          ? 'Anda memiliki akses penuh sebagai Owner FinancePro.'
+          : isPremium
+            ? 'Anda sedang menikmati seluruh fitur Premium FinancePro.'
+            : subscription?.status === 'expired' ||
+              (
+                subscription?.current_period_end &&
+                new Date(subscription.current_period_end) <= new Date()
+              )
+              ? 'Masa langganan Premium Anda telah berakhir.'
+              : 'Anda sedang menggunakan paket Free FinancePro.'}
+      </p>
+    </div>
+
+    <span style={{
+      padding:'7px 13px',
+      borderRadius:'20px',
+      fontSize:'12px',
+      fontWeight:700,
+      background: isOwner || isPremium
+        ? '#173d32' : '#293950',
+      color: isOwner || isPremium
+        ? '#60c69b' : '#b7c4d5'
+    }}>
+      {isOwner
+        ? 'AKSES OWNER'
+        : isPremium
+          ? 'PREMIUM AKTIF'
+          : subscription?.status === 'expired' ||
+            (
+              subscription?.current_period_end &&
+              new Date(subscription.current_period_end) <= new Date()
+            )
+            ? 'KEDALUWARSA'
+            : 'FREE AKTIF'}
+    </span>
+  </div>
+
+  {!isOwner && subscription?.plan === 'premium' && (
+    <div style={{
+      borderTop:'1px solid var(--line)',
+      marginTop:'18px',
+      paddingTop:'15px'
+    }}>
+      <p className="settingrow">
+        <span className="muted">Jenis Paket</span>
+        <b>
+          {subscription.billing_cycle === 'yearly'
+            ? 'Tahunan'
+            : subscription.billing_cycle === 'monthly'
+              ? 'Bulanan'
+              : 'Premium'}
+        </b>
+      </p>
+
+      <p className="settingrow">
+        <span className="muted">Berlaku Sampai</span>
+        <b>
+          {subscription.current_period_end
+            ? new Date(subscription.current_period_end)
+                .toLocaleDateString('id-ID', {
+                  day:'numeric',
+                  month:'long',
+                  year:'numeric'
+                })
+            : 'Tidak terbatas'}
+        </b>
+      </p>
+
+      <p className="muted tiny">
+        Perpanjangan otomatis tidak aktif.
+      </p>
+    </div>
+  )}
+</div>
+
+<div className="panel"><h3>Kategori Pemasukan</h3>
+   {cats.filter(c=>c.type==='income').map(c=>
   <p className="settingrow" key={c.id}>
     <span>{c.name}</span>
     <button
