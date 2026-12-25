@@ -759,7 +759,7 @@ async function deleteTransfer(t) {
   }
 
   await load();
-  notify('Transfer berhasil dihapus.');
+notify('Transfer berhasil dihapus.', 'success');
 }
  
 async function startMFAEnrollment() {
@@ -786,8 +786,8 @@ async function startMFAEnrollment() {
       setMfaFactorId(existingFactor.id);
       setMfaEnabled(true);
       setMfaQrCode('');
-      notify('2FA sudah aktif pada akun ini.');
-      return;
+notify('2FA sudah aktif pada akun ini.', 'success');
+     return;
     }
 
     // Hapus faktor lama yang belum terverifikasi
@@ -821,7 +821,7 @@ async function startMFAEnrollment() {
 
     setMfaChallengeId(challenge.id);
 
-    notify('QR Code 2FA berhasil dibuat. Silakan pindai.');
+notify('QR Code 2FA berhasil dibuat. Silakan pindai.', 'success');
 
   } catch(error) {
     notify('Gagal mengaktifkan 2FA: ' + error.message);
@@ -859,7 +859,7 @@ async function disableMFA() {
     setMfaSecret('');
     setMfaCode('');
 
-    notify('2FA berhasil dinonaktifkan.');
+notify('2FA berhasil dinonaktifkan.', 'success');
 
   } catch(error) {
     notify('Gagal menonaktifkan 2FA: ' + error.message);
@@ -925,7 +925,7 @@ async function confirmMFAEnrollment(e) {
     setMfaVerified(true);
     setMfaEnabled(true);
 
-    notify('2FA berhasil diaktifkan!');
+notify('2FA berhasil diaktifkan!', 'success');
   } catch(error) {
     notify('Verifikasi gagal: ' + error.message);
   } finally {
@@ -996,8 +996,8 @@ notify('Saldo awal rekening berhasil diperbarui.', 'success');
     notify('Gagal menyimpan bank: ' + error.message);
   } else {
     setModal('');
-    notify('Rekening bank berhasil ditambahkan.');
-    await load();
+notify('Rekening bank berhasil ditambahkan.', 'success');
+   await load();
   }
 }
 
@@ -1058,8 +1058,7 @@ async function saveCat(e) {
 
   setCats(prev => [...prev, data]);
   setModal('');
-
-  notify('Kategori "' + name + '" berhasil disimpan.');
+notify('Kategori "' + name + '" berhasil disimpan.', 'success');
 } 
 
  
@@ -1208,8 +1207,8 @@ if (error || data?.error) {
   return;
 }
   setModal('');
-  notify('Pengguna berhasil ditambahkan.');
-  await load();
+notify('Pengguna berhasil ditambahkan.', 'success');
+ await load();
 }
 
 async function updateUser(e) {
@@ -1242,8 +1241,8 @@ async function updateUser(e) {
   }
 
   setModal('');
-  notify('Hak akses pengguna berhasil diperbarui.');
-  await load();
+notify('Hak akses pengguna berhasil diperbarui.', 'success');
+ await load();
 }
 
 async function deleteUser(userId, userName) {
@@ -1264,8 +1263,7 @@ async function deleteUser(userId, userName) {
     notify(data?.error || error?.message || 'Gagal menghapus pengguna.');
     return;
   }
-
-  notify('Pengguna berhasil dihapus.');
+notify('Pengguna berhasil dihapus.', 'success');
   await load();
 }
 
@@ -1321,7 +1319,7 @@ const deleteTx = async (t) => {
     notify('Transaksi tidak terhapus. Periksa izin akses Anda.');
   } else {
     await load();
-    notify('Transaksi berhasil dihapus.');
+notify('Transaksi berhasil dihapus.', 'success');
   }
 };
 
