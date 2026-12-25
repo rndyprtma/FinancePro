@@ -134,7 +134,17 @@ const exportBackup = () => {
 
   notify('Backup data berhasil dibuat.', 'success');
 };
- const restoreBackup = async (e) => {
+const restoreBackup = async (e) => {
+  const canUseBackup =
+    profile?.role === 'owner' ||
+    (!membership && isPremium);
+
+  if (!canUseBackup) {
+    notify('Restore hanya tersedia untuk Owner dan Premium.');
+    e.target.value = '';
+    return;
+  }
+
   const file = e.target.files?.[0];
   if (!file) return;
 
@@ -167,32 +177,6 @@ const exportBackup = () => {
     e.target.value = '';
   }
 };
- useEffect(()=>{
-  localStorage.setItem('financepro-theme',dark?'dark':'light');
-},[dark]);
- 
-useEffect(()=>{
-  localStorage.setItem('financepro-color-theme',colorTheme);
-},[colorTheme]);
-
-useEffect(()=>{
-  if(!sb){
-    setAuthLoading(false);
-    return;
-  }
-
-  sb.auth.getSession().then(({data})=>{
-    setSession(data.session);
-    setAuthLoading(false);
-  });
-
-  const {data:{subscription}} = sb.auth.onAuthStateChange((_e,s)=>{
-    setSession(s);
-  });
-
-  return ()=>subscription.unsubscribe();
-},[]);
-
 // PEMERIKSAAN GOOGLE OWNER
 // PEMERIKSAAN GOOGLE OWNER
 useEffect(()=>{
