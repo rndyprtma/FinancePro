@@ -53,6 +53,7 @@ const [editingBudgetId,setEditingBudgetId]=useState(null);
  
 const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
 const [errorType,setErrorType]=useState('error');
+ const [isSaving,setIsSaving]=useState(false);
 const [modal,setModal]=useState(''),[form,setForm]=useState({
   date:today(),
   amount:'',
@@ -90,6 +91,39 @@ const notify=(m,type='error')=>{
   setErrorType(type);
   setError(m);
   setTimeout(()=>setError(''),4000);
+};
+ const handleModalSubmit = async (e) => {
+  if (isSaving) {
+    e.preventDefault();
+    return;
+  }
+
+  setIsSaving(true);
+
+  try {
+    if (
+      modal==='income' ||
+      modal==='expense' ||
+      modal==='editTx'
+    ) {
+      await saveTx(e);
+    } else if (modal==='transfer') {
+      await saveTransfer(e);
+    } else if (
+      modal==='bank' ||
+      modal==='editBank'
+    ) {
+      await saveBank(e);
+    } else if (modal==='category') {
+      await saveCat(e);
+    } else if (modal==='editUser') {
+      await updateUser(e);
+    } else {
+      await addUser(e);
+    }
+  } finally {
+    setIsSaving(false);
+  }
 };
 const exportBackup = () => {
 const canUseBackup =
@@ -3306,7 +3340,8 @@ const exportPDF = () => {
 </div>}
 
   </main>
- {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={
+ {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} 
+onSubmit={
   modal==='income'||modal==='expense'||modal==='editTx'
     ? saveTx
     : modal==='transfer'
@@ -3429,4 +3464,3 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
 }
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
-  createRoot(document.getElementById('root')).render(<App/>);
