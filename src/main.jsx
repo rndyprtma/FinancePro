@@ -2003,13 +2003,15 @@ itemStyle={{color:'#f2dfb4'}}
         <small>{b.account_number}</small>
         <h2>{money(b.balance)}</h2>
 
-        <button
-          type="button"
-          className="secondary deletebtn"
-          onClick={()=>deleteBank(b.id,b.name)}
-        >
-          <Trash2 size={14}/> Hapus Rekening
-        </button>
+{(!membership || isOwner || membership?.permissions?.['banks.delete'] === true) && (
+  <button
+    type="button"
+    className="secondary deletebtn"
+    onClick={()=>deleteBank(b.id,b.name)}
+  >
+    <Trash2 size={14}/> Hapus Rekening
+  </button>
+)}
       </div>
     )}
   </div>
