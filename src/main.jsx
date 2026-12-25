@@ -1540,6 +1540,9 @@ const isPremium =
   );
 
 const isFree = !isOwner && !isPremium;
+ const membership = businessMembers.find(
+  m => m.user_id === session?.user?.id
+);
  const nav=[
   ['dashboard','Dashboard',LayoutDashboard],
   ['transactions','Transaksi',ArrowLeftRight],
@@ -1647,10 +1650,6 @@ const table=(rows,kind='tx')=><div className="tablewrap">
    {nav
   .filter(([id]) => {
 const profile = users.find(u => u.id === session?.user?.id);
-
-const membership = businessMembers.find(
-  m => m.user_id === session?.user?.id
-);
 
 const isPremiumOwner =
   !membership &&
