@@ -1209,6 +1209,40 @@ if (error || data?.error) {
   await load();
 }
 
+async function updateUser(e) {
+  e.preventDefault();
+
+  const { data, error } = await sb.functions.invoke('manage-users-', {
+    body: {
+      action: 'update',
+      user_id: form.id,
+      username: form.username,
+      full_name: form.full_name,
+      password: form.password,
+      role: form.role,
+      permissions: form.permissions || {}
+    }
+  });
+
+  if (error || data?.error) {
+    let message = data?.error || error?.message || 'Gagal memperbarui pengguna.';
+
+    if (error?.context) {
+      try {
+        const detail = await error.context.json();
+        message = detail.error || message;
+      } catch (e) {}
+    }
+
+    notify(message);
+    return;
+  }
+
+  setModal('');
+  notify('Hak akses pengguna berhasil diperbarui.');
+  await load();
+}
+
 async function deleteUser(userId, userName) {
   const confirmed = window.confirm(
     `Apakah Anda yakin ingin menghapus pengguna "${userName}"?`
