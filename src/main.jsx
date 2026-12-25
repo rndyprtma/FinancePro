@@ -3134,17 +3134,33 @@ const exportPDF = () => {
       </span>
     </div>
 
-    {u.role !== 'owner' && (
-      <button
-        className="danger"
-        onClick={()=>deleteUser(
-          u.id,
-          u.full_name||u.username||u.email
-        )}
-      >
-        Hapus
-      </button>
-    )}
+{u.role !== 'owner' && (
+  <div style={{
+    display:'flex',
+    gap:'8px',
+    flexWrap:'wrap'
+  }}>
+    <button
+      type="button"
+      className="secondary"
+      onClick={()=>editUser(u)}
+    >
+      Edit Hak Akses
+    </button>
+
+    <button
+      type="button"
+      className="danger"
+      onClick={()=>deleteUser(
+        u.id,
+        u.full_name||u.username||u.email
+      )}
+    >
+      Hapus
+    </button>
+  </div>
+)}
+
   </div>
 ))
      
@@ -3291,7 +3307,20 @@ const exportPDF = () => {
 </div>}
 
   </main>
- {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={modal==='income'||modal==='expense'||modal==='editTx'?saveTx:modal==='transfer'?saveTransfer:(modal==='bank'||modal==='editBank')?saveBank:modal==='category'?saveCat:addUser}><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',
+ {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} onSubmit={
+  modal==='income'||modal==='expense'||modal==='editTx'
+    ? saveTx
+    : modal==='transfer'
+      ? saveTransfer
+      : (modal==='bank'||modal==='editBank')
+        ? saveBank
+        : modal==='category'
+          ? saveCat
+          : modal==='editUser'
+            ? updateUser
+            : addUser
+}
+                                                              ><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',
 editBank:'Edit Saldo Awal Bank',category:'Tambah Kategori',user:'Tambah User'})[modal]}</h2><button type="button" className="iconbtn" onClick={()=>setModal('')}>×</button></div>
 
 {(modal==='income'||modal==='expense'||modal==='editTx')&&<>
