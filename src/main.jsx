@@ -3175,8 +3175,8 @@ const exportPDF = () => {
 )}
 </div>}
 {page==='backup' &&
-  (profile?.role === 'owner' || (!membership && isPremium)) &&
-  <div className="panel">
+  (isOwner || (!membership && isPremium)) &&
+   <div className="panel">
   <h3>Backup & Restore Data</h3>
 
   <p className="muted tiny">
