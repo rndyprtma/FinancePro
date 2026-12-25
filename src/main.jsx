@@ -3152,8 +3152,9 @@ const exportPDF = () => {
   </button>
 )}
 </div>}
-
-{page==='backup'&&<div className="panel">
+{page==='backup' &&
+  (profile?.role === 'owner' || (!membership && isPremium)) &&
+  <div className="panel">
   <h3>Backup & Restore Data</h3>
 
   <p className="muted tiny">
