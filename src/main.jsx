@@ -3355,6 +3355,7 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
   </p>
 </>}
 
+
 {(modal==='user'||modal==='editUser')&&<>
   {field('Nama lengkap','full_name')}
   {field('Username','username')}
@@ -3389,18 +3390,11 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
 
     {[
       ['dashboard','Dashboard'],
-[
-  ['dashboard','Dashboard'],
-  ['banks','Rekening Bank'],
-  ['categories','Kategori'],
-  ['transactions','Transaksi'],
-  ['transfers','Transfer'],
-  ['budgets','Anggaran'],
-  ['reports','Laporan'],
-  ['settings','Pengaturan'],
-  ['users','Manajemen Pengguna']
-]
- ['transfers','Transfer'],
+      ['banks','Rekening Bank'],
+      ['categories','Kategori'],
+      ['transactions','Transaksi'],
+      ['transfers','Transfer'],
+      ['budgets','Anggaran'],
       ['reports','Laporan'],
       ['settings','Pengaturan'],
       ['users','Manajemen Pengguna']
@@ -3428,6 +3422,7 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
     ))}
   </div>
 </>}
+
 
 function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
