@@ -525,8 +525,8 @@ async function saveBudget(e) {
       : null;
 
   const data = {
-    user_id: session.user.id,
-    category_id: budgetForm.category_id,
+    user_id: category.user_id,
+   category_id: budgetForm.category_id,
     amount,
     budget_type: budgetForm.budget_type,
     budget_month: budgetDate
