@@ -214,7 +214,11 @@
   -webkit-appearance: none;
   appearance: none;
 }
-
+.dashboard-date-field input::-webkit-inner-spin-button,
+.dashboard-date-field input::-webkit-clear-button {
+  display: none;
+  -webkit-appearance: none;
+}
 .dashboard-date-field svg {
   position: absolute;
   right: 9px;
