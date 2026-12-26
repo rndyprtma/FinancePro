@@ -529,10 +529,21 @@ const { data, error } = await sb.auth.signInWithPassword({
 });
 
 if (error) {
-  notify(error.message);
+  const message = error.message?.toLowerCase() || '';
+
+  if (
+    message.includes('invalid login credentials') ||
+    message.includes('user not found')
+  ) {
+    notify(
+      'User belum terdaftar, silakan daftar terlebih dahulu.'
+    );
+  } else {
+    notify(error.message);
+  }
+
   return;
 }
-
 // Periksa apakah akun pernah terdaftar sebagai Staff
 const { data: membership, error: membershipError } = await sb
   .from('business_members')
