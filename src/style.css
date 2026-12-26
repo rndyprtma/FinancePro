@@ -1689,3 +1689,66 @@
 .advanced-menu[open] .advanced-arrow {
   transform: rotate(180deg);
 }
+
+/* Dashboard Getting Started Guide */
+.dashboard-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid #e8c16a;
+  border-radius: 12px;
+}
+
+.dashboard-guide-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d6a84b;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.dashboard-guide-content {
+  min-width: 0;
+}
+
+.dashboard-guide-content b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.dashboard-guide-content p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.dashboard-guide-content ol {
+  margin: 0;
+  padding-left: 19px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.dashboard-guide-content li {
+  padding-left: 3px;
+}
+
+.dashboard-guide-content small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+@media(max-width:600px) {
+  .dashboard-guide {
+    padding: 14px;
+    gap: 10px;
+  }
+}
