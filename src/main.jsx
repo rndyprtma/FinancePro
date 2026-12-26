@@ -231,6 +231,7 @@ useEffect(()=>{
 
   return ()=>subscription.unsubscribe();
 },[]);
+
 // PEMERIKSAAN STATUS AKUN UNTUK SEMUA METODE LOGIN
 useEffect(() => {
   if (!session) {
@@ -243,56 +244,70 @@ useEffect(() => {
   async function checkAccountAccess() {
     const userId = session.user.id;
 
-    // Periksa status profil
-    const { data: profile, error: profileError } = await sb
-      .from('profiles')
-      .select('is_active')
-      .eq('id', userId)
-      .maybeSingle();
+    try {
+      // Periksa status profil
+      const { data: profile, error: profileError } = await sb
+        .from('profiles')
+        .select('is_active')
+        .eq('id', userId)
+        .maybeSingle();
 
-    if (cancelled) return;
+      if (cancelled) return;
 
-    if (profileError || !profile || profile.is_active !== true) {
-      await sb.auth.signOut();
+      if (profileError) throw profileError;
+
+      if (!profile || profile.is_active !== true) {
+        throw new Error(
+          'Akun tidak aktif atau profil tidak ditemukan.'
+        );
+      }
+
+      // Periksa riwayat keanggotaan Staff
+      const { data: membership, error: membershipError } = await sb
+        .from('business_members')
+        .select('is_active')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      if (membershipError) throw membershipError;
+
+      // Tolak Staff yang pernah dinonaktifkan
+      if (membership && membership.is_active !== true) {
+        throw new Error(
+          'Akun Staff telah dinonaktifkan dan tidak dapat digunakan untuk login.'
+        );
+      }
+
+      // Status akun sudah berhasil diverifikasi
+      if (!cancelled) {
+        setGoogleCheckedUserId(userId);
+      }
+
+    } catch (error) {
+      console.error('PEMERIKSAAN STATUS AKUN GAGAL:', error);
+
+      if (cancelled) return;
+
+      // Tetap tutup akses jika pemeriksaan gagal
+      try {
+        await sb.auth.signOut();
+      } catch (signOutError) {
+        console.error('Gagal mengakhiri sesi:', signOutError);
+      }
+
       if (cancelled) return;
 
       setSession(null);
       setGoogleCheckedUserId(null);
-      notify('Akses ditolak. Akun tidak aktif atau profil tidak ditemukan.');
-      return;
+      setMfaRequired(false);
+      setMfaVerified(false);
+
+      notify(
+        'Pemeriksaan keamanan akun gagal: ' + error.message
+      );
     }
-
-    // Periksa apakah akun pernah menjadi Staff
-    const { data: membership, error: membershipError } = await sb
-      .from('business_members')
-      .select('is_active')
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (cancelled) return;
-
-    if (membershipError) {
-      await sb.auth.signOut();
-      if (cancelled) return;
-
-      setSession(null);
-      setGoogleCheckedUserId(null);
-      notify('Gagal memverifikasi status akun. Silakan coba kembali.');
-      return;
-    }
-
-    // Tolak Staff yang sudah dinonaktifkan
-    if (membership && membership.is_active !== true) {
-      await sb.auth.signOut();
-      if (cancelled) return;
-
-      setSession(null);
-      setGoogleCheckedUserId(null);
-      notify('Akun Staff telah dinonaktifkan dan tidak dapat digunakan untuk login.');
-      return;
-    }
-
-    setGoogleCheckedUserId(userId);
   }
 
   checkAccountAccess();
@@ -301,7 +316,7 @@ useEffect(() => {
     cancelled = true;
   };
 }, [session]);
-// PEMERIKSAAN MFA
+ // PEMERIKSAAN MFA
 useEffect(()=>{
   let cancelled = false;
  
@@ -316,14 +331,14 @@ async function checkMFA() {
     return;
   }
 
-  // Tunggu pemeriksaan status akun selesai
-  if (googleCheckedUserId !== session.user.id) {
-    return;
-  }
-
+// Tunggu pemeriksaan status akun selesai
+if (googleCheckedUserId !== session.user.id) {
+  setMfaVerified(false);
+  setMfaRequired(false);
+  setMfaChecking(false);
+  return;
+}
   setMfaChecking(true);
-
-    setMfaChecking(true);
 
     try {
       const {data:factors,error:factorsError} =
@@ -395,8 +410,7 @@ async function checkMFA() {
   return ()=>{
     cancelled = true;
   };
-},[session]);
-
+},[session, googleCheckedUserId]);
  
 async function load() {
   if (!sb || !session) return;
