@@ -2277,8 +2277,6 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   </span>
 </div>
 </div>
-</div>
-
 <div className="stats">
   <Stat
     icon={TrendingUp}
