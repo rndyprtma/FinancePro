@@ -2203,6 +2203,7 @@ const table=(rows,kind='tx')=><div className="tablewrap">
     </div>
   </div>
 )}
+
 {page==='dashboard'&&<>
   <div className="toolbar">
     <b>Ringkasan Keuangan</b>
@@ -2234,6 +2235,28 @@ const table=(rows,kind='tx')=><div className="tablewrap">
             );
           }
 
+          if (value === 'last') {
+            const lastMonth = new Date(
+              now.getFullYear(),
+              now.getMonth() - 1,
+              1
+            );
+
+            const lastDay = new Date(
+              now.getFullYear(),
+              now.getMonth(),
+              0
+            );
+
+            setStartDate(
+              `${lastMonth.getFullYear()}-${pad(lastMonth.getMonth() + 1)}-01`
+            );
+
+            setEndDate(
+              `${lastDay.getFullYear()}-${pad(lastDay.getMonth() + 1)}-${pad(lastDay.getDate())}`
+            );
+          }
+
           if (value === 'year') {
             setStartDate(`${now.getFullYear()}-01-01`);
             setEndDate(`${now.getFullYear()}-12-31`);
@@ -2241,6 +2264,7 @@ const table=(rows,kind='tx')=><div className="tablewrap">
         }}
       >
         <option value="month">Bulan Ini</option>
+        <option value="last">Bulan Lalu</option>
         <option value="year">Tahun Ini</option>
         <option value="manual">Manual</option>
       </select>
@@ -2263,6 +2287,29 @@ const table=(rows,kind='tx')=><div className="tablewrap">
           </svg>
         </span>
       </div>
+
+      <div className="dashboard-date-field">
+        <input
+          type="date"
+          value={endDate}
+          min={startDate || undefined}
+          onChange={e => {
+            setEndDate(e.target.value);
+            setPeriod('manual');
+          }}
+          aria-label="Sampai tanggal"
+        />
+        <span className="custom-calendar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M16 3v4M8 3v4M3 10h18"/>
+            <path d="M8 14h2M14 14h2M8 18h2"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
 
       <div className="dashboard-date-field">
         <input
