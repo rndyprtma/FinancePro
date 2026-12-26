@@ -2064,7 +2064,7 @@ const table=(rows,kind='tx')=><div className="tablewrap">
 
 <div className="dashboard-guide">
   <div className="dashboard-guide-icon">
-    <Lightbulb size={20}/>
+    <span>💡</span>
   </div>
 
   <div className="dashboard-guide-content">
