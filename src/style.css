@@ -1840,3 +1840,31 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: #f2c96f;
 }
 
+/* Dashboard Date Filter - Light Mode */
+.dashboard-date-field input[type="date"] {
+  background: linear-gradient(135deg, #fffdf7, #fff8e9) !important;
+  border: 1px solid #e7d5ad !important;
+  border-radius: 10px;
+  color: #51432d !important;
+  box-shadow: 0 2px 7px rgba(184, 137, 50, 0.07);
+  transition: all .2s ease;
+}
+
+.dashboard-date-field input[type="date"]:hover {
+  border-color: #c9a45c !important;
+  box-shadow: 0 3px 10px rgba(184, 137, 50, 0.12);
+}
+
+.dashboard-date-field input[type="date"]:focus {
+  outline: none;
+  border-color: #b88932 !important;
+  box-shadow: 0 0 0 3px rgba(184, 137, 50, 0.13);
+}
+
+/* Dark Mode tetap menggunakan tema sebelumnya */
+.dark .dashboard-date-field input[type="date"] {
+  background: var(--panel) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
