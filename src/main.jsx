@@ -2073,6 +2073,103 @@ const table=(rows,kind='tx')=><div className="tablewrap">
 </header>
 {error&&<div className={`notice ${errorType}`} onClick={()=>setError('')}>{error}　×</div>}
 {loading&&<p className="muted">Memuat data…</p>}
+   
+{page === 'guide' && (
+  <div className="guide-page">
+    <div className="guide-heading">
+      <div>
+        <span className="eyebrow">FINANCEPRO HELP CENTER</span>
+        <h2>Panduan Penggunaan</h2>
+        <p className="muted">
+          Pelajari cara menggunakan fitur FinancePro untuk
+          mengelola keuangan dengan lebih mudah.
+        </p>
+      </div>
+
+      <button
+        className="btn"
+        onClick={() => setPage('dashboard')}
+      >
+        Kembali ke Dashboard
+      </button>
+    </div>
+
+    <div className="guide-grid">
+      <div className="guide-card">
+        <b>01. Persiapan Awal</b>
+        <p>
+          Sebelum mencatat transaksi, siapkan kategori dan
+          rekening bank terlebih dahulu.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>02. Kategori Keuangan</b>
+        <p>
+          Buka Menu Lanjutan → Pengaturan untuk menambahkan
+          kategori pemasukan dan pengeluaran sesuai kebutuhan.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>03. Rekening Bank</b>
+        <p>
+          Buka Menu Lanjutan → Rekening Bank untuk menambahkan
+          rekening yang digunakan dalam pencatatan keuangan.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>04. Transaksi</b>
+        <p>
+          Gunakan menu Transaksi untuk mencatat pemasukan
+          dan pengeluaran. Pilih kategori dan rekening yang sesuai.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>05. Pindah Dana</b>
+        <p>
+          Gunakan menu Pindah Dana untuk mencatat perpindahan
+          saldo dari satu rekening ke rekening lainnya.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>06. Anggaran</b>
+        <p>
+          Buat anggaran untuk membantu mengatur dan memantau
+          batas pengeluaran berdasarkan kategori.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>07. Laporan Keuangan</b>
+        <p>
+          Periksa laporan untuk melihat ringkasan pemasukan,
+          pengeluaran, dan kondisi keuangan berdasarkan periode.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>08. Keamanan Akun</b>
+        <p>
+          Buka Menu Lanjutan → Keamanan untuk mengelola
+          perlindungan akun dan autentikasi dua faktor.
+        </p>
+      </div>
+
+      <div className="guide-card">
+        <b>09. Pengaturan Akun</b>
+        <p>
+          Gunakan Menu Lanjutan → Pengaturan untuk mengelola
+          kategori dan pengaturan yang tersedia pada akun.
+        </p>
+      </div>
+    </div>
+  </div>
+)}
+
 {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b>
 <div className="dashboard-filters">
   <select value={period} onChange={e=>setPeriod(e.target.value)}>
