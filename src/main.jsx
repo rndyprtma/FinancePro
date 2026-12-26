@@ -24,10 +24,21 @@ const [session,setSession]=useState(null),
 [page,setPage]=useState('dashboard'),
  [showLogin,setShowLogin]=useState(false),
 [dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
+
 [period,setPeriod]=useState('month'),
 [year,setYear]=useState(new Date().getFullYear());
- const [startDate,setStartDate]=useState('');
-const [endDate,setEndDate]=useState('');
+
+const [startDate,setStartDate]=useState(() => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+});
+
+const [endDate,setEndDate]=useState(() => {
+  const now = new Date();
+  const lastDay = new Date(now.getFullYear(), now.getMonth()+1, 0);
+  return `${lastDay.getFullYear()}-${String(lastDay.getMonth()+1).padStart(2,'0')}-${String(lastDay.getDate()).padStart(2,'0')}`;
+});
+
  const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
  const [transactionCategoryFilter,setTransactionCategoryFilter]=useState('all');
  const [transactionTypeFilter,setTransactionTypeFilter]=useState('all');
@@ -2194,17 +2205,43 @@ const table=(rows,kind='tx')=><div className="tablewrap">
 )}
 
 {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b>
- <div className="dashboard-filters">
-  <select value={period} onChange={e=>setPeriod(e.target.value)}>
-    <option value="month">Bulan ini</option>
-    <option value="last">Bulan lalu</option>
-    <option value="year">Tahun ini</option>
-    <option value="all">Semua tahun terpilih</option>
-  </select>
 
-  <select value={year} onChange={e=>setYear(e.target.value)}>
-    {[year,year-1,year-2].map(y=><option key={y} value={y}>{y}</option>)}
-  </select>
+<select
+  value={period}
+  onChange={e => {
+    const value = e.target.value;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+
+    setPeriod(value);
+    setYear(now.getFullYear());
+
+    if (value === 'month') {
+      setStartDate(
+        `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`
+      );
+
+      const lastDay = new Date(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        0
+      );
+
+      setEndDate(
+        `${lastDay.getFullYear()}-${pad(lastDay.getMonth() + 1)}-${pad(lastDay.getDate())}`
+      );
+    }
+
+    if (value === 'year') {
+      setStartDate(`${now.getFullYear()}-01-01`);
+      setEndDate(`${now.getFullYear()}-12-31`);
+    }
+  }}
+>
+  <option value="month">Bulan Ini</option>
+  <option value="year">Tahun Ini</option>
+  <option value="manual">Manual</option>
+</select>
 
 
 <div className="dashboard-date-field">
