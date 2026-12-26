@@ -2183,30 +2183,41 @@ const table=(rows,kind='tx')=><div className="tablewrap">
     {[year,year-1,year-2].map(y=><option key={y} value={y}>{y}</option>)}
   </select>
 
-  <div className="dashboard-date-field">
+
+<div className="dashboard-date-field">
   <input
     type="date"
     value={startDate}
     onChange={e=>setStartDate(e.target.value)}
     aria-label="Dari tanggal"
   />
+  <span className="custom-calendar-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="5" width="18" height="16" rx="2"/>
+      <path d="M16 3v4M8 3v4M3 10h18"/>
+      <path d="M8 14h2M14 14h2M8 18h2"/>
+    </svg>
+  </span>
 </div>
 
-  <div className="dashboard-date-field">
-    <input
-      type="date"
-      value={endDate}
-      min={startDate || undefined}
-      onChange={e=>setEndDate(e.target.value)}
-      aria-label="Sampai tanggal"
-    />
-  </div>
+<div className="dashboard-date-field">
+  <input
+    type="date"
+    value={endDate}
+    min={startDate || undefined}
+    onChange={e=>setEndDate(e.target.value)}
+    aria-label="Sampai tanggal"
+  />
+  <span className="custom-calendar-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="5" width="18" height="16" rx="2"/>
+      <path d="M16 3v4M8 3v4M3 10h18"/>
+      <path d="M8 14h2M14 14h2M8 18h2"/>
+    </svg>
+  </span>
 </div>
 </div>
-
-
-<div className="stats">
- <Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div>
+</div>
 
 
 <div className="category-donuts">
