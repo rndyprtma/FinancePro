@@ -210,12 +210,9 @@
 
 /* Sembunyikan ikon kalender bawaan Chrome */
 .dashboard-date-field input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  right: 0;
-  width: 34px;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+  display: none;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .dashboard-date-field svg {
