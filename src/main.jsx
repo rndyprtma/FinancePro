@@ -1223,7 +1223,7 @@ async function deleteBank(id, name) {
     return;
   }
   setBanks(prev => prev.filter(b => b.id !== id));
-  notify('Rekening "' + name + '" berhasil dihapus.');
+notify('Rekening "' + name + '" berhasil dihapus.', 'success');
 }
 
 async function deleteCat(id, name) {
