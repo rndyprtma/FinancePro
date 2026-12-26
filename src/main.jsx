@@ -1901,11 +1901,9 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   />
 )}
   <aside className={`sidebar ${mobileMenuOpen?'mobile-open':''}`}><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div>
-<small className="navlabel">MENU UTAMA</small>
 
-{nav
-.filter(([id]) => {
-   const profile = users.find(
+{(() => {
+  const profile = users.find(
     u => u.id === session?.user?.id
   );
 
@@ -1918,56 +1916,104 @@ const table=(rows,kind='tx')=><div className="tablewrap">
       new Date(subscription.current_period_end) > new Date()
     );
 
-// Owner tidak memerlukan menu Upgrade Premium
-if (profile?.role === 'owner') {
-  return id !== 'upgrade';
-}
+  const visibleNav = nav.filter(([id]) => {
+    // Owner tidak memerlukan menu Upgrade Premium
+    if (profile?.role === 'owner') {
+      return id !== 'upgrade';
+    }
 
-// Premium aktif tidak memerlukan menu Upgrade
-if (isPremiumOwner) {
-  return id !== 'upgrade';
-}
+    // Premium aktif tidak memerlukan menu Upgrade
+    if (isPremiumOwner) {
+      return id !== 'upgrade';
+    }
 
-// Menu Upgrade hanya untuk akun pribadi Free atau kedaluwarsa
-if (id === 'upgrade') {
-  return !membership;
-}
-  // Staff hanya mendapatkan menu sesuai permission Owner
-  if (membership) {
-    return (
-      membership.permissions?.[id] === true ||
-      membership.permissions?.[`${id}.view`] === true
-    );
-  }
+    // Upgrade hanya untuk akun pribadi
+    if (id === 'upgrade') {
+      return !membership;
+    }
 
-  // Pengaturan dan keamanan tersedia untuk akun pribadi
-  if (id === 'security' || id === 'settings') {
-    return true;
-  }
+    // Staff hanya mendapatkan menu sesuai permission Owner
+    if (membership) {
+      return (
+        membership.permissions?.[id] === true ||
+        membership.permissions?.[`${id}.view`] === true
+      );
+    }
 
-  // Menu akun Free
-  return isFree && [
+    // Pengaturan dan keamanan tersedia untuk akun pribadi
+    if (id === 'security' || id === 'settings') {
+      return true;
+    }
+
+    // Menu akun Free
+    return isFree && [
+      'dashboard',
+      'transactions',
+      'transfers',
+      'banks',
+      'reports',
+      'budgets'
+    ].includes(id);
+  });
+
+  const mainIds = [
     'dashboard',
     'transactions',
     'transfers',
-    'banks',
     'reports',
     'budgets'
-  ].includes(id);
-})
+  ];
 
-   .map(([id,n,I]) => (
+  const advancedIds = [
+    'banks',
+    'users',
+    'backup',
+    'security',
+    'settings',
+    'upgrade'
+  ];
+
+  const renderNavItem = ([id, n, I]) => (
     <button
       key={id}
-      className={page===id?'nav active':'nav'}
-onClick={()=>{
-  setPage(id);
-  setMobileMenuOpen(false);
-}}
-     >
+      className={page === id ? 'nav active' : 'nav'}
+      onClick={() => {
+        setPage(id);
+        setMobileMenuOpen(false);
+      }}
+    >
       <I size={17}/>
       {n}
     </button>
+  );
+
+  return (
+    <>
+      <small className="navlabel">MENU UTAMA</small>
+
+      {visibleNav
+        .filter(([id]) => mainIds.includes(id))
+        .map(renderNavItem)}
+
+      {visibleNav.some(([id]) => advancedIds.includes(id)) && (
+        <details
+          className="advanced-menu"
+          open={advancedIds.includes(page)}
+        >
+          <summary className="navlabel advanced-menu-toggle">
+            MENU LANJUTAN
+            <span className="advanced-arrow">⌄</span>
+          </summary>
+
+          {visibleNav
+            .filter(([id]) => advancedIds.includes(id))
+            .map(renderNavItem)}
+        </details>
+      )}
+    </>
+  );
+})()}
+
   ))}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main">
 <header>
   <button
