@@ -1278,6 +1278,59 @@ const filtered=useMemo(()=>tx.filter(t=>{
 }),[tx,period,year,startDate,endDate]);
  
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
+ 
+const dashboardIncomeCategoryTotals = cats
+  .filter(c => c.type === 'income')
+  .map(c => ({
+    id: c.id,
+    name: c.name,
+    total: filtered
+      .filter(t => t.type === 'income' && t.category_id === c.id)
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+  }))
+  .filter(c => c.total > 0)
+  .sort((a, b) => b.total - a.total);
+
+const dashboardExpenseCategoryTotals = cats
+  .filter(c => c.type === 'expense')
+  .map(c => ({
+    id: c.id,
+    name: c.name,
+    total: filtered
+      .filter(t => t.type === 'expense' && t.category_id === c.id)
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+  }))
+  .filter(c => c.total > 0)
+  .sort((a, b) => b.total - a.total);
+
+const dashboardDonutColors = [
+  '#e8c16a',
+  '#8fa9c7',
+  '#91b8a0',
+  '#c69bb5',
+  '#d69a82',
+  '#9c9bc7',
+  '#a8aaa8',
+  '#c2b18c'
+];
+
+const dashboardDonutGradient = (items) => {
+  const total = items.reduce((sum, item) => sum + item.total, 0);
+
+  if (!total) return 'conic-gradient(var(--border) 0deg 360deg)';
+
+  let current = 0;
+
+  const stops = items.map((item, index) => {
+    const start = current;
+    current += (item.total / total) * 360;
+
+    return `${dashboardDonutColors[index % dashboardDonutColors.length]} ${start}deg ${current}deg`;
+  });
+
+  return `conic-gradient(${stops.join(', ')})`;
+};
+
  const chart=Array.from({length:12},(_,i)=>{let a=tx.filter(t=>new Date(t.transaction_date+'T00:00:00').getFullYear()===Number(year)&&new Date(t.transaction_date+'T00:00:00').getMonth()===i);return{month:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i],income:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)}}).filter((_,i)=>period==='all'||period==='year'||(period==='month'&&i===new Date().getMonth())||(period==='last'&&i===(new Date().getMonth()+11)%12));
  const annualChart = Array.from({length:12},(_,i)=>{
   const a = tx.filter(t =>
