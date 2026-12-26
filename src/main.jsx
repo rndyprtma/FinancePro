@@ -2062,33 +2062,6 @@ const table=(rows,kind='tx')=><div className="tablewrap">
 </div>
 </div>
 
-<div className="dashboard-guide">
-  <div className="dashboard-guide-icon">
-    <span>💡</span>
-  </div>
-
-  <div className="dashboard-guide-content">
-    <b>Panduan Memulai FinancePro</b>
-    <p>
-      Agar pencatatan keuangan berjalan lancar, lakukan beberapa langkah berikut:
-    </p>
-    <ol>
-      <li>
-        Tambahkan kategori pemasukan dan pengeluaran melalui
-        <strong> Menu Lanjutan → Pengaturan</strong>.
-      </li>
-      <li>
-        Tambahkan rekening bank melalui
-        <strong> Menu Lanjutan → Rekening Bank</strong>.
-      </li>
-      <li>
-        Mulai catat pemasukan dan pengeluaran melalui menu
-        <strong> Transaksi</strong>.
-      </li>
-    </ol>
-    <small>Anda dapat mengubah kategori dan rekening kapan saja.</small>
-  </div>
-</div>
 
 <div className="stats">
  <Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div>
