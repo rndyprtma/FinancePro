@@ -2014,7 +2014,7 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   );
 })()}
 
-  ))}<div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main">
+  <div className="sidefoot"><span className="online"/> SISTEM TERHUBUNG<small>Owner edition · v1.0</small></div></aside><main className="main">
 <header>
   <button
     type="button"
