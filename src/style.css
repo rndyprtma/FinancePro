@@ -208,39 +208,6 @@
   cursor: pointer;
 }
 
-/* Sembunyikan ikon kalender bawaan Chrome */
-.dashboard-date-field input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  right: 0;
-  width: 36px;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.dashboard-date-field input::-webkit-inner-spin-button,
-.dashboard-date-field input::-webkit-clear-button {
-  display: none;
-  -webkit-appearance: none;
-}
-.dashboard-date-field svg {
-  position: absolute;
-  right: 9px;
-  width: 18px;
-  height: 18px;
-  color: var(--text);
-  pointer-events: none;
-}
-
-.light .dashboard-date-field input {
-  background: #fff;
-  color: #18263a;
-  border-color: #d5dfeb;
-  color-scheme: light;
-}
-
-.light .dashboard-date-field svg {
-  color: #52647d;
-}
 @media(max-width:650px) {
   html,
   body,
