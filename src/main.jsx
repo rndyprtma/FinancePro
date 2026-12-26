@@ -2137,8 +2137,103 @@ itemStyle={{color:'#f2dfb4'}}
   radius={[6,6,0,0]}
 />
     </BarChart>
+
   </ResponsiveContainer>
-</div></>}
+</div>
+
+<div className="category-donuts">
+
+  {/* DONAT PEMASUKAN */}
+  <div className="panel category-donut-panel">
+    <h3>Komposisi Kategori Pemasukan</h3>
+
+    <div className="category-donut-wrap">
+      <div
+        className="category-donut"
+        style={{
+          background: dashboardDonutGradient(dashboardIncomeCategoryTotals)
+        }}
+      >
+        <div className="category-donut-center">
+          <span className="muted tiny">Total Pemasukan</span>
+          <b>{money(income)}</b>
+        </div>
+      </div>
+    </div>
+
+    <div className="category-donut-legend">
+      {dashboardIncomeCategoryTotals.map((item, index) => (
+        <div className="category-donut-item" key={item.id}>
+          <div className="category-donut-name">
+            <span
+              className="category-donut-dot"
+              style={{
+                background: dashboardDonutColors[index % dashboardDonutColors.length]
+              }}
+            />
+            <span>{item.name}</span>
+          </div>
+          <div className="category-donut-value">
+            <b>{money(item.total)}</b>
+            <span className="muted tiny">
+              {income > 0 ? ((item.total / income) * 100).toFixed(1) : 0}%
+            </span>
+          </div>
+        </div>
+      ))}
+      {dashboardIncomeCategoryTotals.length === 0 && (
+        <p className="muted tiny">Belum ada data pemasukan pada periode ini.</p>
+      )}
+    </div>
+  </div>
+
+  {/* DONAT PENGELUARAN */}
+  <div className="panel category-donut-panel">
+    <h3>Komposisi Kategori Pengeluaran</h3>
+
+    <div className="category-donut-wrap">
+      <div
+        className="category-donut"
+        style={{
+          background: dashboardDonutGradient(dashboardExpenseCategoryTotals)
+        }}
+      >
+        <div className="category-donut-center">
+          <span className="muted tiny">Total Pengeluaran</span>
+          <b>{money(expense)}</b>
+        </div>
+      </div>
+    </div>
+
+    <div className="category-donut-legend">
+      {dashboardExpenseCategoryTotals.map((item, index) => (
+        <div className="category-donut-item" key={item.id}>
+          <div className="category-donut-name">
+            <span
+              className="category-donut-dot"
+              style={{
+                background: dashboardDonutColors[index % dashboardDonutColors.length]
+              }}
+            />
+            <span>{item.name}</span>
+          </div>
+          <div className="category-donut-value">
+            <b>{money(item.total)}</b>
+            <span className="muted tiny">
+              {expense > 0 ? ((item.total / expense) * 100).toFixed(1) : 0}%
+            </span>
+          </div>
+        </div>
+      ))}
+      {dashboardExpenseCategoryTotals.length === 0 && (
+        <p className="muted tiny">Belum ada data pengeluaran pada periode ini.</p>
+      )}
+    </div>
+  </div>
+
+</div>
+</>}
+   
 {page==='transactions'&&
 <div className="panel">
   <div className="panelhead">
