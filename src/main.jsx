@@ -231,54 +231,97 @@ useEffect(()=>{
 
   return ()=>subscription.unsubscribe();
 },[]);
-// PEMERIKSAAN GOOGLE OWNER
-// PEMERIKSAAN GOOGLE OWNER
-useEffect(()=>{
-  if(!session) {
+// PEMERIKSAAN STATUS AKUN UNTUK SEMUA METODE LOGIN
+useEffect(() => {
+  if (!session) {
     setGoogleCheckedUserId(null);
     return;
   }
 
-  async function checkGoogleOwner(){
-    const provider = session.user?.app_metadata?.provider;
+  let cancelled = false;
 
-    if(provider !== 'google') return;
-
+  async function checkAccountAccess() {
     const userId = session.user.id;
 
-    const {data:profile,error} = await sb
+    // Periksa status profil
+    const { data: profile, error: profileError } = await sb
       .from('profiles')
-      .select('role')
-      .eq('id',userId)
+      .select('is_active')
+      .eq('id', userId)
       .maybeSingle();
 
-if(error || !profile || profile.is_active === false){
-  await sb.auth.signOut();
-  setSession(null);
-  setGoogleCheckedUserId(null);
-  notify('Akses ditolak. Akun tidak aktif atau profil tidak ditemukan.');
-  return;
-}
+    if (cancelled) return;
 
-setGoogleCheckedUserId(userId);
+    if (profileError || !profile || profile.is_active !== true) {
+      await sb.auth.signOut();
+      if (cancelled) return;
+
+      setSession(null);
+      setGoogleCheckedUserId(null);
+      notify('Akses ditolak. Akun tidak aktif atau profil tidak ditemukan.');
+      return;
+    }
+
+    // Periksa apakah akun pernah menjadi Staff
+    const { data: membership, error: membershipError } = await sb
+      .from('business_members')
+      .select('is_active')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (cancelled) return;
+
+    if (membershipError) {
+      await sb.auth.signOut();
+      if (cancelled) return;
+
+      setSession(null);
+      setGoogleCheckedUserId(null);
+      notify('Gagal memverifikasi status akun. Silakan coba kembali.');
+      return;
+    }
+
+    // Tolak Staff yang sudah dinonaktifkan
+    if (membership && membership.is_active !== true) {
+      await sb.auth.signOut();
+      if (cancelled) return;
+
+      setSession(null);
+      setGoogleCheckedUserId(null);
+      notify('Akun Staff telah dinonaktifkan dan tidak dapat digunakan untuk login.');
+      return;
+    }
+
+    setGoogleCheckedUserId(userId);
   }
 
-  checkGoogleOwner();
-},[session]);
+  checkAccountAccess();
 
+  return () => {
+    cancelled = true;
+  };
+}, [session]);
 // PEMERIKSAAN MFA
 useEffect(()=>{
   let cancelled = false;
+ 
+async function checkMFA() {
+  if (!session) {
+    setMfaRequired(false);
+    setMfaVerified(false);
+    setMfaEnabled(false);
+    setMfaFactorId('');
+    setMfaChallengeId('');
+    setMfaChecking(false);
+    return;
+  }
 
-  async function checkMFA(){
-   if(!session){
-      setMfaRequired(false);
-      setMfaVerified(false);
-      setMfaEnabled(false);
-      setMfaFactorId('');
-      setMfaChallengeId('');
-      return;
-    }
+  // Tunggu pemeriksaan status akun selesai
+  if (googleCheckedUserId !== session.user.id) {
+    return;
+  }
+
+  setMfaChecking(true);
 
     setMfaChecking(true);
 
@@ -465,12 +508,37 @@ async function login(e) {
       ? loginId
       : `${loginId}@users.financepro.invalid`;
 
-    let { error } = await sb.auth.signInWithPassword({
-      email: loginEmail,
-      password
-    });
 
-    if (error) notify(error.message);
+const { data, error } = await sb.auth.signInWithPassword({
+  email: loginEmail,
+  password
+});
+
+if (error) {
+  notify(error.message);
+  return;
+}
+
+// Periksa apakah akun pernah terdaftar sebagai Staff
+const { data: membership, error: membershipError } = await sb
+  .from('business_members')
+  .select('is_active')
+  .eq('user_id', data.user.id)
+  .maybeSingle();
+
+// Jika pemeriksaan gagal, jangan izinkan masuk aplikasi
+if (membershipError) {
+  await sb.auth.signOut();
+  notify('Gagal memverifikasi status akun. Silakan coba kembali.');
+  return;
+}
+
+// Tolak Staff yang sudah dinonaktifkan
+if (membership && membership.is_active === false) {
+  await sb.auth.signOut();
+  notify('Akun Staff telah dinonaktifkan oleh Owner dan tidak dapat digunakan untuk login.');
+  return;
+}
   }
 }
  
@@ -870,13 +938,6 @@ async function disableMFA() {
 
   if (!confirmed) return;
 
-  if (!mfaFactorId) {
-    notify('Faktor 2FA tidak ditemukan.');
-    return;
-  }
-
-  setMfaChecking(true);
-
   try {
     const { error } = await sb.auth.mfa.unenroll({
       factorId: mfaFactorId
@@ -905,6 +966,13 @@ notify('2FA berhasil dinonaktifkan.', 'success');
 async function verifyMFA(e) {
   e.preventDefault();
 
+  if (!session || googleCheckedUserId !== session.user.id) {
+    notify('Pemeriksaan akses akun belum selesai.');
+    return;
+  }
+
+  if (mfaChecking) return;
+
   if (!mfaFactorId || !mfaChallengeId || !mfaCode) {
     notify('Kode verifikasi belum lengkap.');
     return;
@@ -925,8 +993,9 @@ async function verifyMFA(e) {
     setMfaVerified(true);
     setMfaCode('');
 
-notify('Verifikasi 2FA berhasil.', 'success');
-  } catch(error) {
+    notify('Verifikasi 2FA berhasil.', 'success');
+
+  } catch (error) {
     notify('Kode 2FA salah atau kedaluwarsa: ' + error.message);
   } finally {
     setMfaChecking(false);
@@ -935,6 +1004,13 @@ notify('Verifikasi 2FA berhasil.', 'success');
 
 async function confirmMFAEnrollment(e) {
   e.preventDefault();
+
+  if (!session || googleCheckedUserId !== session.user.id) {
+    notify('Pemeriksaan akses akun belum selesai.');
+    return;
+  }
+
+  if (mfaChecking) return;
 
   if (!mfaCode || !mfaFactorId || !mfaChallengeId) {
     notify('Lengkapi kode verifikasi terlebih dahulu.');
@@ -959,14 +1035,14 @@ async function confirmMFAEnrollment(e) {
     setMfaVerified(true);
     setMfaEnabled(true);
 
-notify('2FA berhasil diaktifkan!', 'success');
-  } catch(error) {
+    notify('2FA berhasil diaktifkan!', 'success');
+
+  } catch (error) {
     notify('Verifikasi gagal: ' + error.message);
   } finally {
     setMfaChecking(false);
   }
 }
-
 
 
 async function saveBank(e) {
@@ -1409,17 +1485,19 @@ if(session && mfaRequired){
     </div>
   );
 }
+// Tunggu pemeriksaan status akun
+if (
+  session &&
+  googleCheckedUserId !== session.user.id
+) {
+  return <div className="auth">Memeriksa akses akun...</div>;
+}
 
-if(session && !mfaVerified){
+// Setelah akun lolos, lanjutkan pemeriksaan MFA
+if (session && !mfaVerified) {
   return <div className="center">Menyiapkan keamanan akun…</div>;
 }
-if(
-  session?.user?.app_metadata?.provider==='google' &&
-  googleCheckedUserId!==session.user.id
-){
-  return <div className="auth">Memeriksa akses Owner...</div>;
-}
-if(!session&&!showLogin)return (
+if (!session && !showLogin) return (
   <div style={{
     minHeight:'100vh',
     background:'#080e1b',
