@@ -2170,10 +2170,8 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   </div>
 )}
 
-{page==='dashboard'&&<><div className="toolbar"><b style={{color: 'red', fontSize: '20px'}}>
-  Ringkasan Keuangan
-</b>
-<div className="dashboard-filters">
+{page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b>
+ <div className="dashboard-filters">
   <select value={period} onChange={e=>setPeriod(e.target.value)}>
     <option value="month">Bulan ini</option>
     <option value="last">Bulan lalu</option>
