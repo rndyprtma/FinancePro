@@ -1918,14 +1918,13 @@ onClick={()=>{
   </select>
 
   <div className="dashboard-date-field">
-    <input
-      type="date"
-      value={startDate}
-      onChange={e=>setStartDate(e.target.value)}
-      aria-label="Dari tanggal"
-    />
-    <CalendarDays size={18}/>
-  </div>
+  <input
+    type="date"
+    value={startDate}
+    onChange={e=>setStartDate(e.target.value)}
+    aria-label="Dari tanggal"
+  />
+</div>
 
   <div className="dashboard-date-field">
     <input
@@ -1935,7 +1934,6 @@ onClick={()=>{
       onChange={e=>setEndDate(e.target.value)}
       aria-label="Sampai tanggal"
     />
-    <CalendarDays size={18}/>
   </div>
 </div>
 </div><div className="stats"><Stat icon={TrendingUp} label="Total Pemasukan" value={money(income)} color="green"/><Stat icon={TrendingDown} label="Total Pengeluaran" value={money(expense)} color="red"/><Stat icon={Wallet} label="Saldo Bersih Periode" value={money(income-expense)} color="blue"/><Stat icon={Landmark} label="Total Saldo Bank" value={money(balance)} color="gold"/></div><div className="charts"><div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}>
