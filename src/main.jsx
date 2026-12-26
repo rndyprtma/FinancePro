@@ -2025,10 +2025,53 @@ const table=(rows,kind='tx')=><div className="tablewrap">
     ☰
   </button>
   <div>
-    <small className="eyebrow">
-     FINANCIAL OVERVIEW / OWNER</small><h1>{title}</h1><small className="muted">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><div className="headactions"><button className="iconbtn" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><span className="avatar">O</span><button className="iconbtn" onClick={()=>sb.auth.signOut()} title="Keluar"><LogOut size={17}/></button></div></header>
- {error&&<div className={`notice ${errorType}`} onClick={()=>setError('')}>{error}　×</div>}{loading&&<p className="muted">Memuat data…</p>}
- {page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b>
+
+<small className="eyebrow">
+  FINANCIAL OVERVIEW / OWNER
+</small>
+<h1>{title}</h1>
+<small className="muted">
+  {new Date().toLocaleDateString('id-ID',{
+    weekday:'long',
+    day:'numeric',
+    month:'long',
+    year:'numeric'
+  })}
+</small>
+</div>
+
+<div className="headactions">
+  <button
+    className="iconbtn"
+    onClick={()=>setDark(!dark)}
+    title="Ubah tema"
+  >
+    {dark?<Sun size={17}/>:<Moon size={17}/>}
+  </button>
+
+  <button
+    className="iconbtn guide-btn"
+    onClick={()=>setPage('guide')}
+    title="Panduan Penggunaan"
+    aria-label="Panduan Penggunaan"
+  >
+    ?
+  </button>
+
+  <span className="avatar">O</span>
+
+  <button
+    className="iconbtn"
+    onClick={()=>sb.auth.signOut()}
+    title="Keluar"
+  >
+    <LogOut size={17}/>
+  </button>
+</div>
+</header>
+{error&&<div className={`notice ${errorType}`} onClick={()=>setError('')}>{error}　×</div>}
+{loading&&<p className="muted">Memuat data…</p>}
+{page==='dashboard'&&<><div className="toolbar"><b>Ringkasan Keuangan</b>
 <div className="dashboard-filters">
   <select value={period} onChange={e=>setPeriod(e.target.value)}>
     <option value="month">Bulan ini</option>
