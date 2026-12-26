@@ -1252,30 +1252,53 @@ async function deleteCat(id, name) {
   setCats(prev => prev.filter(c => c.id !== id));
   notify('Kategori "' + name + '" berhasil dihapus.');
 }
-const filtered=useMemo(()=>tx.filter(t=>{
-  const date=t.transaction_date;
 
-  // Jika tanggal manual dipilih, gunakan rentang tanggal tersebut
-  if(startDate || endDate){
-    if(startDate && date<startDate)return false;
-    if(endDate && date>endDate)return false;
-    return true;
+const filtered = useMemo(() => tx.filter(t => {
+  const date = t.transaction_date;
+  if (!date) return false;
+
+  const d = new Date(date + 'T00:00:00');
+  const now = new Date();
+
+  // Filter cepat: Bulan ini
+  if (period === 'month') {
+    if (
+      d.getMonth() !== now.getMonth() ||
+      d.getFullYear() !== now.getFullYear()
+    ) return false;
   }
 
-  let d=new Date(date+'T00:00:00');
+  // Filter cepat: Bulan lalu
+  if (period === 'last') {
+    const lastMonth = new Date(
+      now.getFullYear(),
+      now.getMonth() - 1,
+      1
+    );
 
-  if(d.getFullYear()!==Number(year))return false;
-
-  if(period==='month'&&d.getMonth()!==new Date().getMonth())return false;
-
-  if(period==='last'){
-    let d0=new Date();
-    d0.setMonth(d0.getMonth()-1);
-    return d.getMonth()===d0.getMonth()&&d.getFullYear()===d0.getFullYear();
+    if (
+      d.getMonth() !== lastMonth.getMonth() ||
+      d.getFullYear() !== lastMonth.getFullYear()
+    ) return false;
   }
+
+  // Filter cepat: Tahun ini
+  if (period === 'year') {
+    if (d.getFullYear() !== now.getFullYear()) return false;
+  }
+
+  // Filter cepat: Semua tahun terpilih
+  if (period === 'all') {
+    if (d.getFullYear() !== Number(year)) return false;
+  }
+
+  // Tanggal manual mempersempit periode
+  if (startDate && date < startDate) return false;
+  if (endDate && date > endDate) return false;
 
   return true;
-}),[tx,period,year,startDate,endDate]);
+}), [tx, period, year, startDate, endDate]);
+
  
  const income=filtered.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),expense=filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0),balance=banks.reduce((s,b)=>s+Number(b.balance),0);
  
