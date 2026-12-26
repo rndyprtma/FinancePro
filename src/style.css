@@ -1661,3 +1661,32 @@
     padding: 17px;
   }
 }
+/* Pemisah Menu Lanjutan Sidebar */
+.advanced-menu {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.advanced-menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  list-style: none;
+  opacity: 0.8;
+}
+
+.advanced-menu-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-arrow {
+  transition: transform 0.2s ease;
+}
+
+.advanced-menu[open] .advanced-arrow {
+  transform: rotate(180deg);
+}
