@@ -2790,6 +2790,69 @@ const categoryTotals = cats
   }))
   .filter(c=>c.total>0)
   .sort((a,b)=>b.total-a.total);
+ 
+const incomeCategoryTotals = cats
+  .filter(c => c.type === 'income')
+  .map(c => ({
+    id: c.id,
+    name: c.name,
+    total: reportTx
+      .filter(t =>
+        t.type === 'income' &&
+        t.category_id === c.id
+      )
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+  }))
+  .filter(c => c.total > 0)
+  .sort((a, b) => b.total - a.total);
+
+const expenseCategoryTotals = cats
+  .filter(c => c.type === 'expense')
+  .map(c => ({
+    id: c.id,
+    name: c.name,
+    total: reportTx
+      .filter(t =>
+        t.type === 'expense' &&
+        t.category_id === c.id
+      )
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+  }))
+  .filter(c => c.total > 0)
+  .sort((a, b) => b.total - a.total);
+ 
+const donutColors = [
+  '#e8c16a',
+  '#8fa9c7',
+  '#91b8a0',
+  '#c69bb5',
+  '#d69a82',
+  '#9c9bc7',
+  '#a8aaa8',
+  '#c2b18c'
+];
+
+const categoryDonutGradient = (items) => {
+  const total = items.reduce(
+    (sum, item) => sum + item.total, 0
+  );
+
+  if (!total) {
+    return 'conic-gradient(var(--border) 0deg 360deg)';
+  }
+
+  let current = 0;
+
+  const stops = items.map((item, index) => {
+    const start = current;
+    current += (item.total / total) * 360;
+
+    return `${donutColors[index % donutColors.length]} ${start}deg ${current}deg`;
+  });
+
+  return `conic-gradient(${stops.join(', ')})`;
+};
+
  const monthlyTotals = Array.from({length:12},(_,i)=>{
   const d = new Date();
   d.setDate(1);
@@ -3380,6 +3443,74 @@ const exportPDF = () => {
       }}/>
     </div>
   </div>
+</div>
+     
+<div className="category-donuts">
+  {[
+    {
+      title: 'Rincian Pemasukan',
+      items: incomeCategoryTotals,
+      total: income,
+      color: '#16a34a'
+    },
+    {
+      title: 'Rincian Pengeluaran',
+      items: expenseCategoryTotals,
+      total: expense,
+      color: '#dc2626'
+    }
+  ].map((chart, chartIndex) => (
+    <div className="panel category-donut-panel" key={chartIndex}>
+      <h3>{chart.title}</h3>
+
+      <div className="category-donut-wrap">
+        <div
+          className="category-donut"
+          style={{
+            background: categoryDonutGradient(chart.items)
+          }}
+        >
+          <div className="category-donut-center">
+            <span className="muted tiny">Total</span>
+            <b style={{color: chart.color}}>
+              {rupiah(chart.total)}
+            </b>
+          </div>
+        </div>
+      </div>
+
+      {chart.items.length > 0 ? (
+        <div className="category-donut-legend">
+          {chart.items.map((item, index) => (
+            <div className="category-donut-item" key={item.id}>
+              <div className="category-donut-name">
+                <span
+                  className="category-donut-dot"
+                  style={{
+                    background: donutColors[index % donutColors.length]
+                  }}
+                />
+                <span>{item.name}</span>
+              </div>
+
+              <div className="category-donut-value">
+                <b>{rupiah(item.total)}</b>
+                <span className="muted tiny">
+                  {chart.total > 0
+                    ? ((item.total / chart.total) * 100).toFixed(1)
+                    : 0}%
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="muted tiny" style={{textAlign:'center'}}>
+          Belum ada transaksi pada periode ini.
+        </p>
+      )}
+    </div>
+  ))}
 </div>
      <h3 style={{marginTop:'25px'}}>Tren Keuangan 12 Bulan Terakhir</h3>
 
