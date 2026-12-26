@@ -2219,6 +2219,33 @@ const table=(rows,kind='tx')=><div className="tablewrap">
 </div>
 </div>
 
+<div className="stats">
+  <Stat
+    icon={TrendingUp}
+    label="Total Pemasukan"
+    value={money(income)}
+    color="green"
+  />
+  <Stat
+    icon={TrendingDown}
+    label="Total Pengeluaran"
+    value={money(expense)}
+    color="red"
+  />
+  <Stat
+    icon={Wallet}
+    label="Saldo Bersih Periode"
+    value={money(income-expense)}
+    color="blue"
+  />
+  <Stat
+    icon={Landmark}
+    label="Total Saldo Bank"
+    value={money(balance)}
+    color="gold"
+  />
+</div>
+
 
 <div className="category-donuts">
 
