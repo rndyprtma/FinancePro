@@ -2302,7 +2302,9 @@ const table=(rows,kind='tx')=><div className="tablewrap">
   {!rows.length&&<p className="empty">Belum ada data.</p>}
 </div>;
  
- return <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}>{mobileMenuOpen&&(
+ return (
+  <div className={`${dark?'app dark':'app light'} theme-${colorTheme}`}>
+    {mobileMenuOpen&&(
   <div
     className="mobile-menu-backdrop"
     onClick={()=>setMobileMenuOpen(false)}
@@ -5235,8 +5237,8 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
   {isSaving ? '⏳ Menyimpan...' : 'Simpan'}
 </button>
 </form></div>}
-</div>;
-}
-      
+</div>
+);
+}      
       function Stat({icon:Icon,label,value,color}){return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
