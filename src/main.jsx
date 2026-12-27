@@ -3457,45 +3457,123 @@ style={{
               : 'Buat Permintaan Pembayaran'}
           </button>
                 
-          {paymentRequestId && (
-            <div className="panel" style={{
-              marginTop:'20px',
-              border:'1px solid #e8c16a',
-              padding:'18px'
-            }}>
-              <h3 style={{color:'#e8c16a'}}>
-                Permintaan Pembayaran Anda
-              </h3>
 
-              <p className="muted tiny">
-                Permintaan pembayaran berhasil disiapkan.
-              </p>
+{paymentRequestId && (
+  <div className="panel" style={{
+    marginTop:'20px',
+    border:'1px solid #e8c16a',
+    padding:'18px'
+  }}>
+    <h3 style={{color:'#e8c16a'}}>
+      Permintaan Pembayaran Anda
+    </h3>
 
-              <div className="settingrow">
-                <span className="muted">ID Permintaan</span>
-                <b style={{
-                  fontSize:'12px',
-                  wordBreak:'break-all'
-                }}>
-                  {paymentRequestId}
-                </b>
-              </div>
+    {loadingPaymentRequest ? (
+      <p className="muted">
+        Memuat detail pembayaran...
+      </p>
+    ) : paymentRequestDetails ? (
+      <>
+        <p className="muted tiny">
+          Silakan transfer sesuai detail pembayaran berikut.
+        </p>
 
-              <div className="settingrow">
-                <span className="muted">Status</span>
-                <b style={{color:'#e8c16a'}}>
-                  Menunggu Pembayaran
-                </b>
-              </div>
+        <div className="settingrow">
+          <span className="muted">ID Permintaan</span>
+          <b style={{
+            fontSize:'12px',
+            wordBreak:'break-all'
+          }}>
+            {paymentRequestDetails.id}
+          </b>
+        </div>
 
-              <p className="muted tiny" style={{
-                marginTop:'12px'
-              }}>
-                Silakan lanjutkan transfer sesuai rekening
-                tujuan yang telah dipilih.
-              </p>
-            </div>
+        <div className="settingrow">
+          <span className="muted">Paket</span>
+          <b>
+            Premium {paymentRequestDetails.billing_cycle === 'monthly'
+              ? 'Bulanan'
+              : 'Tahunan'}
+          </b>
+        </div>
+
+        <div className="settingrow">
+          <span className="muted">Total Pembayaran</span>
+          <b style={{color:'#e8c16a'}}>
+            {Number(paymentRequestDetails.amount).toLocaleString(
+              'id-ID',
+              {
+                style:'currency',
+                currency:'IDR',
+                maximumFractionDigits:0
+              }
+            )}
+          </b>
+        </div>
+
+        <div style={{
+          borderTop:'1px solid var(--line)',
+          marginTop:'15px',
+          paddingTop:'15px'
+        }}>
+          <h4>Rekening Tujuan</h4>
+
+          <div className="settingrow">
+            <span className="muted">Bank / Dompet Digital</span>
+            <b>
+              {(paymentRequestDetails.destination_provider_code || '')
+                .toUpperCase()}
+            </b>
+          </div>
+
+          <div className="settingrow">
+            <span className="muted">Nomor Rekening</span>
+            <b>{paymentRequestDetails.destination_account_number}</b>
+          </div>
+
+          <div className="settingrow">
+            <span className="muted">Nama Pemilik</span>
+            <b>{paymentRequestDetails.destination_account_name}</b>
+          </div>
+
+          {paymentRequestDetails.destination_instructions && (
+            <p className="muted tiny">
+              {paymentRequestDetails.destination_instructions}
+            </p>
           )}
+        </div>
+
+        <div className="settingrow">
+          <span className="muted">Status</span>
+          <b style={{color:'#e8c16a'}}>
+            {{
+              pending_payment:'Menunggu Pembayaran',
+              pending_verification:'Menunggu Verifikasi',
+              approved:'Disetujui',
+              rejected:'Ditolak',
+              expired:'Kedaluwarsa'
+            }[paymentRequestDetails.status] || paymentRequestDetails.status}
+          </b>
+        </div>
+
+        <div className="settingrow">
+          <span className="muted">Batas Pembayaran</span>
+          <b>
+            {paymentRequestDetails.payment_deadline
+              ? new Date(paymentRequestDetails.payment_deadline)
+                  .toLocaleString('id-ID')
+              : '-'}
+          </b>
+        </div>
+      </>
+    ) : (
+      <p className="muted">
+        Detail pembayaran belum berhasil dimuat.
+      </p>
+    )}
+  </div>
+)}
+
 
               </div>
             )}
