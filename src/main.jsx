@@ -3416,13 +3416,15 @@ style={{
               ? 'Memproses...'
               : 'Buat Permintaan Pembayaran'}
           </button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
       <div style={{
         marginTop:'20px',
-        padding:'15px',
+                        padding:'15px',
         background:'var(--bg)',
         borderRadius:'10px'
       }}>
