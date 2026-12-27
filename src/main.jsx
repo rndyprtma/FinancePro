@@ -7,7 +7,23 @@ const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_AN
 const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
-function App(){
+
+function App(){async function loadWhatsAppContact() {
+  if (!sb) return;
+
+  try {
+    const { data, error } = await sb.rpc(
+      'get_public_whatsapp_contact'
+    );
+
+    if (error) throw error;
+
+    setWhatsappPhone(data?.phone_number || '');
+    setWhatsappEnabled(data?.is_enabled === true);
+  } catch (error) {
+    console.error('Gagal memuat kontak WhatsApp:', error.message);
+  }
+}
  useEffect(()=>{
   if ('serviceWorker' in navigator) {
     window.addEventListener('load',()=>{
@@ -27,7 +43,8 @@ const [session,setSession]=useState(null),
 
 [period,setPeriod]=useState('month'),
 [year,setYear]=useState(new Date().getFullYear());
-
+const [whatsappPhone,setWhatsappPhone]=useState('');
+const [whatsappEnabled,setWhatsappEnabled]=useState(false);
 const [startDate,setStartDate]=useState(() => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
@@ -98,6 +115,9 @@ const [mfaFactorId,setMfaFactorId]=useState('');
 const [mfaChallengeId,setMfaChallengeId]=useState('');
 const [mfaQrCode,setMfaQrCode]=useState('');
 const [mfaSecret,setMfaSecret]=useState('');
+               useEffect(() => {
+  loadWhatsAppContact();
+}, []);
 const notify=(m,type='error')=>{
   setErrorType(type);
   setError(m);
@@ -4281,6 +4301,28 @@ const exportPDF = () => {
 </div>}
 
   </main>
+  {whatsappEnabled && whatsappPhone && (
+  <a
+    href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Halo FinancePro, saya membutuhkan bantuan.')}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{
+      position: 'fixed',
+      right: '22px',
+      bottom: '22px',
+      zIndex: 999,
+      background: '#25D366',
+      color: '#fff',
+      padding: '13px 20px',
+      borderRadius: '30px',
+      textDecoration: 'none',
+      fontWeight: '600',
+      boxShadow: '0 4px 14px rgba(0,0,0,0.2)'
+    }}
+  >
+    WhatsApp Bantuan
+  </a>
+)}
  {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} 
 onSubmit={handleModalSubmit}
 ><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',
