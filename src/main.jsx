@@ -60,6 +60,51 @@ async function loadPaymentDestinations() {
     setPaymentDestinationsLoading(false);
   }
 }
+               // Membuat permintaan pembayaran Premium
+async function createPremiumPaymentRequest() {
+  if (!selectedBillingCycle) {
+    notify('Silakan pilih paket Premium terlebih dahulu.');
+    return;
+  }
+
+  if (!selectedPaymentDestinationId) {
+    notify('Silakan pilih rekening tujuan pembayaran.');
+    return;
+  }
+
+  if (creatingPaymentRequest) return;
+
+  setCreatingPaymentRequest(true);
+
+  try {
+    const { data, error } = await sb.rpc(
+      'create_premium_payment_request',
+      {
+        p_billing_cycle: selectedBillingCycle,
+        p_payment_destination_id: selectedPaymentDestinationId
+      }
+    );
+
+    if (error) throw error;
+
+    setPaymentRequestId(data);
+
+    notify(
+      'Permintaan pembayaran berhasil dibuat. Silakan lanjutkan transfer.',
+      'success'
+    );
+
+  } catch (error) {
+    console.error('Gagal membuat permintaan pembayaran:', error);
+
+    notify(
+      error.message || 'Gagal membuat permintaan pembayaran.'
+    );
+
+  } finally {
+    setCreatingPaymentRequest(false);
+  }
+}
 const [session,setSession]=useState(null),
 [authLoading,setAuthLoading]=useState(true),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
@@ -74,6 +119,9 @@ const [whatsappEnabled,setWhatsappEnabled]=useState(false);
         // Tujuan pembayaran Premium
 const [paymentDestinations,setPaymentDestinations]=useState([]);
 const [selectedBillingCycle,setSelectedBillingCycle]=useState('');
+               const [selectedPaymentDestinationId,setSelectedPaymentDestinationId]=useState('');
+const [creatingPaymentRequest,setCreatingPaymentRequest]=useState(false);
+const [paymentRequestId,setPaymentRequestId]=useState('');
 const [paymentDestinationsLoading,setPaymentDestinationsLoading]=useState(false);
 const [paymentDestinationsError,setPaymentDestinationsError]=useState('');
                const [showCustomerService,setShowCustomerService]=useState(false);              
@@ -3284,56 +3332,90 @@ style={{
                 gap:'12px',
                 marginTop:'12px'
               }}>
-                {paymentDestinations.map(destination=>(
-                  <div
-                    key={destination.id}
-                    className="panel"
-                    style={{
-                      border:'1px solid var(--line)',
-                      padding:'15px'
-                    }}
-                  >
-                    <h3 style={{marginTop:0}}>
-                      {{
-                        bca:'Bank BCA',
-                        seabank:'SeaBank',
-                        jago:'Bank Jago',
-                        neobank:'NeoBank',
-                        dana:'DANA',
-                        gopay:'GoPay'
-                      }[destination.provider_code] ||
-                        destination.provider_code}
-                    </h3>
 
-                    <p className="muted tiny">
-                      Nama Pemilik
-                    </p>
-                    <b>{destination.account_name}</b>
+{paymentDestinations.map(destination=>(
+  <div
+    key={destination.id}
+    className="panel"
+    onClick={() => setSelectedPaymentDestinationId(destination.id)}
+    style={{
+      border: selectedPaymentDestinationId===destination.id
+        ? '2px solid #e8c16a'
+        : '1px solid var(--line)',
+      padding:'15px',
+      cursor:'pointer'
+    }}
+  >
+    <h3 style={{marginTop:0}}>
+      {{
+        bca:'Bank BCA',
+        seabank:'SeaBank',
+        jago:'Bank Jago',
+        neobank:'NeoBank',
+        dana:'DANA',
+        gopay:'GoPay'
+      }[destination.provider_code] ||
+        destination.provider_code}
+    </h3>
 
-                    <p className="muted tiny" style={{
-                      marginTop:'12px'
-                    }}>
-                      Nomor Rekening / E-Wallet
-                    </p>
-                    <b style={{
-                      fontSize:'18px',
-                      letterSpacing:'0.5px',
-                      wordBreak:'break-word'
-                    }}>
-                      {destination.account_number}
-                    </b>
+    <p className="muted tiny">
+      Nama Pemilik
+    </p>
+    <b>{destination.account_name}</b>
 
-                    {destination.instructions && (
-                      <p className="muted tiny" style={{
-                        marginTop:'12px'
-                      }}>
-                        {destination.instructions}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+    <p className="muted tiny" style={{
+      marginTop:'12px'
+    }}>
+      Nomor Rekening / E-Wallet
+    </p>
+    <b style={{
+      fontSize:'18px',
+      letterSpacing:'0.5px',
+      wordBreak:'break-word'
+    }}>
+      {destination.account_number}
+    </b>
+
+    {destination.instructions && (
+      <p className="muted tiny" style={{
+        marginTop:'12px'
+      }}>
+        {destination.instructions}
+      </p>
+    )}
+
+    <p style={{
+      color: selectedPaymentDestinationId===destination.id
+        ? '#e8c16a'
+        : 'var(--muted)',
+      fontWeight:600,
+      marginBottom:0
+    }}>
+      {selectedPaymentDestinationId===destination.id
+        ? '✓ Rekening Dipilih'
+        : 'Pilih Rekening Ini'}
+    </p>
+  </div>
+))}
+
+                      <button
+            type="button"
+            className="primary"
+            onClick={createPremiumPaymentRequest}
+            disabled={
+              creatingPaymentRequest ||
+              !selectedPaymentDestinationId ||
+              !selectedBillingCycle
+            }
+            style={{
+              width:'100%',
+              marginTop:'18px'
+            }}
+          >
+            {creatingPaymentRequest
+              ? 'Memproses...'
+              : 'Buat Permintaan Pembayaran'}
+          </button>
           </div>
         </div>
       )}
