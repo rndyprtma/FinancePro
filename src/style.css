@@ -425,7 +425,13 @@
   --theme-mid: #37474f;
   --theme-line: #546e7a;
 }
-
+/* Midnight Emerald - Special Theme */
+.theme-midnight {
+  --theme-accent: #6ee7b7;
+  --theme-deep: #071b18;
+  --theme-mid: #103c32;
+  --theme-line: #1d6650;
+}
 /* Apply selected theme */
 .app[class*="theme-"] .sidebar {
   background: linear-gradient(
