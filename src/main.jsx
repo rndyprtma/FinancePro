@@ -142,6 +142,100 @@ async function loadPaymentRequestDetails(requestId) {
   }
 }
 
+async function uploadPremiumPaymentReceipt() {
+  if (!paymentRequestDetails?.id) {
+    notify('Permintaan pembayaran tidak ditemukan.');
+    return;
+  }
+
+  if (paymentRequestDetails.status !== 'pending_payment') {
+    notify('Permintaan ini tidak dapat menerima bukti pembayaran.');
+    return;
+  }
+
+  if (!paymentReceiptFile) {
+    notify('Silakan pilih file bukti transfer.');
+    return;
+  }
+
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'application/pdf'
+  ];
+
+  if (!allowedTypes.includes(paymentReceiptFile.type)) {
+    notify('Format file harus JPG, PNG, atau PDF.');
+    return;
+  }
+
+  if (paymentReceiptFile.size > 5 * 1024 * 1024) {
+    notify('Ukuran file maksimal 5 MB.');
+    return;
+  }
+
+  if (uploadingPaymentReceipt) return;
+
+  setUploadingPaymentReceipt(true);
+
+  try {
+    const { data: { user }, error: userError } =
+      await sb.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error('Silakan login kembali.');
+
+    const fileExtension =
+      paymentReceiptFile.name.split('.').pop().toLowerCase();
+
+    const filePath =
+      `${user.id}/${paymentRequestDetails.id}/${crypto.randomUUID()}.${fileExtension}`;
+
+    const { error: uploadError } = await sb.storage
+      .from('premium-payment-receipts')
+      .upload(filePath, paymentReceiptFile, {
+        contentType: paymentReceiptFile.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { error: submitError } = await sb.rpc(
+      'submit_premium_payment_receipt',
+      {
+        p_request_id: paymentRequestDetails.id,
+        p_receipt_path: filePath
+      }
+    );
+
+    if (submitError) throw submitError;
+
+    setPaymentReceiptFile(null);
+
+    await loadPaymentRequestDetails(
+      paymentRequestDetails.id
+    );
+
+    notify(
+      'Bukti transfer berhasil dikirim dan menunggu verifikasi.',
+      'success'
+    );
+
+  } catch (error) {
+    console.error(
+      'Gagal mengunggah bukti transfer:',
+      error
+    );
+
+    notify(
+      error.message || 'Gagal mengunggah bukti transfer.'
+    );
+
+  } finally {
+    setUploadingPaymentReceipt(false);
+  }
+}
+
 const [session,setSession]=useState(null),
 [authLoading,setAuthLoading]=useState(true),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
@@ -162,6 +256,7 @@ const [paymentRequestId,setPaymentRequestId]=useState('');
                const [paymentRequestDetails,setPaymentRequestDetails]=useState(null);
 const [loadingPaymentRequest,setLoadingPaymentRequest]=useState(false);
 const [uploadingPaymentReceipt,setUploadingPaymentReceipt]=useState(false);
+               const [paymentReceiptFile,setPaymentReceiptFile]=useState(null);
 const [paymentDestinationsLoading,setPaymentDestinationsLoading]=useState(false);
 const [paymentDestinationsError,setPaymentDestinationsError]=useState('');
                const [showCustomerService,setShowCustomerService]=useState(false);              
@@ -3339,6 +3434,82 @@ style={{
             </b>
           </div>
 
+{page==='upgrade'&&(
+  <div className="settingsgrid">
+    <div className="panel">
+
+      <div style={{textAlign:'center',padding:'25px 10px'}}>
+        <h2 style={{color:'#e8c16a',marginBottom:'8px'}}>
+          Upgrade ke FinancePro Premium
+        </h2>
+        <p className="muted">
+          Kelola keuangan dan bisnis Anda tanpa batas.
+        </p>
+      </div>
+
+      <div style={{
+        display:'grid',
+        gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',
+        gap:'16px'
+      }}>
+        <div className="panel" style={{
+          border:selectedBillingCycle==='monthly'
+            ? '2px solid #e8c16a'
+            : '1px solid var(--line)'
+        }}>
+          <h3>Premium Bulanan</h3>
+          <h2 style={{color:'#e8c16a'}}>Rp29.000</h2>
+          <p className="muted tiny">Masa akses 1 bulan</p>
+
+          <button
+            className="primary"
+            style={{width:'100%'}}
+            onClick={()=>setSelectedBillingCycle('monthly')}
+          >
+            {selectedBillingCycle==='monthly'
+              ? 'Paket Dipilih'
+              : 'Pilih Bulanan'}
+          </button>
+        </div>
+
+        <div className="panel" style={{
+          border:selectedBillingCycle==='yearly'
+            ? '2px solid #e8c16a'
+            : '1px solid var(--line)'
+        }}>
+          <h3>Premium Tahunan</h3>
+          <h2 style={{color:'#e8c16a'}}>Rp249.000</h2>
+          <p className="muted tiny">Masa akses 12 bulan</p>
+
+          <button
+            className="primary"
+            style={{width:'100%'}}
+            onClick={()=>setSelectedBillingCycle('yearly')}
+          >
+            {selectedBillingCycle==='yearly'
+              ? 'Paket Dipilih'
+              : 'Pilih Tahunan'}
+          </button>
+        </div>
+      </div>
+
+      {selectedBillingCycle && (
+        <div className="panel" style={{marginTop:'20px'}}>
+          <h3>Tujuan Pembayaran</h3>
+
+          <p className="muted tiny">
+            Silakan transfer sesuai paket yang Anda pilih.
+          </p>
+
+          <div className="settingrow">
+            <span className="muted">Paket</span>
+            <b>
+              {selectedBillingCycle==='monthly'
+                ? 'Premium Bulanan'
+                : 'Premium Tahunan'}
+            </b>
+          </div>
+
           <div className="settingrow">
             <span className="muted">Total Pembayaran</span>
             <b style={{color:'#e8c16a'}}>
@@ -3356,7 +3527,9 @@ style={{
             <h3>Rekening dan E-Wallet Tersedia</h3>
 
             {paymentDestinationsLoading ? (
-              <p className="muted">Memuat tujuan pembayaran...</p>
+              <p className="muted">
+                Memuat tujuan pembayaran...
+              </p>
             ) : paymentDestinationsError ? (
               <p style={{color:'#e87985'}}>
                 {paymentDestinationsError}
@@ -3372,218 +3545,308 @@ style={{
                 gap:'12px',
                 marginTop:'12px'
               }}>
+                {paymentDestinations.map(destination=>(
+                  <div
+                    key={destination.id}
+                    className="panel"
+                    onClick={()=>setSelectedPaymentDestinationId(destination.id)}
+                    style={{
+                      border:selectedPaymentDestinationId===destination.id
+                        ? '2px solid #e8c16a'
+                        : '1px solid var(--line)',
+                      padding:'15px',
+                      cursor:'pointer'
+                    }}
+                  >
+                    <h3 style={{marginTop:0}}>
+                      {{
+                        bca:'Bank BCA',
+                        seabank:'SeaBank',
+                        jago:'Bank Jago',
+                        neobank:'NeoBank',
+                        dana:'DANA',
+                        gopay:'GoPay'
+                      }[destination.provider_code] ||
+                        destination.provider_code}
+                    </h3>
 
-{paymentDestinations.map(destination=>(
-  <div
-    key={destination.id}
-    className="panel"
-    onClick={() => setSelectedPaymentDestinationId(destination.id)}
-    style={{
-      border: selectedPaymentDestinationId===destination.id
-        ? '2px solid #e8c16a'
-        : '1px solid var(--line)',
-      padding:'15px',
-      cursor:'pointer'
-    }}
-  >
-    <h3 style={{marginTop:0}}>
-      {{
-        bca:'Bank BCA',
-        seabank:'SeaBank',
-        jago:'Bank Jago',
-        neobank:'NeoBank',
-        dana:'DANA',
-        gopay:'GoPay'
-      }[destination.provider_code] ||
-        destination.provider_code}
-    </h3>
+                    <p className="muted tiny">Nama Pemilik</p>
+                    <b>{destination.account_name}</b>
 
-    <p className="muted tiny">
-      Nama Pemilik
-    </p>
-    <b>{destination.account_name}</b>
+                    <p className="muted tiny" style={{
+                      marginTop:'12px'
+                    }}>
+                      Nomor Rekening / E-Wallet
+                    </p>
+                    <b style={{
+                      fontSize:'18px',
+                      letterSpacing:'0.5px',
+                      wordBreak:'break-word'
+                    }}>
+                      {destination.account_number}
+                    </b>
 
-    <p className="muted tiny" style={{
-      marginTop:'12px'
-    }}>
-      Nomor Rekening / E-Wallet
-    </p>
-    <b style={{
-      fontSize:'18px',
-      letterSpacing:'0.5px',
-      wordBreak:'break-word'
-    }}>
-      {destination.account_number}
-    </b>
+                    {destination.instructions && (
+                      <p className="muted tiny" style={{
+                        marginTop:'12px'
+                      }}>
+                        {destination.instructions}
+                      </p>
+                    )}
 
-    {destination.instructions && (
-      <p className="muted tiny" style={{
-        marginTop:'12px'
-      }}>
-        {destination.instructions}
-      </p>
-    )}
-
-    <p style={{
-      color: selectedPaymentDestinationId===destination.id
-        ? '#e8c16a'
-        : 'var(--muted)',
-      fontWeight:600,
-      marginBottom:0
-    }}>
-      {selectedPaymentDestinationId===destination.id
-        ? '✓ Rekening Dipilih'
-        : 'Pilih Rekening Ini'}
-    </p>
-  </div>
-))}
-
-                      <button
-            type="button"
-            className="primary"
-            onClick={createPremiumPaymentRequest}
-            disabled={
-              creatingPaymentRequest ||
-              !selectedPaymentDestinationId ||
-              !selectedBillingCycle
-            }
-            style={{
-              width:'100%',
-              marginTop:'18px'
-            }}
-          >
-            {creatingPaymentRequest
-              ? 'Memproses...'
-              : 'Buat Permintaan Pembayaran'}
-          </button>
-                
-
-{paymentRequestId && (
-  <div className="panel" style={{
-    marginTop:'20px',
-    border:'1px solid #e8c16a',
-    padding:'18px'
-  }}>
-    <h3 style={{color:'#e8c16a'}}>
-      Permintaan Pembayaran Anda
-    </h3>
-
-    {loadingPaymentRequest ? (
-      <p className="muted">
-        Memuat detail pembayaran...
-      </p>
-    ) : paymentRequestDetails ? (
-      <>
-        <p className="muted tiny">
-          Silakan transfer sesuai detail pembayaran berikut.
-        </p>
-
-        <div className="settingrow">
-          <span className="muted">ID Permintaan</span>
-          <b style={{
-            fontSize:'12px',
-            wordBreak:'break-all'
-          }}>
-            {paymentRequestDetails.id}
-          </b>
-        </div>
-
-        <div className="settingrow">
-          <span className="muted">Paket</span>
-          <b>
-            Premium {paymentRequestDetails.billing_cycle === 'monthly'
-              ? 'Bulanan'
-              : 'Tahunan'}
-          </b>
-        </div>
-
-        <div className="settingrow">
-          <span className="muted">Total Pembayaran</span>
-          <b style={{color:'#e8c16a'}}>
-            {Number(paymentRequestDetails.amount).toLocaleString(
-              'id-ID',
-              {
-                style:'currency',
-                currency:'IDR',
-                maximumFractionDigits:0
-              }
-            )}
-          </b>
-        </div>
-
-        <div style={{
-          borderTop:'1px solid var(--line)',
-          marginTop:'15px',
-          paddingTop:'15px'
-        }}>
-          <h4>Rekening Tujuan</h4>
-
-          <div className="settingrow">
-            <span className="muted">Bank / Dompet Digital</span>
-            <b>
-              {(paymentRequestDetails.destination_provider_code || '')
-                .toUpperCase()}
-            </b>
-          </div>
-
-          <div className="settingrow">
-            <span className="muted">Nomor Rekening</span>
-            <b>{paymentRequestDetails.destination_account_number}</b>
-          </div>
-
-          <div className="settingrow">
-            <span className="muted">Nama Pemilik</span>
-            <b>{paymentRequestDetails.destination_account_name}</b>
-          </div>
-
-          {paymentRequestDetails.destination_instructions && (
-            <p className="muted tiny">
-              {paymentRequestDetails.destination_instructions}
-            </p>
-          )}
-        </div>
-
-        <div className="settingrow">
-          <span className="muted">Status</span>
-          <b style={{color:'#e8c16a'}}>
-            {{
-              pending_payment:'Menunggu Pembayaran',
-              pending_verification:'Menunggu Verifikasi',
-              approved:'Disetujui',
-              rejected:'Ditolak',
-              expired:'Kedaluwarsa'
-            }[paymentRequestDetails.status] || paymentRequestDetails.status}
-          </b>
-        </div>
-
-        <div className="settingrow">
-          <span className="muted">Batas Pembayaran</span>
-          <b>
-            {paymentRequestDetails.payment_deadline
-              ? new Date(paymentRequestDetails.payment_deadline)
-                  .toLocaleString('id-ID')
-              : '-'}
-          </b>
-        </div>
-      </>
-    ) : (
-      <p className="muted">
-        Detail pembayaran belum berhasil dimuat.
-      </p>
-    )}
-  </div>
-)}
-
-
+                    <p style={{
+                      color:selectedPaymentDestinationId===destination.id
+                        ? '#e8c16a'
+                        : 'var(--muted)',
+                      fontWeight:600,
+                      marginBottom:0
+                    }}>
+                      {selectedPaymentDestinationId===destination.id
+                        ? '✓ Rekening Dipilih'
+                        : 'Pilih Rekening Ini'}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
+
+            <button
+              type="button"
+              className="primary"
+              onClick={createPremiumPaymentRequest}
+              disabled={
+                creatingPaymentRequest ||
+                !selectedPaymentDestinationId ||
+                !selectedBillingCycle ||
+                paymentDestinationsLoading ||
+                paymentDestinations.length===0
+              }
+              style={{
+                width:'100%',
+                marginTop:'18px'
+              }}
+            >
+              {creatingPaymentRequest
+                ? 'Memproses...'
+                : 'Buat Permintaan Pembayaran'}
+            </button>
           </div>
+        </div>
+      )}
+
+      {paymentRequestId && (
+        <div className="panel" style={{
+          marginTop:'20px',
+          border:'1px solid #e8c16a',
+          padding:'18px'
+        }}>
+          <h3 style={{color:'#e8c16a'}}>
+            Permintaan Pembayaran Anda
+          </h3>
+
+          {loadingPaymentRequest ? (
+            <p className="muted">
+              Memuat detail pembayaran...
+            </p>
+          ) : paymentRequestDetails ? (
+            <>
+              <p className="muted tiny">
+                Silakan transfer sesuai detail pembayaran berikut.
+              </p>
+
+              <div className="settingrow">
+                <span className="muted">ID Permintaan</span>
+                <b style={{
+                  fontSize:'12px',
+                  wordBreak:'break-all'
+                }}>
+                  {paymentRequestDetails.id}
+                </b>
+              </div>
+
+              <div className="settingrow">
+                <span className="muted">Paket</span>
+                <b>
+                  Premium {paymentRequestDetails.billing_cycle==='monthly'
+                    ? 'Bulanan'
+                    : 'Tahunan'}
+                </b>
+              </div>
+
+              <div className="settingrow">
+                <span className="muted">Total Pembayaran</span>
+                <b style={{color:'#e8c16a'}}>
+                  {Number(paymentRequestDetails.amount).toLocaleString(
+                    'id-ID',
+                    {
+                      style:'currency',
+                      currency:'IDR',
+                      maximumFractionDigits:0
+                    }
+                  )}
+                </b>
+              </div>
+
+              <div style={{
+                borderTop:'1px solid var(--line)',
+                marginTop:'15px',
+                paddingTop:'15px'
+              }}>
+                <h4>Rekening Tujuan</h4>
+
+                <div className="settingrow">
+                  <span className="muted">Bank / Dompet Digital</span>
+                  <b>
+                    {(paymentRequestDetails.destination_provider_code || '')
+                      .toUpperCase()}
+                  </b>
+                </div>
+
+                <div className="settingrow">
+                  <span className="muted">Nomor Rekening</span>
+                  <b>{paymentRequestDetails.destination_account_number}</b>
+                </div>
+
+                <div className="settingrow">
+                  <span className="muted">Nama Pemilik</span>
+                  <b>{paymentRequestDetails.destination_account_name}</b>
+                </div>
+
+                {paymentRequestDetails.destination_instructions && (
+                  <p className="muted tiny">
+                    {paymentRequestDetails.destination_instructions}
+                  </p>
+                )}
+              </div>
+
+              <div className="settingrow">
+                <span className="muted">Status</span>
+                <b style={{color:'#e8c16a'}}>
+                  {{
+                    pending_payment:'Menunggu Pembayaran',
+                    pending_verification:'Menunggu Verifikasi',
+                    approved:'Disetujui',
+                    rejected:'Ditolak',
+                    expired:'Kedaluwarsa'
+                  }[paymentRequestDetails.status] ||
+                    paymentRequestDetails.status}
+                </b>
+              </div>
+
+              <div className="settingrow">
+                <span className="muted">Batas Pembayaran</span>
+                <b>
+                  {paymentRequestDetails.payment_deadline
+                    ? new Date(paymentRequestDetails.payment_deadline)
+                        .toLocaleString('id-ID')
+                    : '-'}
+                </b>
+              </div>
+
+              {paymentRequestDetails.status==='pending_payment' && (
+                <div style={{
+                  borderTop:'1px solid var(--line)',
+                  marginTop:'18px',
+                  paddingTop:'18px'
+                }}>
+                  <h4>Upload Bukti Transfer</h4>
+
+                  <p className="muted tiny">
+                    Pilih bukti transfer dalam format JPG, PNG,
+                    atau PDF. Ukuran maksimal 5 MB.
+                  </p>
+
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,application/pdf"
+                    onChange={e=>setPaymentReceiptFile(
+                      e.target.files?.[0] || null
+                    )}
+                    style={{
+                      width:'100%',
+                      marginTop:'10px',
+                      marginBottom:'12px'
+                    }}
+                  />
+
+                  {paymentReceiptFile && (
+                    <p className="muted tiny">
+                      File dipilih: {paymentReceiptFile.name}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={uploadPremiumPaymentReceipt}
+                    disabled={
+                      uploadingPaymentReceipt ||
+                      !paymentReceiptFile
+                    }
+                    style={{
+                      width:'100%',
+                      marginTop:'8px'
+                    }}
+                  >
+                    {uploadingPaymentReceipt
+                      ? 'Mengunggah Bukti...'
+                      : 'Kirim Bukti Transfer'}
+                  </button>
+                </div>
+              )}
+
+              {paymentRequestDetails.status==='pending_verification' && (
+                <div style={{
+                  marginTop:'18px',
+                  padding:'14px',
+                  borderRadius:'10px',
+                  background:'var(--bg)'
+                }}>
+                  <b style={{color:'#e8c16a'}}>
+                    Bukti Transfer Terkirim
+                  </b>
+                  <p className="muted tiny">
+                    Bukti pembayaran Anda sedang menunggu pemeriksaan
+                    Super Admin.
+                  </p>
+                </div>
+              )}
+
+              {paymentRequestDetails.status==='rejected' && (
+                <div style={{
+                  marginTop:'18px',
+                  padding:'14px',
+                  borderRadius:'10px',
+                  background:'var(--bg)'
+                }}>
+                  <b style={{color:'#e87985'}}>
+                    Pembayaran Ditolak
+                  </b>
+                  <p className="muted tiny">
+                    {paymentRequestDetails.admin_note ||
+                      'Silakan hubungi Customer Service untuk informasi lebih lanjut.'}
+                  </p>
+                </div>
+              )}
+
+              {paymentRequestDetails.status==='expired' && (
+                <p className="muted tiny">
+                  Batas waktu pembayaran telah berakhir.
+                  Silakan buat permintaan pembayaran baru.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="muted">
+              Detail pembayaran belum berhasil dimuat.
+            </p>
+          )}
         </div>
       )}
 
       <div style={{
         marginTop:'20px',
-                        padding:'15px',
+        padding:'15px',
         background:'var(--bg)',
         borderRadius:'10px'
       }}>
@@ -3604,6 +3867,7 @@ style={{
     </div>
   </div>
 )}
+
 
  {page==='settings'&&<div className="settingsgrid">
 
