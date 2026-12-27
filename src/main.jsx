@@ -34,6 +34,32 @@ function App(){async function loadWhatsAppContact() {
     });
   }
 },[]);
+               // Memuat tujuan pembayaran Premium yang aktif
+async function loadPaymentDestinations() {
+  if (!sb) return;
+
+  setPaymentDestinationsLoading(true);
+  setPaymentDestinationsError('');
+
+  try {
+    const { data, error } = await sb.rpc(
+      'get_public_premium_payment_destinations'
+    );
+
+    if (error) throw error;
+
+    setPaymentDestinations(
+      Array.isArray(data) ? data : []
+    );
+  } catch (error) {
+    console.error('Gagal memuat tujuan pembayaran:', error.message);
+    setPaymentDestinationsError(
+      'Gagal memuat rekening pembayaran. Silakan coba lagi.'
+    );
+  } finally {
+    setPaymentDestinationsLoading(false);
+  }
+}
 const [session,setSession]=useState(null),
 [authLoading,setAuthLoading]=useState(true),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
@@ -45,6 +71,10 @@ const [session,setSession]=useState(null),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
 const [whatsappEnabled,setWhatsappEnabled]=useState(false);
+        // Tujuan pembayaran Premium
+const [paymentDestinations,setPaymentDestinations]=useState([]);
+const [paymentDestinationsLoading,setPaymentDestinationsLoading]=useState(false);
+const [paymentDestinationsError,setPaymentDestinationsError]=useState('');       
  const [showCustomerService,setShowCustomerService]=useState(false);              
 const [startDate,setStartDate]=useState(() => {
   const now = new Date();
@@ -119,10 +149,11 @@ const [mfaFactorId,setMfaFactorId]=useState('');
 const [mfaChallengeId,setMfaChallengeId]=useState('');
 const [mfaQrCode,setMfaQrCode]=useState('');
 const [mfaSecret,setMfaSecret]=useState('');
-               useEffect(() => {
+useEffect(() => {
   loadWhatsAppContact();
+  loadPaymentDestinations();
 }, []);
-const notify=(m,type='error')=>{
+               const notify=(m,type='error')=>{
   setErrorType(type);
   setError(m);
   setTimeout(()=>setError(''),4000);
