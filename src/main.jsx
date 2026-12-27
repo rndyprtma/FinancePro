@@ -90,7 +90,7 @@ async function createPremiumPaymentRequest() {
     if (error) throw error;
 
     setPaymentRequestId(data);
-
+await loadPaymentRequestDetails(data);
     notify(
       'Permintaan pembayaran berhasil dibuat. Silakan lanjutkan transfer.',
       'success'
@@ -107,6 +107,41 @@ async function createPremiumPaymentRequest() {
     setCreatingPaymentRequest(false);
   }
 }
+               
+async function loadPaymentRequestDetails(requestId) {
+  if (!requestId) return;
+
+  setLoadingPaymentRequest(true);
+
+  try {
+    const { data, error } = await sb.rpc(
+      'get_my_premium_payment_request',
+      {
+        p_request_id: requestId
+      }
+    );
+
+    if (error) throw error;
+
+    setPaymentRequestDetails(data);
+
+  } catch (error) {
+    console.error(
+      'Gagal memuat detail pembayaran:',
+      error
+    );
+
+    setPaymentRequestDetails(null);
+
+    notify(
+      error.message || 'Gagal memuat detail pembayaran.'
+    );
+
+  } finally {
+    setLoadingPaymentRequest(false);
+  }
+}
+
 const [session,setSession]=useState(null),
 [authLoading,setAuthLoading]=useState(true),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
@@ -124,6 +159,9 @@ const [selectedBillingCycle,setSelectedBillingCycle]=useState('');
                const [selectedPaymentDestinationId,setSelectedPaymentDestinationId]=useState('');
 const [creatingPaymentRequest,setCreatingPaymentRequest]=useState(false);
 const [paymentRequestId,setPaymentRequestId]=useState('');
+               const [paymentRequestDetails,setPaymentRequestDetails]=useState(null);
+const [loadingPaymentRequest,setLoadingPaymentRequest]=useState(false);
+const [uploadingPaymentReceipt,setUploadingPaymentReceipt]=useState(false);
 const [paymentDestinationsLoading,setPaymentDestinationsLoading]=useState(false);
 const [paymentDestinationsError,setPaymentDestinationsError]=useState('');
                const [showCustomerService,setShowCustomerService]=useState(false);              
