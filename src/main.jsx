@@ -1796,33 +1796,132 @@ if (!session && !showLogin) return (
     </main>
   </div>
 );
- if(!session)return <div className="auth"><div className="authbox"><div className="brand"><span className="brandicon">F</span><div><b>FINANCE<span>PRO</span></b><small>OWNER CONTROL</small></div></div><h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1><p>{sb?'Masuk untuk mengelola keuangan.':'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}</p>{sb?<form onSubmit={login}><input type="text" placeholder="Email atau Username" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required minLength="8"/><button className="primary wide">{authMode==='login'?'Masuk':'Buat akun'}</button>
-{authMode==='login'&&<>
-  <div style={{
-    display:'flex',
-    alignItems:'center',
-    gap:'10px',
-    margin:'16px 0',
-    color:'var(--muted)',
-    fontSize:'12px'
-  }}>
-    <div style={{flex:1,height:'1px',background:'var(--line)'}}/>
-    ATAU
-    <div style={{flex:1,height:'1px',background:'var(--line)'}}/>
-  </div>
 
-  <button
-    type="button"
-    className="secondary wide"
-    onClick={loginWithGoogle}
-  >
-    <span style={{fontWeight:'700',marginRight:'9px'}}>G</span>
-    Masuk dengan Google
-  </button>
-</>}
-<button type="button" className="link" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Belum punya akun? Daftar':'Kembali ke login'}</button></form>:<div className="notice">Lihat file README.md di paket proyek untuk panduan setup.</div>}{error&&<p className="error">{error}</p>}<p style={{marginTop:'25px',textAlign:'center',fontSize:'12px',color:'var(--muted)'}}>Dashboard laporan keuangan ini di buat oleh Rendy Pratama.</p></div></div>;
+if(!session)return (
+  <div className="auth">
+    <div className="authbox">
+      <div className="brand">
+        <span className="brandicon">F</span>
+        <div>
+          <b>FINANCE<span>PRO</span></b>
+          <small>OWNER CONTROL</small>
+        </div>
+      </div>
+
+      <h1>{sb?'Selamat datang':'Konfigurasi database diperlukan'}</h1>
+
+      <p>
+        {sb
+          ? 'Masuk untuk mengelola keuangan.'
+          : 'Hubungkan Supabase terlebih dahulu dengan mengisi Environment Variables di Vercel.'}
+      </p>
+
+      {sb ? (
+        <>
+          <form onSubmit={login}>
+            <input
+              type="text"
+              placeholder="Email atau Username"
+              value={email}
+              onChange={e=>setEmail(e.target.value)}
+              required
+            />
+
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={e=>setPassword(e.target.value)}
+              required
+              minLength="8"
+            />
+
+            <button className="primary wide">
+              {authMode==='login'?'Masuk':'Buat akun'}
+            </button>
+
+            {authMode==='login' && (
+              <>
+                <div style={{
+                  display:'flex',
+                  alignItems:'center',
+                  gap:'10px',
+                  margin:'16px 0',
+                  color:'var(--muted)',
+                  fontSize:'12px'
+                }}>
+                  <div style={{flex:1,height:'1px',background:'var(--line)'}}/>
+                  ATAU
+                  <div style={{flex:1,height:'1px',background:'var(--line)'}}/>
+                </div>
+
+                <button
+                  type="button"
+                  className="secondary wide"
+                  onClick={loginWithGoogle}
+                >
+                  <span style={{fontWeight:'700',marginRight:'9px'}}>G</span>
+                  Masuk dengan Google
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              className="link"
+              onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}
+            >
+              {authMode==='login'
+                ? 'Belum punya akun? Daftar'
+                : 'Kembali ke login'}
+            </button>
+          </form>
+
+          {whatsappEnabled && whatsappPhone && (
+            <a
+              href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Halo FinancePro, saya membutuhkan bantuan.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display:'flex',
+                alignItems:'center',
+                justifyContent:'center',
+                gap:'9px',
+                marginTop:'18px',
+                padding:'11px',
+                border:'1px solid #25D366',
+                borderRadius:'10px',
+                color:'#25D366',
+                textDecoration:'none',
+                fontWeight:'600'
+              }}
+            >
+              <Headset size={18}/>
+              Customer Service · WhatsApp
+            </a>
+          )}
+        </>
+      ) : (
+        <div className="notice">
+          Lihat file README.md di paket proyek untuk panduan setup.
+        </div>
+      )}
+
+      {error && <p className="error">{error}</p>}
+
+      <p style={{
+        marginTop:'25px',
+        textAlign:'center',
+        fontSize:'12px',
+        color:'var(--muted)'
+      }}>
+        Dashboard laporan keuangan ini di buat oleh Rendy Pratama.
+      </p>
+    </div>
+  </div>
+);
 const currentProfile = users.find(
-  u => u.id === session?.user?.id
+               u => u.id === session?.user?.id
 );
 
 const isOwner = currentProfile?.role === 'owner';
