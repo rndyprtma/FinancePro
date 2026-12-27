@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{createClient}from'@supabase/supabase-js';
 import{AreaChart,Area,BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,Legend}from'recharts';
-import{LayoutDashboard,ArrowLeftRight,Landmark,Settings,LogOut,Plus,Sun,Moon,Wallet,TrendingUp,TrendingDown,ArrowRightLeft,Trash2,Users,LockKeyhole,Download,ShieldCheck,CalendarDays,Pencil}from'lucide-react';import './style.css';
+import{LayoutDashboard,ArrowLeftRight,Landmark,Settings,LogOut,Plus,Sun,Moon,Wallet,TrendingUp,TrendingDown,ArrowRightLeft,Trash2,Users,LockKeyhole,Download,ShieldCheck,CalendarDays,Pencil,Headset}from'lucide-react';import './style.css';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_ANON_KEY;
 const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
@@ -45,6 +45,7 @@ const [session,setSession]=useState(null),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
 const [whatsappEnabled,setWhatsappEnabled]=useState(false);
+ const [showCustomerService,setShowCustomerService]=useState(false);              
 const [startDate,setStartDate]=useState(() => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
@@ -2066,6 +2067,41 @@ const table=(rows,kind='tx')=><div className="tablewrap">
             .map(renderNavItem)}
         </details>
       )}
+      {whatsappEnabled && whatsappPhone && (
+  <div style={{marginTop:'12px'}}>
+    <button
+      type="button"
+      className="nav"
+      onClick={()=>{
+  setShowCustomerService(!showCustomerService);
+  setMobileMenuOpen(false);
+}}
+    >
+      <Headset size={17}/>
+      Customer Service
+      <span style={{marginLeft:'auto'}}>
+        {showCustomerService ? '⌃' : '⌄'}
+      </span>
+    </button>
+
+    {showCustomerService && (
+      <a
+        href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Halo FinancePro, saya membutuhkan bantuan.')}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="nav"
+        style={{
+          marginTop:'6px',
+          paddingLeft:'42px',
+          color:'#25D366',
+          textDecoration:'none'
+        }}
+      >
+        WhatsApp
+      </a>
+    )}
+  </div>
+)}
     </>
   );
 })()}
@@ -4301,28 +4337,7 @@ const exportPDF = () => {
 </div>}
 
   </main>
-  {whatsappEnabled && whatsappPhone && (
-  <a
-    href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Halo FinancePro, saya membutuhkan bantuan.')}`}
-    target="_blank"
-    rel="noopener noreferrer"
-    style={{
-      position: 'fixed',
-      right: '22px',
-      bottom: '22px',
-      zIndex: 999,
-      background: '#25D366',
-      color: '#fff',
-      padding: '13px 20px',
-      borderRadius: '30px',
-      textDecoration: 'none',
-      fontWeight: '600',
-      boxShadow: '0 4px 14px rgba(0,0,0,0.2)'
-    }}
-  >
-    WhatsApp Bantuan
-  </a>
-)}
+
  {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} 
 onSubmit={handleModalSubmit}
 ><div className="dialoghead"><h2>{({income:'Input Pemasukan',expense:'Input Pengeluaran',editTx:'Edit Transaksi',transfer:'Pindah Dana',bank:'Tambah Bank',
