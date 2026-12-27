@@ -66,6 +66,9 @@ const [mfaChecking,setMfaChecking]=useState(false);
 const [colorTheme,setColorTheme]=useState(
   ()=>localStorage.getItem('financepro-color-theme')||'ocean'
 );
+useEffect(()=>{
+  localStorage.setItem('financepro-color-theme',colorTheme);
+},[colorTheme]);
 const [budgets,setBudgets]=useState([]);
  const [subscription,setSubscription]=useState(null);
  const [businessMembers,setBusinessMembers]=useState([]);
