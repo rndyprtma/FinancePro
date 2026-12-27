@@ -1652,9 +1652,37 @@ if (!session && !showLogin) return (
           <small>SMART FINANCIAL MANAGEMENT</small>
         </div>
       </div>
-      <button className="primary" onClick={()=>setShowLogin(true)}>
-        Masuk
-      </button>
+<div style={{
+  display:'flex',
+  alignItems:'center',
+  gap:'10px'
+}}>
+  {whatsappEnabled && whatsappPhone && (
+    <a
+      href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Halo FinancePro, saya membutuhkan bantuan.')}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Customer Service WhatsApp"
+      style={{
+        width:'42px',
+        height:'42px',
+        borderRadius:'50%',
+        background:'#25D366',
+        color:'#fff',
+        display:'flex',
+        alignItems:'center',
+        justifyContent:'center',
+        textDecoration:'none'
+      }}
+    >
+      <Headset size={21}/>
+    </a>
+  )}
+
+  <button className="primary" onClick={()=>setShowLogin(true)}>
+    Masuk
+  </button>
+</div>
     </header>
 
     <main style={{
@@ -1876,30 +1904,7 @@ if(!session)return (
                 : 'Kembali ke login'}
             </button>
           </form>
-
-          {whatsappEnabled && whatsappPhone && (
-            <a
-              href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Halo FinancePro, saya membutuhkan bantuan.')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display:'flex',
-                alignItems:'center',
-                justifyContent:'center',
-                gap:'9px',
-                marginTop:'18px',
-                padding:'11px',
-                border:'1px solid #25D366',
-                borderRadius:'10px',
-                color:'#25D366',
-                textDecoration:'none',
-                fontWeight:'600'
-              }}
-            >
-              <Headset size={18}/>
-              Customer Service · WhatsApp
-            </a>
-          )}
+          
         </>
       ) : (
         <div className="notice">
@@ -1918,9 +1923,36 @@ if(!session)return (
         Dashboard laporan keuangan ini di buat oleh Rendy Pratama.
       </p>
     </div>
+
+    {whatsappEnabled && whatsappPhone && (
+      <a
+        href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Halo FinancePro, saya membutuhkan bantuan.')}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Customer Service WhatsApp"
+        style={{
+          position:'fixed',
+          right:'24px',
+          bottom:'24px',
+          width:'58px',
+          height:'58px',
+          borderRadius:'50%',
+          background:'#25D366',
+          color:'#fff',
+          display:'flex',
+          alignItems:'center',
+          justifyContent:'center',
+          boxShadow:'0 4px 14px rgba(0,0,0,.35)',
+          zIndex:9999,
+          textDecoration:'none'
+        }}
+      >
+        <Headset size={27}/>
+      </a>
+    )}
   </div>
 );
-const currentProfile = users.find(
+               const currentProfile = users.find(
                u => u.id === session?.user?.id
 );
 
