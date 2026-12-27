@@ -73,9 +73,10 @@ const [whatsappPhone,setWhatsappPhone]=useState('');
 const [whatsappEnabled,setWhatsappEnabled]=useState(false);
         // Tujuan pembayaran Premium
 const [paymentDestinations,setPaymentDestinations]=useState([]);
+const [selectedBillingCycle,setSelectedBillingCycle]=useState('');
 const [paymentDestinationsLoading,setPaymentDestinationsLoading]=useState(false);
-const [paymentDestinationsError,setPaymentDestinationsError]=useState('');       
- const [showCustomerService,setShowCustomerService]=useState(false);              
+const [paymentDestinationsError,setPaymentDestinationsError]=useState('');
+               const [showCustomerService,setShowCustomerService]=useState(false);              
 const [startDate,setStartDate]=useState(() => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
@@ -3171,15 +3172,15 @@ style={{
   );
 })()}
    
+
 {page==='upgrade'&&(
   <div className="settingsgrid">
-
     <div className="panel">
+
       <div style={{textAlign:'center',padding:'25px 10px'}}>
         <h2 style={{color:'#e8c16a',marginBottom:'8px'}}>
           Upgrade ke FinancePro Premium
         </h2>
-
         <p className="muted">
           Kelola keuangan dan bisnis Anda tanpa batas.
         </p>
@@ -3191,39 +3192,151 @@ style={{
         gap:'16px'
       }}>
 
-        <div className="panel">
+        <div className="panel" style={{
+          border:selectedBillingCycle==='monthly'
+            ? '2px solid #e8c16a'
+            : '1px solid var(--line)'
+        }}>
           <h3>Premium Bulanan</h3>
-          <h2 style={{color:'#e8c16a'}}>
-            Rp29.000
-          </h2>
+          <h2 style={{color:'#e8c16a'}}>Rp29.000</h2>
           <p className="muted tiny">Masa akses 1 bulan</p>
+
           <button
             className="primary"
             style={{width:'100%'}}
-            onClick={()=>notify('Pembayaran Premium Bulanan akan segera tersedia.')}
+            onClick={()=>setSelectedBillingCycle('monthly')}
           >
-            Pilih Bulanan
+            {selectedBillingCycle==='monthly'
+              ? 'Paket Dipilih'
+              : 'Pilih Bulanan'}
           </button>
         </div>
 
         <div className="panel" style={{
-          border:'1px solid #e8c16a'
+          border:selectedBillingCycle==='yearly'
+            ? '2px solid #e8c16a'
+            : '1px solid var(--line)'
         }}>
           <h3>Premium Tahunan</h3>
-          <h2 style={{color:'#e8c16a'}}>
-            Rp249.000
-          </h2>
+          <h2 style={{color:'#e8c16a'}}>Rp249.000</h2>
           <p className="muted tiny">Masa akses 12 bulan</p>
+
           <button
             className="primary"
             style={{width:'100%'}}
-            onClick={()=>notify('Pembayaran Premium Tahunan akan segera tersedia.')}
+            onClick={()=>setSelectedBillingCycle('yearly')}
           >
-            Pilih Tahunan
+            {selectedBillingCycle==='yearly'
+              ? 'Paket Dipilih'
+              : 'Pilih Tahunan'}
           </button>
         </div>
 
       </div>
+
+      {selectedBillingCycle && (
+        <div className="panel" style={{marginTop:'20px'}}>
+          <h3>Tujuan Pembayaran</h3>
+
+          <p className="muted tiny">
+            Silakan transfer sesuai paket yang Anda pilih.
+          </p>
+
+          <div className="settingrow">
+            <span className="muted">Paket</span>
+            <b>
+              {selectedBillingCycle==='monthly'
+                ? 'Premium Bulanan'
+                : 'Premium Tahunan'}
+            </b>
+          </div>
+
+          <div className="settingrow">
+            <span className="muted">Total Pembayaran</span>
+            <b style={{color:'#e8c16a'}}>
+              {selectedBillingCycle==='monthly'
+                ? 'Rp29.000'
+                : 'Rp249.000'}
+            </b>
+          </div>
+
+          <div style={{
+            borderTop:'1px solid var(--line)',
+            marginTop:'15px',
+            paddingTop:'15px'
+          }}>
+            <h3>Rekening dan E-Wallet Tersedia</h3>
+
+            {paymentDestinationsLoading ? (
+              <p className="muted">Memuat tujuan pembayaran...</p>
+            ) : paymentDestinationsError ? (
+              <p style={{color:'#e87985'}}>
+                {paymentDestinationsError}
+              </p>
+            ) : paymentDestinations.length===0 ? (
+              <p className="muted">
+                Belum ada rekening atau e-wallet yang tersedia.
+                Silakan hubungi Customer Service.
+              </p>
+            ) : (
+              <div style={{
+                display:'grid',
+                gap:'12px',
+                marginTop:'12px'
+              }}>
+                {paymentDestinations.map(destination=>(
+                  <div
+                    key={destination.id}
+                    className="panel"
+                    style={{
+                      border:'1px solid var(--line)',
+                      padding:'15px'
+                    }}
+                  >
+                    <h3 style={{marginTop:0}}>
+                      {{
+                        bca:'Bank BCA',
+                        seabank:'SeaBank',
+                        jago:'Bank Jago',
+                        neobank:'NeoBank',
+                        dana:'DANA',
+                        gopay:'GoPay'
+                      }[destination.provider_code] ||
+                        destination.provider_code}
+                    </h3>
+
+                    <p className="muted tiny">
+                      Nama Pemilik
+                    </p>
+                    <b>{destination.account_name}</b>
+
+                    <p className="muted tiny" style={{
+                      marginTop:'12px'
+                    }}>
+                      Nomor Rekening / E-Wallet
+                    </p>
+                    <b style={{
+                      fontSize:'18px',
+                      letterSpacing:'0.5px',
+                      wordBreak:'break-word'
+                    }}>
+                      {destination.account_number}
+                    </b>
+
+                    {destination.instructions && (
+                      <p className="muted tiny" style={{
+                        marginTop:'12px'
+                      }}>
+                        {destination.instructions}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div style={{
         marginTop:'20px',
@@ -3244,8 +3357,8 @@ style={{
           Tidak ada perpanjangan atau penagihan otomatis.
         </p>
       </div>
-    </div>
 
+    </div>
   </div>
 )}
 
