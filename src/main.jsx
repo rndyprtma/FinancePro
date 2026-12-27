@@ -3418,6 +3418,47 @@ style={{
               ? 'Memproses...'
               : 'Buat Permintaan Pembayaran'}
           </button>
+                
+          {paymentRequestId && (
+            <div className="panel" style={{
+              marginTop:'20px',
+              border:'1px solid #e8c16a',
+              padding:'18px'
+            }}>
+              <h3 style={{color:'#e8c16a'}}>
+                Permintaan Pembayaran Anda
+              </h3>
+
+              <p className="muted tiny">
+                Permintaan pembayaran berhasil disiapkan.
+              </p>
+
+              <div className="settingrow">
+                <span className="muted">ID Permintaan</span>
+                <b style={{
+                  fontSize:'12px',
+                  wordBreak:'break-all'
+                }}>
+                  {paymentRequestId}
+                </b>
+              </div>
+
+              <div className="settingrow">
+                <span className="muted">Status</span>
+                <b style={{color:'#e8c16a'}}>
+                  Menunggu Pembayaran
+                </b>
+              </div>
+
+              <p className="muted tiny" style={{
+                marginTop:'12px'
+              }}>
+                Silakan lanjutkan transfer sesuai rekening
+                tujuan yang telah dipilih.
+              </p>
+            </div>
+          )}
+
               </div>
             )}
           </div>
