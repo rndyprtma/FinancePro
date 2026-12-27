@@ -3361,8 +3361,9 @@ style={{
       {id:'purple',name:'Royal Purple',color:'#a78bfa'},
       {id:'rose',name:'Rose',color:'#fb859f'},
       {id:'gold',name:'Luxury Gold',color:'#fbbf24'},
-      {id:'slate',name:'Slate',color:'#90a4ae'}
-    ].map(t=>(
+{id:'slate',name:'Slate',color:'#90a4ae'},
+{id:'midnight',name:'Midnight Emerald',color:'#6ee7b7'}
+].map(t=>(
       <button
         key={t.id}
         className="secondary"
