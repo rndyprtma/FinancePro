@@ -62,6 +62,8 @@ async function loadPaymentDestinations() {
 }
                // Membuat permintaan pembayaran Premium
 async function createPremiumPaymentRequest() {
+    console.log('TOMBOL PEMBAYARAN DIKLIK');
+
   if (!selectedBillingCycle) {
     notify('Silakan pilih paket Premium terlebih dahulu.');
     return;
