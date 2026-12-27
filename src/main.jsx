@@ -5072,59 +5072,56 @@ const exportPDF = () => {
   </button>
 )}
 </div>}
-{page==='backup' &&
-  (isOwner || (!membership && isPremium)) &&
-   <div className="panel">
-  <h3>Backup & Restore Data</h3>
 
-  <p className="muted tiny">
-    Kelola salinan data keuangan FinancePro untuk menjaga keamanan data.
-  </p>
+{page === 'backup' && (isOwner || (!membership && isPremium)) && (
+  <div className="panel">
+    <h3>Backup & Restore Data</h3>
 
-  <div className="settingrow" style={{marginTop:'25px'}}>
-    <div>
-      <b>Backup Data Keuangan</b>
-      <p className="muted tiny">
-        Unduh seluruh rekening, kategori, transaksi, dan transfer dalam format JSON.
-      </p>
-    </div>
-    <Download size={22}/>
-  </div>
-
-  <button
-    className="primary"
-    style={{marginTop:'15px'}}
-    onClick={exportBackup}
-  >
-    <Download size={16}/>
-    Unduh Backup Data
-  </button>
-
-  <div className="notice" style={{marginTop:'25px'}}>
-    Simpan file backup di tempat yang aman. File tersebut berisi data keuangan dan harus dijaga kerahasiaannya.
-  </div>
-
-
-<div className="settingrow" style={{marginTop:'25px'}}>
-  <div>
-    <b>Restore Data</b>
     <p className="muted tiny">
-      Pulihkan rekening, kategori, transaksi, dan transfer dari file backup JSON.
+      Kelola salinan data keuangan FinancePro untuk menjaga keamanan data.
     </p>
+
+    <div className="settingrow" style={{marginTop:'25px'}}>
+      <div>
+        <b>Backup Data Keuangan</b>
+        <p className="muted tiny">
+          Unduh seluruh rekening, kategori, transaksi, dan transfer dalam format JSON.
+        </p>
+      </div>
+      <Download size={22}/>
+    </div>
+
+    <button
+      className="primary"
+      style={{marginTop:'15px'}}
+      onClick={exportBackup}
+    >
+      <Download size={16}/>
+      Unduh Backup Data
+    </button>
+
+    <div className="notice" style={{marginTop:'25px'}}>
+      Simpan file backup di tempat yang aman. File tersebut berisi data keuangan dan harus dijaga kerahasiaannya.
+    </div>
+
+    <div className="settingrow" style={{marginTop:'25px'}}>
+      <div>
+        <b>Restore Data</b>
+        <p className="muted tiny">
+          Pulihkan rekening, kategori, transaksi, dan transfer dari file backup JSON.
+        </p>
+      </div>
+      <LockKeyhole size={22}/>
+    </div>
+
+    <input
+      type="file"
+      accept=".json,application/json"
+      onChange={restoreBackup}
+      style={{marginTop:'15px',width:'100%'}}
+    />
   </div>
-  <LockKeyhole size={22}/>
-</div>
-
-<input
-  type="file"
-  accept=".json,application/json"
-  onChange={restoreBackup}
-  style={{marginTop:'15px',width:'100%'}}
-/>
-
-</div>}
-
-  </main>
+)}
 
  {modal&&<div className="overlay" onClick={()=>setModal('')}><form className="dialog" noValidate onClick={e=>e.stopPropagation()} 
 onSubmit={handleModalSubmit}
