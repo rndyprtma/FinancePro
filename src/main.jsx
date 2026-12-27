@@ -3350,91 +3350,14 @@ style={{
               <strong>{money(Math.abs(remaining))}</strong>
             </p>
           </div>
+
+          
         );
       })}
     </div>
   );
 })()}
    
-
-{page==='upgrade'&&(
-  <div className="settingsgrid">
-    <div className="panel">
-
-      <div style={{textAlign:'center',padding:'25px 10px'}}>
-        <h2 style={{color:'#e8c16a',marginBottom:'8px'}}>
-          Upgrade ke FinancePro Premium
-        </h2>
-        <p className="muted">
-          Kelola keuangan dan bisnis Anda tanpa batas.
-        </p>
-      </div>
-
-      <div style={{
-        display:'grid',
-        gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',
-        gap:'16px'
-      }}>
-
-        <div className="panel" style={{
-          border:selectedBillingCycle==='monthly'
-            ? '2px solid #e8c16a'
-            : '1px solid var(--line)'
-        }}>
-          <h3>Premium Bulanan</h3>
-          <h2 style={{color:'#e8c16a'}}>Rp29.000</h2>
-          <p className="muted tiny">Masa akses 1 bulan</p>
-
-          <button
-            className="primary"
-            style={{width:'100%'}}
-            onClick={()=>setSelectedBillingCycle('monthly')}
-          >
-            {selectedBillingCycle==='monthly'
-              ? 'Paket Dipilih'
-              : 'Pilih Bulanan'}
-          </button>
-        </div>
-
-        <div className="panel" style={{
-          border:selectedBillingCycle==='yearly'
-            ? '2px solid #e8c16a'
-            : '1px solid var(--line)'
-        }}>
-          <h3>Premium Tahunan</h3>
-          <h2 style={{color:'#e8c16a'}}>Rp249.000</h2>
-          <p className="muted tiny">Masa akses 12 bulan</p>
-
-          <button
-            className="primary"
-            style={{width:'100%'}}
-            onClick={()=>setSelectedBillingCycle('yearly')}
-          >
-            {selectedBillingCycle==='yearly'
-              ? 'Paket Dipilih'
-              : 'Pilih Tahunan'}
-          </button>
-        </div>
-
-      </div>
-
-      {selectedBillingCycle && (
-        <div className="panel" style={{marginTop:'20px'}}>
-          <h3>Tujuan Pembayaran</h3>
-
-          <p className="muted tiny">
-            Silakan transfer sesuai paket yang Anda pilih.
-          </p>
-
-          <div className="settingrow">
-            <span className="muted">Paket</span>
-            <b>
-              {selectedBillingCycle==='monthly'
-                ? 'Premium Bulanan'
-                : 'Premium Tahunan'}
-            </b>
-          </div>
-
 {page==='upgrade'&&(
   <div className="settingsgrid">
     <div className="panel">
