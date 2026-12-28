@@ -24,6 +24,39 @@ function App(){async function loadWhatsAppContact() {
     console.error('Gagal memuat kontak WhatsApp:', error.message);
   }
 }
+      async function changePassword(e) {
+  e.preventDefault();
+
+  if (newPassword.length < 8) {
+    notify('Password baru minimal 8 karakter.');
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    notify('Konfirmasi password tidak cocok.');
+    return;
+  }
+
+  setPasswordLoading(true);
+
+  try {
+    const { error } = await sb.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) throw error;
+
+    setNewPassword('');
+    setConfirmPassword('');
+
+    notify('Password berhasil diperbarui.', 'success');
+
+  } catch (error) {
+    notify('Gagal mengubah password: ' + error.message);
+  } finally {
+    setPasswordLoading(false);
+  }
+}         
  useEffect(()=>{
   if ('serviceWorker' in navigator) {
     window.addEventListener('load',()=>{
@@ -34,6 +67,7 @@ function App(){async function loadWhatsAppContact() {
     });
   }
 },[]);
+               
                // Memuat tujuan pembayaran Premium yang aktif
 async function loadPaymentDestinations() {
   if (!sb) return;
@@ -107,6 +141,7 @@ await loadPaymentRequestDetails(data);
     setCreatingPaymentRequest(false);
   }
 }
+               
                
 async function loadPaymentRequestDetails(requestId) {
   if (!requestId) return;
@@ -247,6 +282,10 @@ const [session,setSession]=useState(null),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
 const [whatsappEnabled,setWhatsappEnabled]=useState(false);
+               // State Ubah Password
+const [newPassword,setNewPassword]=useState('');
+const [confirmPassword,setConfirmPassword]=useState('');
+const [passwordLoading,setPasswordLoading]=useState(false);
         // Tujuan pembayaran Premium
 const [paymentDestinations,setPaymentDestinations]=useState([]);
 const [selectedBillingCycle,setSelectedBillingCycle]=useState('');
@@ -5099,7 +5138,49 @@ const exportPDF = () => {
     </form>
   </div>
 )}
+{/* PANEL UBAH PASSWORD */}
+<div style={{
+  marginTop:'28px',
+  paddingTop:'20px',
+  borderTop:'1px solid var(--border)'
+}}>
+  <h4>Ubah Password</h4>
 
+  <p className="muted tiny">
+    Gunakan password baru minimal 8 karakter untuk
+    menjaga keamanan akun FinancePro.
+  </p>
+
+  <form onSubmit={changePassword}>
+    <input
+      type="password"
+      placeholder="Password baru"
+      value={newPassword}
+      onChange={e=>setNewPassword(e.target.value)}
+      minLength="8"
+      autoComplete="new-password"
+      required
+    />
+
+    <input
+      type="password"
+      placeholder="Konfirmasi password baru"
+      value={confirmPassword}
+      onChange={e=>setConfirmPassword(e.target.value)}
+      minLength="8"
+      autoComplete="new-password"
+      required
+    />
+
+    <button
+      type="submit"
+      className="primary"
+      disabled={passwordLoading}
+    >
+      {passwordLoading ? 'Memproses...' : 'Simpan Password Baru'}
+    </button>
+  </form>
+</div>
 {mfaEnabled && !mfaQrCode && (
   <button
     className="danger"
