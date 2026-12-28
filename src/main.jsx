@@ -2071,11 +2071,96 @@ if (session && !mfaVerified) {
         Terakhir diperbarui: 29 Desember 2026
       </p>
 
-      <p>
-        FinancePro menghargai privasi pengguna dan berkomitmen
-        untuk melindungi informasi yang diberikan saat menggunakan
-        layanan FinancePro.
-      </p>
+<div style={{color:'#cbd5e1',lineHeight:'1.9',fontSize:'14px'}}>
+
+  <p>
+    FinancePro menghargai privasi pengguna. Kebijakan ini
+    menjelaskan bagaimana informasi dikumpulkan, digunakan,
+    disimpan, dan dilindungi ketika Anda menggunakan layanan
+    FinancePro.
+  </p>
+
+  <h2>1. Informasi yang Kami Kelola</h2>
+  <p>
+    Informasi yang dapat diproses meliputi username, alamat
+    email apabila diberikan, informasi profil, serta informasi
+    autentikasi yang diperlukan untuk mengelola akun.
+  </p>
+  <p>
+    FinancePro juga menyimpan data yang dimasukkan pengguna,
+    seperti rekening, pemasukan, pengeluaran, transfer,
+    kategori transaksi, anggaran, dan informasi terkait
+    pengelolaan keuangan.
+  </p>
+
+  <h2>2. Penggunaan Informasi</h2>
+  <p>Informasi digunakan untuk:</p>
+  <ul>
+    <li>Menyediakan dan menjalankan fitur FinancePro.</li>
+    <li>Mengelola akun dan proses autentikasi pengguna.</li>
+    <li>Menampilkan catatan dan laporan keuangan.</li>
+    <li>Menjaga keamanan serta mencegah penyalahgunaan layanan.</li>
+    <li>Memberikan bantuan ketika pengguna menghubungi kami.</li>
+  </ul>
+
+  <h2>3. Penyimpanan dan Layanan Pihak Ketiga</h2>
+  <p>
+    FinancePro menggunakan layanan Supabase untuk mendukung
+    autentikasi dan penyimpanan data aplikasi. Data dapat
+    diproses melalui infrastruktur penyedia layanan tersebut
+    sesuai konfigurasi dan kebijakan privasi mereka.
+  </p>
+  <p>
+    FinancePro tidak menjual data keuangan pribadi pengguna
+    kepada pihak lain.
+  </p>
+
+  <h2>4. Keamanan Informasi</h2>
+  <p>
+    FinancePro menerapkan mekanisme keamanan aplikasi dan
+    pengaturan akses untuk membantu melindungi akun serta
+    data pengguna. Fitur verifikasi dua langkah (2FA) juga
+    tersedia untuk meningkatkan keamanan akun.
+  </p>
+  <p>
+    Meskipun demikian, tidak ada sistem elektronik yang
+    dapat menjamin keamanan secara mutlak.
+  </p>
+
+  <h2>5. Hak dan Tanggung Jawab Pengguna</h2>
+  <p>
+    Pengguna bertanggung jawab menjaga kerahasiaan kredensial
+    akun dan memastikan informasi yang dimasukkan benar.
+    Pengguna juga dapat menghubungi FinancePro apabila
+    membutuhkan bantuan terkait informasi akun dan data mereka.
+  </p>
+
+  <h2>6. Perubahan Kebijakan</h2>
+  <p>
+    Kebijakan Privasi ini dapat diperbarui sewaktu-waktu
+    untuk menyesuaikan perkembangan fitur, layanan, maupun
+    ketentuan yang berlaku. Perubahan akan ditampilkan
+    melalui halaman ini.
+  </p>
+
+  <h2>7. Hubungi Kami</h2>
+  <p>
+    Apabila memiliki pertanyaan mengenai Kebijakan Privasi
+    atau pengelolaan data, silakan hubungi FinancePro melalui:
+  </p>
+  <p>
+    WhatsApp:
+    <a
+      href="https://wa.me/6281367953872"
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{color:'#38bdf8'}}
+    >
+      0813-6795-3872
+    </a>
+  </p>
+
+</div>
     </div>
   </div>
 );             
