@@ -3868,10 +3868,12 @@ style={{
         </p>
       </div>
       </>
+)}
     </div>
   </div>
 )}
 
+    
  {page==='settings'&&<div className="settingsgrid">
 
 <div className="panel">
