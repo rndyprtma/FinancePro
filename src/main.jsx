@@ -5162,50 +5162,84 @@ const exportPDF = () => {
     </form>
   </div>
 )}
-{/* PANEL UBAH PASSWORD */}
+{/* MENU UBAH PASSWORD */}
 <div style={{
   marginTop:'28px',
   paddingTop:'20px',
   borderTop:'1px solid var(--border)'
 }}>
-  <h4>Ubah Password</h4>
+  <button
+    type="button"
+    className="settingrow"
+    onClick={()=>setShowPasswordForm(!showPasswordForm)}
+    style={{
+      width:'100%',
+      cursor:'pointer',
+      textAlign:'left',
+      background:'transparent',
+      color:'inherit',
+      border:'none'
+    }}
+  >
+    <div>
+      <b>Ubah Password</b>
+      <p className="muted tiny">
+        Perbarui password keamanan akun FinancePro.
+      </p>
+    </div>
 
-  <p className="muted tiny">
-    Gunakan password baru minimal 8 karakter untuk
-    menjaga keamanan akun FinancePro.
-  </p>
+    <span>
+      {showPasswordForm ? 'Tutup ▲' : 'Buka ▼'}
+    </span>
+  </button>
 
-  <form onSubmit={changePassword}>
-    <input
-      type="password"
-      placeholder="Password baru"
-      value={newPassword}
-      onChange={e=>setNewPassword(e.target.value)}
-      minLength="8"
-      autoComplete="new-password"
-      required
-    />
-
-    <input
-      type="password"
-      placeholder="Konfirmasi password baru"
-      value={confirmPassword}
-      onChange={e=>setConfirmPassword(e.target.value)}
-      minLength="8"
-      autoComplete="new-password"
-      required
-    />
-
-    <button
-      type="submit"
-      className="primary"
-      disabled={passwordLoading}
+  {showPasswordForm && (
+    <form
+      onSubmit={changePassword}
+      style={{marginTop:'18px'}}
     >
-      {passwordLoading ? 'Memproses...' : 'Simpan Password Baru'}
-    </button>
-  </form>
+      <input
+        type="password"
+        placeholder="Masukkan password lama"
+        value={oldPassword}
+        onChange={e=>setOldPassword(e.target.value)}
+        autoComplete="current-password"
+        required
+      />
+
+      <input
+        type="password"
+        placeholder="Masukkan password baru"
+        value={newPassword}
+        onChange={e=>setNewPassword(e.target.value)}
+        minLength="8"
+        autoComplete="new-password"
+        required
+      />
+
+      <input
+        type="password"
+        placeholder="Konfirmasi password baru"
+        value={confirmPassword}
+        onChange={e=>setConfirmPassword(e.target.value)}
+        minLength="8"
+        autoComplete="new-password"
+        required
+      />
+
+      <button
+        type="submit"
+        className="primary"
+        disabled={passwordLoading}
+      >
+        {passwordLoading
+          ? 'Memproses...'
+          : 'Simpan Password Baru'}
+      </button>
+    </form>
+  )}
 </div>
-{mfaEnabled && !mfaQrCode && (
+  {mfaEnabled && !mfaQrCode && (
   <button
     className="danger"
     onClick={disableMFA}
