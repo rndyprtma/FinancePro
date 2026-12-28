@@ -2401,16 +2401,13 @@ if (!session && !showLogin) return (
     marginBottom:'18px'
   }}>
     <a
-  href="#kebijakan-privasi"
-  onClick={(e)=>{
-    e.preventDefault();
-    setShowPrivacyPage(true);
+      href="#kebijakan-privasi"
+      onClick={(e)=>{
+        e.preventDefault();
+        setShowPrivacyPage(true);
   }}
-  style={{color:'#94a3b8'}}
+      style={{color:'#94a3b8'}}
 >
-  Kebijakan Privasi
-</a>
-    style={{color:'#94a3b8'}}>
       Kebijakan Privasi
     </a>
     <a href="#syarat-ketentuan" style={{color:'#94a3b8'}}>
@@ -2428,7 +2425,6 @@ if (!session && !showLogin) return (
 
   © {new Date().getFullYear()} FinancePro. All rights reserved.
 </footer>
-
     </main>
   </div>
 );
