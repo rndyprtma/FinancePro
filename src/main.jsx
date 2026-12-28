@@ -24,8 +24,13 @@ function App(){async function loadWhatsAppContact() {
     console.error('Gagal memuat kontak WhatsApp:', error.message);
   }
 }
-      async function changePassword(e) {
+async function changePassword(e) {
   e.preventDefault();
+
+  if (!oldPassword || !newPassword || !confirmPassword) {
+    notify('Semua kolom password wajib diisi.');
+    return;
+  }
 
   if (newPassword.length < 8) {
     notify('Password baru minimal 8 karakter.');
@@ -37,17 +42,34 @@ function App(){async function loadWhatsAppContact() {
     return;
   }
 
+  if (oldPassword === newPassword) {
+    notify('Password baru harus berbeda dari password lama.');
+    return;
+  }
+
   setPasswordLoading(true);
 
   try {
+    const { error: verifyError } =
+      await sb.auth.signInWithPassword({
+        email: session.user.email,
+        password: oldPassword
+      });
+
+    if (verifyError) {
+      throw new Error('Password lama tidak benar.');
+    }
+
     const { error } = await sb.auth.updateUser({
       password: newPassword
     });
 
     if (error) throw error;
 
+    setOldPassword('');
     setNewPassword('');
     setConfirmPassword('');
+    setShowPasswordForm(false);
 
     notify('Password berhasil diperbarui.', 'success');
 
@@ -56,7 +78,7 @@ function App(){async function loadWhatsAppContact() {
   } finally {
     setPasswordLoading(false);
   }
-}         
+}       
  useEffect(()=>{
   if ('serviceWorker' in navigator) {
     window.addEventListener('load',()=>{
