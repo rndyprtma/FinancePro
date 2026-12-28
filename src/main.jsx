@@ -297,12 +297,11 @@ const [session,setSession]=useState(null),
 [authLoading,setAuthLoading]=useState(true),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
 [page,setPage]=useState('dashboard'),
- [showLogin,setShowLogin]=useState(false),
-  [showPrivacyPage,setShowPrivacyPage]=useState(false),
-  [showTermsPage,setShowTermsPage]=useState(false),
-  [selectedArticle, setSelectedArticle] = useState(null);
-[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
-
+[showLogin,setShowLogin]=useState(false),
+[showPrivacyPage,setShowPrivacyPage]=useState(false),
+[showTermsPage,setShowTermsPage]=useState(false),
+[selectedArticle,setSelectedArticle]=useState(null),
+[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light');
 [period,setPeriod]=useState('month'),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
