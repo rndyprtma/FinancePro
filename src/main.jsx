@@ -751,6 +751,62 @@ if (subscriptionResult.error) {
 }
  useEffect(()=>{load()},[session]);
 
+useEffect(() => {
+  if (!session?.user?.id) return;
+
+  const channel = sb
+    .channel(`premium-subscription-${session.user.id}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'subscriptions',
+        filter: `user_id=eq.${session.user.id}`
+      },
+      (payload) => {
+        const updatedSubscription = payload.new;
+
+        if (!updatedSubscription?.user_id) return;
+
+        const wasPremiumActive =
+          subscription?.plan === 'premium' &&
+          subscription?.status === 'active' &&
+          (
+            !subscription?.current_period_end ||
+            new Date(subscription.current_period_end).getTime() > Date.now()
+          );
+
+        const isPremiumActive =
+          updatedSubscription.plan === 'premium' &&
+          updatedSubscription.status === 'active' &&
+          (
+            !updatedSubscription.current_period_end ||
+            new Date(updatedSubscription.current_period_end).getTime() > Date.now()
+          );
+
+        setSubscription(updatedSubscription);
+
+        if (!wasPremiumActive && isPremiumActive) {
+          const billingLabel =
+            updatedSubscription.billing_cycle === 'monthly'
+              ? 'Bulanan'
+              : 'Tahunan';
+
+          notify(
+            `Terima kasih, aktivasi Premium ${billingLabel} telah berhasil.`,
+            'success'
+          );
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    sb.removeChannel(channel);
+  };
+}, [session, subscription]);
+
 async function login(e) {
   e.preventDefault();
 
