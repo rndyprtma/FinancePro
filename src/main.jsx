@@ -876,13 +876,13 @@ async function login(e) {
 
     const { error } = await sb.auth.signUp({
       email: signupEmail,
-      password
+      passwordsetToast
     });
 
     if (error) {
       notify(error.message);
     } else {
-      notify('Pendaftaran berhasil. Silakan login menggunakan Username dan Password.');
+notify('Pendaftaran berhasil. Silakan login menggunakan Username dan Password.', 'success');
     }
 
   } else {
