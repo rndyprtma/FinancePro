@@ -2303,6 +2303,46 @@ metaDescription: 'Kenali kesalahan umum dalam mengelola keuangan pribadi dan pel
     ]
   }
 ];
+               useEffect(() => {
+  if (authLoading) return;
+
+  if (session && googleCheckedUserId !== session.user.id) {
+    return;
+  }
+
+  const checkArticleUrl = () => {
+    const match = window.location.pathname.match(
+      /^\/artikel\/([^/]+)\/?$/
+    );
+
+    if (!match) {
+      setSelectedArticle(null);
+      return;
+    }
+
+    const slug = decodeURIComponent(match[1]);
+
+    const article = articles.find(item => {
+      const articleSlug = item.title
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-');
+
+      return articleSlug === slug;
+    });
+
+    setSelectedArticle(article || null);
+  };
+
+  checkArticleUrl();
+
+  window.addEventListener('popstate', checkArticleUrl);
+
+  return () => {
+    window.removeEventListener('popstate', checkArticleUrl);
+  };
+}, [authLoading, session, googleCheckedUserId]);
 // Setelah akun lolos, lanjutkan pemeriksaan MFA
 if (session && !mfaVerified) {
   return <div className="center">Menyiapkan keamanan akun…</div>;
@@ -2577,13 +2617,15 @@ if (!session && showTermsPage) return (
       maxWidth:'850px',
       margin:'auto'
     }}>
-      <button
-        className="secondary"
-        onClick={()=>setSelectedArticle(null)}
-      >
-        ← Kembali ke Beranda
-      </button>
-
+<button
+  className="secondary"
+  onClick={() => {
+    window.history.pushState({}, '', '/');
+    setSelectedArticle(null);
+  }}
+>
+  ← Kembali ke Beranda
+</button>
       <p style={{
         color:'#38bdf8',
         marginTop:'35px',
@@ -2845,7 +2887,21 @@ if (!session && !showLogin) return (
 
         <button
           className="secondary"
-          onClick={()=>setSelectedArticle(article)}
+onClick={() => {
+  const slug = article.title
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+
+  window.history.pushState(
+    {},
+    '',
+    `/artikel/${slug}`
+  );
+
+  setSelectedArticle(article);
+}}
           style={{marginTop:'15px'}}
         >
           Baca Selengkapnya →
