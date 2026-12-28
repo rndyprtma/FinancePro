@@ -5194,16 +5194,27 @@ const exportPDF = () => {
   </button>
 
   {showPasswordForm && (
-    <form
-      onSubmit={changePassword}
-      style={{marginTop:'18px'}}
-    >
-      <input
+<form
+  onSubmit={changePassword}
+  style={{
+    marginTop:'18px',
+    display:'flex',
+    flexDirection:'column',
+    alignItems:'stretch',
+    gap:'12px'
+  }}
+>
+  <input
         type="password"
         placeholder="Masukkan password lama"
         value={oldPassword}
         onChange={e=>setOldPassword(e.target.value)}
         autoComplete="current-password"
+      style={{
+    width:'100%',
+    maxWidth:'450px',
+    boxSizing:'border-box'
+  }}
         required
       />
 
@@ -5224,6 +5235,11 @@ const exportPDF = () => {
         onChange={e=>setConfirmPassword(e.target.value)}
         minLength="8"
         autoComplete="new-password"
+              style={{
+    width:'100%',
+    maxWidth:'450px',
+    boxSizing:'border-box'
+  }}
         required
       />
 
