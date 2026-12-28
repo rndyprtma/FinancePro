@@ -2038,9 +2038,12 @@ if (
   return <div className="auth">Memeriksa akses akun...</div>;
 }
 const articles = [
-  {
-    id: 1,
-    category: 'Perencanaan Keuangan',
+{
+  id: 1,
+  category: 'Perencanaan Keuangan',
+  author: 'Redaksi FinancePro',
+  publishedAt: '29 Desember 2026',
+  updatedAt: '29 Desember 2026',
     title: 'Cara Mengatur Keuangan Pribadi bagi Pemula',
     excerpt: 'Pelajari cara mengatur pemasukan, pengeluaran, dan anggaran bulanan agar kondisi keuangan lebih terkontrol.',
     sections: [
@@ -2500,7 +2503,27 @@ if (!session && showTermsPage) return (
       }}>
         {selectedArticle.title}
       </h1>
+<div style={{
+  display:'flex',
+  flexWrap:'wrap',
+  gap:'15px',
+  color:'#94a3b8',
+  fontSize:'13px',
+  marginTop:'15px',
+  marginBottom:'20px'
+}}>
+  <span>
+    Penulis: {selectedArticle.author}
+  </span>
 
+  <span>
+    Dipublikasikan: {selectedArticle.publishedAt}
+  </span>
+
+  <span>
+    Diperbarui: {selectedArticle.updatedAt}
+  </span>
+</div>
       <p style={{
         color:'#94a3b8',
         lineHeight:'1.8',
