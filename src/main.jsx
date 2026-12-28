@@ -2345,14 +2345,41 @@ if (!session && !showLogin) return (
     </details>
   ))}
 </section>
-      <footer style={{
-        marginTop:'75px',
-        padding:'25px',
-        color:'#64748b',
-        fontSize:'12px'
-      }}>
-        © {new Date().getFullYear()} FinancePro. All rights reserved.
-      </footer>
+  
+<footer style={{
+  marginTop:'75px',
+  padding:'25px',
+  color:'#64748b',
+  fontSize:'12px',
+  textAlign:'center',
+  borderTop:'1px solid #263449'
+}}>
+  <div style={{
+    display:'flex',
+    justifyContent:'center',
+    flexWrap:'wrap',
+    gap:'20px',
+    marginBottom:'18px'
+  }}>
+    <a href="#kebijakan-privasi" style={{color:'#94a3b8'}}>
+      Kebijakan Privasi
+    </a>
+    <a href="#syarat-ketentuan" style={{color:'#94a3b8'}}>
+      Syarat dan Ketentuan
+    </a>
+    <a
+      href="https://wa.me/6281367953872?text=Halo%20FinancePro%2C%20saya%20membutuhkan%20bantuan."
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{color:'#94a3b8'}}
+    >
+      Hubungi Kami
+    </a>
+  </div>
+
+  © {new Date().getFullYear()} FinancePro. All rights reserved.
+</footer>
+
     </main>
   </div>
 );
