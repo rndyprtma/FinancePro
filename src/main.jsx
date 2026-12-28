@@ -751,24 +751,28 @@ if (subscriptionResult.error) {
 }
  useEffect(()=>{load()},[session]);
 
+
 useEffect(() => {
   if (!session?.user?.id) return;
 
-  const channel = sb
-    .channel(`premium-subscription-${session.user.id}`)
+  const userId = session.user.id;
+
+  // 1. Memantau aktivasi Premium
+  const subscriptionChannel = sb
+    .channel(`premium-subscription-${userId}`)
     .on(
       'postgres_changes',
       {
         event: '*',
         schema: 'public',
         table: 'subscriptions',
-        filter: `user_id=eq.${session.user.id}`
+        filter: `user_id=eq.${userId}`
       },
-(payload) => {
-  console.log('REALTIME PREMIUM EVENT DITERIMA:', payload);
+      (payload) => {
+        console.log('REALTIME PREMIUM EVENT:', payload);
 
-  const updatedSubscription = payload.new;
-        if (!updatedSubscription?.user_id) return;
+        const updated = payload.new;
+        if (!updated?.user_id) return;
 
         const wasPremiumActive =
           subscription?.plan === 'premium' &&
@@ -779,18 +783,18 @@ useEffect(() => {
           );
 
         const isPremiumActive =
-          updatedSubscription.plan === 'premium' &&
-          updatedSubscription.status === 'active' &&
+          updated.plan === 'premium' &&
+          updated.status === 'active' &&
           (
-            !updatedSubscription.current_period_end ||
-            new Date(updatedSubscription.current_period_end).getTime() > Date.now()
+            !updated.current_period_end ||
+            new Date(updated.current_period_end).getTime() > Date.now()
           );
 
-        setSubscription(updatedSubscription);
+        setSubscription(updated);
 
         if (!wasPremiumActive && isPremiumActive) {
           const billingLabel =
-            updatedSubscription.billing_cycle === 'monthly'
+            updated.billing_cycle === 'monthly'
               ? 'Bulanan'
               : 'Tahunan';
 
@@ -801,17 +805,48 @@ useEffect(() => {
         }
       }
     )
-.subscribe((status, error) => {
-  console.log('STATUS REALTIME PREMIUM:', status);
+    .subscribe((status, error) => {
+      console.log('STATUS REALTIME PREMIUM:', status);
+      if (error) console.error(error);
+    });
 
-  if (error) {
-    console.error('ERROR REALTIME PREMIUM:', error);
-  }
-});
+  // 2. Memantau status permintaan pembayaran
+  const paymentChannel = sb
+    .channel(`premium-payment-${userId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'premium_payment_requests',
+        filter: `user_id=eq.${userId}`
+      },
+      async (payload) => {
+        console.log('REALTIME PAYMENT EVENT:', payload);
+
+        const requestId =
+          payload.new?.id || payload.old?.id;
+
+        if (requestId) {
+          await loadPaymentRequestDetails(requestId);
+        }
+
+        if (payload.new?.status === 'approved') {
+          console.log('Pembayaran Premium telah disetujui.');
+        }
+      }
+    )
+    .subscribe((status, error) => {
+      console.log('STATUS REALTIME PAYMENT:', status);
+      if (error) console.error(error);
+    });
+
   return () => {
-    sb.removeChannel(channel);
+    sb.removeChannel(subscriptionChannel);
+    sb.removeChannel(paymentChannel);
   };
 }, [session, subscription]);
+
 
 async function login(e) {
   e.preventDefault();
