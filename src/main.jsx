@@ -2308,10 +2308,11 @@ const nav = [
   ['budgets','Anggaran',Wallet],
   ['users','Manajemen Pengguna',Users],
   ['backup','Backup & Restore',Download],
-  ['upgrade','Upgrade Premium',Wallet],
+  ...(!isPremium ? [['upgrade','Upgrade Premium',Wallet]] : []),
   ['security','Keamanan',ShieldCheck],
   ['settings','Pengaturan',Settings],
 ];
+
 const title = page === 'guide'
   ? 'Panduan Penggunaan'
   : nav.find(n => n[0] === page)?.[1] || 'Dashboard';
@@ -3458,7 +3459,29 @@ style={{
 {page==='upgrade'&&(
   <div className="settingsgrid">
     <div className="panel">
+{isPremium ? (
+  <div style={{
+    textAlign:'center',
+    padding:'60px 20px'
+  }}>
+    <div style={{
+      fontSize:'60px',
+      color:'#22c55e',
+      marginBottom:'15px'
+    }}>
+      ✓
+    </div>
 
+    <h2 style={{color:'#e8c16a'}}>
+      Aktivasi Premium Berhasil!
+    </h2>
+
+    <p className="muted">
+      Selamat menikmati fitur Premium!
+    </p>
+  </div>
+) : (
+  <>
       <div style={{textAlign:'center',padding:'25px 10px'}}>
         <h2 style={{color:'#e8c16a',marginBottom:'8px'}}>
           Upgrade ke FinancePro Premium
@@ -3844,11 +3867,10 @@ style={{
           Tidak ada perpanjangan atau penagihan otomatis.
         </p>
       </div>
-
+      </>
     </div>
   </div>
 )}
-
 
  {page==='settings'&&<div className="settingsgrid">
 
