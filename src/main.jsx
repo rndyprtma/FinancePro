@@ -764,9 +764,10 @@ useEffect(() => {
         table: 'subscriptions',
         filter: `user_id=eq.${session.user.id}`
       },
-      (payload) => {
-        const updatedSubscription = payload.new;
+(payload) => {
+  console.log('REALTIME PREMIUM EVENT DITERIMA:', payload);
 
+  const updatedSubscription = payload.new;
         if (!updatedSubscription?.user_id) return;
 
         const wasPremiumActive =
@@ -800,8 +801,13 @@ useEffect(() => {
         }
       }
     )
-    .subscribe();
+.subscribe((status, error) => {
+  console.log('STATUS REALTIME PREMIUM:', status);
 
+  if (error) {
+    console.error('ERROR REALTIME PREMIUM:', error);
+  }
+});
   return () => {
     sb.removeChannel(channel);
   };
