@@ -2155,12 +2155,20 @@ updatedAt: '29 Desember 2026',
           'Kelompokkan pengeluaran seperti makanan, transportasi, tempat tinggal, pendidikan, dan kebutuhan lainnya agar lebih mudah dianalisis.'
         ]
       },
-      {
-        heading: 'Periksa Laporan Keuangan',
-        paragraphs: [
-          'Gunakan catatan transaksi untuk mengevaluasi pengeluaran dan membandingkan kondisi keuangan dari satu bulan ke bulan berikutnya.'
-        ]
-      }
+     {
+  heading: 'Periksa Laporan Keuangan',
+  paragraphs: [
+    'Gunakan catatan transaksi untuk mengevaluasi pengeluaran dan membandingkan kondisi keuangan dari satu bulan ke bulan berikutnya.'
+  ]
+},
+{
+  heading: 'Contoh Pencatatan Transaksi Harian',
+  paragraphs: [
+    'Misalnya, pada tanggal 5 Desember seseorang menerima gaji sebesar Rp5.000.000. Pada hari yang sama, ia membayar kebutuhan belanja sebesar Rp150.000 dan transportasi sebesar Rp50.000.',
+    'Setiap transaksi tersebut sebaiknya dicatat berdasarkan tanggal, jenis transaksi, kategori, nominal, dan keterangannya. Dengan demikian, total pemasukan dan pengeluaran dapat diketahui dengan lebih mudah.',
+    'Sebagai contoh, jika total pemasukan Rp5.000.000 dan total pengeluaran Rp200.000, maka sisa dana dari transaksi tersebut adalah Rp4.800.000. Perhitungan ini belum memperhitungkan transaksi lainnya.'
+  ]
+}
     ]
   },
   {
@@ -2192,11 +2200,20 @@ updatedAt: '29 Desember 2026',
         ]
       },
       {
-        heading: 'Pisahkan dari Uang Harian',
-        paragraphs: [
-          'Simpan dana darurat secara terpisah agar tidak mudah digunakan untuk kebutuhan konsumtif sehari-hari. Pastikan dana tersebut tetap mudah diakses saat diperlukan.'
-        ]
-      }
+  heading: 'Pisahkan dari Uang Harian',
+  paragraphs: [
+    'Simpan dana darurat secara terpisah agar tidak mudah digunakan untuk kebutuhan konsumtif sehari-hari. Pastikan dana tersebut tetap mudah diakses saat diperlukan.'
+  ]
+},
+{
+  heading: 'Contoh Menghitung Target Dana Darurat',
+  paragraphs: [
+    'Misalnya, seseorang memiliki pengeluaran pokok sebesar Rp3.000.000 setiap bulan. Jika ia ingin menyiapkan dana darurat untuk kebutuhan selama tiga bulan, target yang perlu dikumpulkan adalah Rp9.000.000.',
+    'Bagi seseorang dengan penghasilan tidak tetap atau tanggungan keluarga, target dana darurat dapat dipertimbangkan lebih besar sesuai kebutuhan dan risiko yang dihadapi.',
+    'Jika belum memiliki dana tersebut, mulailah dengan menyisihkan uang secara rutin. Misalnya Rp500.000 setiap bulan hingga target tercapai.',
+    'Dana darurat sebaiknya digunakan untuk kondisi mendesak dan kebutuhan penting yang tidak dapat diperkirakan sebelumnya, bukan untuk belanja rutin atau keinginan konsumtif.'
+  ]
+}
     ]
   },
   {
@@ -2227,11 +2244,20 @@ updatedAt: '29 Desember 2026',
         ]
       },
       {
-        heading: 'Tidak Melakukan Evaluasi',
-        paragraphs: [
-          'Periksa kondisi keuangan secara rutin agar kesalahan pengelolaan dapat diketahui dan diperbaiki lebih awal.'
-        ]
-      }
+  heading: 'Tidak Melakukan Evaluasi',
+  paragraphs: [
+    'Periksa kondisi keuangan secara rutin agar kesalahan pengelolaan dapat diketahui dan diperbaiki lebih awal.'
+  ]
+},
+{
+  heading: 'Cara Memperbaiki Kebiasaan Keuangan',
+  paragraphs: [
+    'Langkah pertama adalah mengenali kebiasaan yang membuat pengeluaran sulit dikendalikan. Periksa kembali transaksi selama satu bulan untuk mengetahui pengeluaran yang sebenarnya dapat dikurangi.',
+    'Selanjutnya, buat anggaran yang realistis, tentukan prioritas kebutuhan, dan sisihkan sebagian pendapatan untuk tabungan serta dana darurat.',
+    'Lakukan evaluasi setiap akhir bulan. Jika ada target yang belum tercapai, cari penyebabnya dan sesuaikan rencana keuangan tanpa memaksakan kemampuan.',
+    'Perubahan kebiasaan keuangan membutuhkan waktu. Mulailah dari langkah sederhana dan lakukan secara konsisten agar pengelolaan uang menjadi lebih teratur.'
+  ]
+}
     ]
   }
 ];
