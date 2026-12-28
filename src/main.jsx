@@ -301,7 +301,7 @@ const [session,setSession]=useState(null),
 [showPrivacyPage,setShowPrivacyPage]=useState(false),
 [showTermsPage,setShowTermsPage]=useState(false),
 [selectedArticle,setSelectedArticle]=useState(null),
-[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light');
+[dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
 [period,setPeriod]=useState('month'),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
