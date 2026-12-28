@@ -5225,6 +5225,11 @@ const exportPDF = () => {
         onChange={e=>setNewPassword(e.target.value)}
         minLength="8"
         autoComplete="new-password"
+              style={{
+    width:'100%',
+    maxWidth:'450px',
+    boxSizing:'border-box'
+  }}
         required
       />
 
