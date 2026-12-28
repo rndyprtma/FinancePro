@@ -848,19 +848,42 @@ useEffect(() => {
 }, [session, subscription]);
 
 
+
 async function login(e) {
   e.preventDefault();
 
   if (!sb) return;
 
   if (authMode === 'signup') {
-    let { error } = await sb.auth.signUp({
-      email,
+    const username = String(email || '')
+      .trim()
+      .toLowerCase();
+
+    // Validasi username
+    if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
+      notify(
+        'Username harus 3–30 karakter dan hanya boleh menggunakan huruf, angka, titik, garis bawah, atau tanda hubung.'
+      );
+      return;
+    }
+
+    if (!password || password.length < 6) {
+      notify('Password minimal 6 karakter.');
+      return;
+    }
+
+    const signupEmail = `${username}@users.financepro.invalid`;
+
+    const { error } = await sb.auth.signUp({
+      email: signupEmail,
       password
     });
 
-    if (error) notify(error.message);
-    else notify('Pendaftaran berhasil. Periksa email untuk verifikasi.');
+    if (error) {
+      notify(error.message);
+    } else {
+      notify('Pendaftaran berhasil. Silakan login menggunakan Username dan Password.');
+    }
 
   } else {
     const loginId = String(email || '').trim().toLowerCase();
@@ -869,50 +892,48 @@ async function login(e) {
       ? loginId
       : `${loginId}@users.financepro.invalid`;
 
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: loginEmail,
+      password
+    });
 
-const { data, error } = await sb.auth.signInWithPassword({
-  email: loginEmail,
-  password
-});
+    if (error) {
+      const message = error.message?.toLowerCase() || '';
 
-if (error) {
-  const message = error.message?.toLowerCase() || '';
+      if (
+        message.includes('invalid login credentials') ||
+        message.includes('user not found')
+      ) {
+        notify('User belum terdaftar, silakan daftar terlebih dahulu.');
+      } else {
+        notify(error.message);
+      }
 
-  if (
-    message.includes('invalid login credentials') ||
-    message.includes('user not found')
-  ) {
-    notify(
-      'User belum terdaftar, silakan daftar terlebih dahulu.'
-    );
-  } else {
-    notify(error.message);
-  }
+      return;
+    }
 
-  return;
-}
-// Periksa apakah akun pernah terdaftar sebagai Staff
-const { data: membership, error: membershipError } = await sb
-  .from('business_members')
-  .select('is_active')
-  .eq('user_id', data.user.id)
-  .maybeSingle();
+    // Periksa apakah akun pernah terdaftar sebagai Staff
+    const { data: membership, error: membershipError } = await sb
+      .from('business_members')
+      .select('is_active')
+      .eq('user_id', data.user.id)
+      .maybeSingle();
 
-// Jika pemeriksaan gagal, jangan izinkan masuk aplikasi
-if (membershipError) {
-  await sb.auth.signOut();
-  notify('Gagal memverifikasi status akun. Silakan coba kembali.');
-  return;
-}
+    if (membershipError) {
+      await sb.auth.signOut();
+      notify('Gagal memverifikasi status akun. Silakan coba kembali.');
+      return;
+    }
 
-// Tolak Staff yang sudah dinonaktifkan
-if (membership && membership.is_active === false) {
-  await sb.auth.signOut();
-  notify('Akun Staff telah dinonaktifkan oleh Owner dan tidak dapat digunakan untuk login.');
-  return;
-}
+    // Tolak Staff yang sudah dinonaktifkan
+    if (membership && membership.is_active === false) {
+      await sb.auth.signOut();
+      notify('Akun Staff telah dinonaktifkan oleh Owner dan tidak dapat digunakan untuk login.');
+      return;
+    }
   }
 }
+
  
 async function loginWithGoogle() {
   if (!sb) return;
@@ -2163,13 +2184,14 @@ if(!session)return (
       {sb ? (
         <>
           <form onSubmit={login}>
-            <input
-              type="text"
-              placeholder="Email atau Username"
-              value={email}
-              onChange={e=>setEmail(e.target.value)}
-              required
-            />
+<input
+  type="text"
+  placeholder={authMode === 'signup' ? 'Buat Username' : 'Username atau Email'}
+  value={email}
+  onChange={e=>setEmail(e.target.value)}
+  autoComplete="username"
+  required
+/>
 
             <input
               type="password"
