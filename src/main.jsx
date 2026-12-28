@@ -874,15 +874,14 @@ async function login(e) {
 
     const signupEmail = `${username}@financepro-rndyprtma.vercel.app`;
 
-    const { error } = await sb.auth.signUp({
-      email: signupEmail,
-      passwordsetToast
-    });
-
+const { error } = await sb.auth.signUp({
+  email: signupEmail,
+  password
+});
     if (error) {
       notify(error.message);
     } else {
-notify('Pendaftaran berhasil. Silakan login menggunakan Username dan Password.', 'success');
+notify('Pendaftaran berhasil. Silakan login menggunakan Username dan Password.');
     }
 
   } else {
