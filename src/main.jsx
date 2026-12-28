@@ -2162,6 +2162,127 @@ if (!session && !showLogin) return (
           </div>
         ))}
       </section>
+      
+<section style={{
+  marginTop:'75px',
+  maxWidth:'900px',
+  marginLeft:'auto',
+  marginRight:'auto',
+  textAlign:'left'
+}}>
+  <h2 style={{
+    textAlign:'center',
+    fontSize:'28px',
+    color:'#f1f5f9',
+    marginBottom:'25px'
+  }}>
+    Tentang FinancePro
+  </h2>
+
+  <p style={{
+    color:'#94a3b8',
+    fontSize:'15px',
+    lineHeight:'1.9',
+    textAlign:'center'
+  }}>
+    FinancePro merupakan aplikasi pengelolaan keuangan
+    pribadi yang dikembangkan untuk membantu masyarakat
+    mengatur keuangan secara lebih praktis, terstruktur,
+    dan mudah dipantau dalam satu platform.
+  </p>
+
+  <p style={{
+    color:'#94a3b8',
+    fontSize:'15px',
+    lineHeight:'1.9',
+    textAlign:'center'
+  }}>
+    Melalui FinancePro, pengguna dapat mencatat pemasukan,
+    pengeluaran, mengelola rekening, melakukan transfer,
+    menyusun anggaran, serta melihat laporan keuangan
+    untuk membantu memahami kondisi keuangan mereka.
+  </p>
+
+  <div style={{
+    display:'grid',
+    gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',
+    gap:'18px',
+    marginTop:'30px'
+  }}>
+    <div style={{
+      background:'#111c2e',
+      border:'1px solid #263449',
+      borderRadius:'14px',
+      padding:'22px'
+    }}>
+      <h3 style={{color:'#38bdf8'}}>
+        Visi Kami
+      </h3>
+      <p style={{
+        color:'#94a3b8',
+        fontSize:'14px',
+        lineHeight:'1.8'
+      }}>
+        Menjadi platform pengelolaan keuangan yang
+        membantu masyarakat membangun kebiasaan
+        finansial yang lebih baik.
+      </p>
+    </div>
+
+    <div style={{
+      background:'#111c2e',
+      border:'1px solid #263449',
+      borderRadius:'14px',
+      padding:'22px'
+    }}>
+      <h3 style={{color:'#38bdf8'}}>
+        Misi Kami
+      </h3>
+      <p style={{
+        color:'#94a3b8',
+        fontSize:'14px',
+        lineHeight:'1.8'
+      }}>
+        Menyediakan alat pencatatan dan pemantauan
+        keuangan yang praktis, mudah digunakan,
+        serta dapat membantu pengambilan keputusan
+        keuangan sehari-hari.
+      </p>
+    </div>
+
+    <div style={{
+      background:'#111c2e',
+      border:'1px solid #263449',
+      borderRadius:'14px',
+      padding:'22px'
+    }}>
+      <h3 style={{color:'#38bdf8'}}>
+        Komitmen Kami
+      </h3>
+      <p style={{
+        color:'#94a3b8',
+        fontSize:'14px',
+        lineHeight:'1.8'
+      }}>
+        Terus mengembangkan fitur dan pengalaman
+        pengguna dengan memperhatikan kemudahan
+        penggunaan serta keamanan akun.
+      </p>
+    </div>
+  </div>
+
+  <p style={{
+    color:'#64748b',
+    fontSize:'13px',
+    textAlign:'center',
+    marginTop:'25px',
+    lineHeight:'1.8'
+  }}>
+    FinancePro dikembangkan oleh Rendy Pratama
+    sebagai solusi pengelolaan keuangan digital.
+  </p>
+</section>
+
 <section style={{
   marginTop:'70px',
   maxWidth:'750px',
