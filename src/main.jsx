@@ -306,12 +306,21 @@ const [session,setSession]=useState(null),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
 const [whatsappEnabled,setWhatsappEnabled]=useState(false);
-               useEffect(() => {
-  const defaultTitle = 'FinancePro - Aplikasi Pencatatan Keuangan Pribadi';
-  const defaultDescription = 'FinancePro membantu mengelola pemasukan, pengeluaran, rekening, dan laporan keuangan pribadi dengan lebih mudah.';
+useEffect(() => {
+  const defaultTitle =
+    'FinancePro - Aplikasi Pencatatan Keuangan Pribadi';
+
+  const defaultDescription =
+    'FinancePro membantu mengelola pemasukan, pengeluaran, rekening, dan laporan keuangan pribadi dengan lebih mudah.';
+
+  const articleTitle = selectedArticle?.seoTitle ||
+    selectedArticle?.title;
+
+  const articleDescription = selectedArticle?.metaDescription ||
+    selectedArticle?.excerpt;
 
   document.title = selectedArticle
-    ? selectedArticle.seoTitle
+    ? articleTitle
     : defaultTitle;
 
   let description = document.querySelector(
@@ -325,11 +334,10 @@ const [whatsappEnabled,setWhatsappEnabled]=useState(false);
   }
 
   description.content = selectedArticle
-    ? selectedArticle.metaDescription
+    ? articleDescription
     : defaultDescription;
 
-}, [selectedArticle]);
-               
+}, [selectedArticle]);               
 // State Ubah Password
 const [oldPassword,setOldPassword]=useState('');
 const [newPassword,setNewPassword]=useState('');
