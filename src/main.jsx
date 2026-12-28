@@ -2109,13 +2109,21 @@ updatedAt: '29 Desember 2026',
       {
         heading: 'Sisihkan Uang di Awal',
         paragraphs: [
-          'Usahakan menyisihkan tabungan setelah menerima penghasilan, bukan hanya menunggu sisa uang pada akhir bulan.'
+'Usahakan menyisihkan tabungan setelah menerima penghasilan, bukan hanya menunggu sisa uang pada akhir bulan.'
         ]
       },
       {
         heading: 'Pantau Perkembangan Tabungan',
         paragraphs: [
           'Catat jumlah uang yang berhasil disisihkan dan evaluasi perkembangannya secara berkala.'
+        ]
+      },
+      {
+        heading: 'Contoh Target Menabung Setiap Bulan',
+        paragraphs: [
+          'Misalnya, seseorang ingin mengumpulkan tabungan sebesar Rp6.000.000 dalam satu tahun. Untuk mencapai target tersebut, ia perlu menyisihkan Rp500.000 setiap bulan.',
+          'Jika jumlah tersebut terasa berat, target dapat disesuaikan. Menabung Rp250.000 setiap bulan selama satu tahun tetap dapat menghasilkan simpanan sebesar Rp3.000.000.',
+          'Konsistensi lebih penting daripada memaksakan jumlah tabungan yang tidak sesuai kemampuan. Evaluasi target secara berkala agar kebiasaan menabung dapat dipertahankan.'
         ]
       }
     ]
