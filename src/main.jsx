@@ -2079,6 +2079,9 @@ const articles = [
   {
     id: 2,
     category: 'Menabung',
+    author: 'Redaksi FinancePro',
+publishedAt: '29 Desember 2026',
+updatedAt: '29 Desember 2026',
     title: 'Cara Membangun Kebiasaan Menabung',
     excerpt: 'Pelajari langkah sederhana untuk membangun kebiasaan menabung secara konsisten.',
     sections: [
@@ -2112,6 +2115,9 @@ const articles = [
   {
     id: 3,
     category: 'Pencatatan Keuangan',
+    author: 'Redaksi FinancePro',
+publishedAt: '29 Desember 2026',
+updatedAt: '29 Desember 2026',
     title: 'Cara Mencatat Pemasukan dan Pengeluaran',
     excerpt: 'Ketahui manfaat pencatatan transaksi dan cara memulainya agar arus keuangan lebih mudah dipantau.',
     sections: [
@@ -2144,6 +2150,9 @@ const articles = [
   {
     id: 4,
     category: 'Dana Darurat',
+    author: 'Redaksi FinancePro',
+publishedAt: '29 Desember 2026',
+updatedAt: '29 Desember 2026',
     title: 'Dana Darurat: Pengertian dan Cara Menyiapkannya',
     excerpt: 'Kenali fungsi dana darurat dan langkah membangunnya untuk menghadapi kebutuhan tidak terduga.',
     sections: [
@@ -2177,6 +2186,9 @@ const articles = [
   {
     id: 5,
     category: 'Literasi Keuangan',
+    author: 'Redaksi FinancePro',
+publishedAt: '29 Desember 2026',
+updatedAt: '29 Desember 2026',
     title: 'Kesalahan Mengelola Keuangan yang Sering Dilakukan',
     excerpt: 'Pelajari beberapa kesalahan umum dalam mengelola uang dan cara memperbaikinya.',
     sections: [
