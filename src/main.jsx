@@ -337,7 +337,37 @@ useEffect(() => {
     ? articleDescription
     : defaultDescription;
 
-}, [selectedArticle]);               
+}, [selectedArticle]);   
+   useEffect(() => {
+  if (authLoading) return;
+  if (session && googleCheckedUserId !== session.user.id) {
+    return;
+  }
+  const checkArticleUrl = () => {
+    const match = window.location.pathname.match(
+      /^\/artikel\/([^/]+)\/?$/
+    );
+    if (!match) {
+      setSelectedArticle(null);
+      return;
+    }
+    const slug = decodeURIComponent(match[1]);
+    const article = articles.find(item => {
+      const articleSlug = item.title
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-');
+      return articleSlug === slug;
+    });
+    setSelectedArticle(article || null);
+  };
+  checkArticleUrl();
+  window.addEventListener('popstate', checkArticleUrl);
+  return () => {
+    window.removeEventListener('popstate', checkArticleUrl);
+  };
+}, [authLoading, session, googleCheckedUserId]);            
 // State Ubah Password
 const [oldPassword,setOldPassword]=useState('');
 const [newPassword,setNewPassword]=useState('');
@@ -2303,46 +2333,6 @@ metaDescription: 'Kenali kesalahan umum dalam mengelola keuangan pribadi dan pel
     ]
   }
 ];
-               useEffect(() => {
-  if (authLoading) return;
-
-  if (session && googleCheckedUserId !== session.user.id) {
-    return;
-  }
-
-  const checkArticleUrl = () => {
-    const match = window.location.pathname.match(
-      /^\/artikel\/([^/]+)\/?$/
-    );
-
-    if (!match) {
-      setSelectedArticle(null);
-      return;
-    }
-
-    const slug = decodeURIComponent(match[1]);
-
-    const article = articles.find(item => {
-      const articleSlug = item.title
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-');
-
-      return articleSlug === slug;
-    });
-
-    setSelectedArticle(article || null);
-  };
-
-  checkArticleUrl();
-
-  window.addEventListener('popstate', checkArticleUrl);
-
-  return () => {
-    window.removeEventListener('popstate', checkArticleUrl);
-  };
-}, [authLoading, session, googleCheckedUserId]);
 // Setelah akun lolos, lanjutkan pemeriksaan MFA
 if (session && !mfaVerified) {
   return <div className="center">Menyiapkan keamanan akun…</div>;
