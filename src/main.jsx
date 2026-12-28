@@ -2069,15 +2069,24 @@ const articles = [
         ]
       },
       {
-        heading: 'Evaluasi Keuangan Secara Berkala',
-        paragraphs: [
-          'Periksa catatan keuangan setiap minggu atau akhir bulan. Evaluasi membantu mengetahui pengeluaran yang perlu dikurangi dan target yang perlu diperbaiki.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 2,
+{
+  heading: 'Evaluasi Keuangan Secara Berkala',
+  paragraphs: [
+    'Periksa catatan keuangan setiap minggu atau akhir bulan. Evaluasi membantu mengetahui pengeluaran yang perlu dikurangi dan target yang perlu diperbaiki.'
+  ]
+},
+{
+  heading: 'Contoh Membuat Anggaran Bulanan',
+  paragraphs: [
+    'Misalnya, seseorang memiliki penghasilan Rp5.000.000 per bulan. Ia dapat mulai menyusun anggaran dengan membagi pendapatan untuk kebutuhan pokok, tabungan, transportasi, dan kebutuhan pribadi.',
+    'Sebagai contoh, Rp2.500.000 dialokasikan untuk kebutuhan pokok, Rp1.000.000 untuk tabungan dan dana darurat, Rp750.000 untuk transportasi, serta Rp750.000 untuk kebutuhan lainnya.',
+    'Pembagian tersebut hanya contoh. Setiap orang perlu menyesuaikan anggaran berdasarkan penghasilan, tanggungan, dan biaya hidup masing-masing.'
+  ]
+}
+]
+},
+{
+        id: 2,
     category: 'Menabung',
     author: 'Redaksi FinancePro',
 publishedAt: '29 Desember 2026',
