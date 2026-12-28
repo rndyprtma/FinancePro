@@ -298,6 +298,7 @@ const [session,setSession]=useState(null),
 [googleCheckedUserId,setGoogleCheckedUserId]=useState(null),
 [page,setPage]=useState('dashboard'),
  [showLogin,setShowLogin]=useState(false),
+  [showPrivacyPage,setShowPrivacyPage]=useState(false),
 [dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
 
 [period,setPeriod]=useState('month'),
@@ -2040,6 +2041,44 @@ if (
 if (session && !mfaVerified) {
   return <div className="center">Menyiapkan keamanan akun…</div>;
 }
+  if (!session && showPrivacyPage) return (
+  <div style={{
+    minHeight:'100vh',
+    background:'#080e1b',
+    color:'#f1f5f9',
+    padding:'40px 24px',
+    fontFamily:'inherit'
+  }}>
+    <div style={{
+      maxWidth:'850px',
+      margin:'auto'
+    }}>
+      <button
+        className="secondary"
+        onClick={()=>setShowPrivacyPage(false)}
+      >
+        ← Kembali ke Beranda
+      </button>
+
+      <h1 style={{
+        marginTop:'35px',
+        color:'#38bdf8'
+      }}>
+        Kebijakan Privasi FinancePro
+      </h1>
+
+      <p style={{color:'#94a3b8',lineHeight:'1.8'}}>
+        Terakhir diperbarui: 29 Desember 2026
+      </p>
+
+      <p>
+        FinancePro menghargai privasi pengguna dan berkomitmen
+        untuk melindungi informasi yang diberikan saat menggunakan
+        layanan FinancePro.
+      </p>
+    </div>
+  </div>
+);             
 if (!session && !showLogin) return (
   <div style={{
     minHeight:'100vh',
@@ -2361,7 +2400,17 @@ if (!session && !showLogin) return (
     gap:'20px',
     marginBottom:'18px'
   }}>
-    <a href="#kebijakan-privasi" style={{color:'#94a3b8'}}>
+    <a
+  href="#kebijakan-privasi"
+  onClick={(e)=>{
+    e.preventDefault();
+    setShowPrivacyPage(true);
+  }}
+  style={{color:'#94a3b8'}}
+>
+  Kebijakan Privasi
+</a>
+    style={{color:'#94a3b8'}}>
       Kebijakan Privasi
     </a>
     <a href="#syarat-ketentuan" style={{color:'#94a3b8'}}>
