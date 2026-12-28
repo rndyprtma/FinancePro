@@ -3655,6 +3655,63 @@ style={{
           </b>
         </div>
 
+{paymentRequestDetails.status === 'pending_payment' && (
+  <div style={{
+    borderTop:'1px solid var(--line)',
+    marginTop:'18px',
+    paddingTop:'18px'
+  }}>
+    <h4>Upload Bukti Transfer</h4>
+
+    <p className="muted tiny">
+      Silakan lampirkan bukti transfer setelah melakukan pembayaran.
+      Format JPG, PNG, atau PDF. Maksimal 5 MB.
+    </p>
+
+    <input
+      type="file"
+      accept="image/jpeg,image/png,application/pdf"
+      onChange={(e)=>{
+        setPaymentReceiptFile(
+          e.target.files?.[0] || null
+        );
+      }}
+      style={{
+        width:'100%',
+        margin:'12px 0'
+      }}
+    />
+
+    {paymentReceiptFile && (
+      <p className="muted tiny">
+        File dipilih: {paymentReceiptFile.name}
+      </p>
+    )}
+
+    <button
+      type="button"
+      className="primary"
+      onClick={uploadPremiumPaymentReceipt}
+      disabled={
+        uploadingPaymentReceipt ||
+        !paymentReceiptFile
+      }
+      style={{width:'100%'}}
+    >
+      {uploadingPaymentReceipt
+        ? 'Mengunggah Bukti Transfer...'
+        : 'Kirim Bukti Transfer'}
+    </button>
+  </div>
+)}
+
+{paymentRequestDetails.status === 'pending_verification' && (
+  <p className="muted" style={{marginTop:'18px'}}>
+    Bukti transfer sudah dikirim. Silakan menunggu
+    verifikasi dari FinancePro Admin.
+  </p>
+)}
+
         <div className="settingrow">
           <span className="muted">Batas Pembayaran</span>
           <b>
