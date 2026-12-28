@@ -2069,7 +2069,6 @@ const articles = [
         ]
       },
       {
-{
   heading: 'Evaluasi Keuangan Secara Berkala',
   paragraphs: [
     'Periksa catatan keuangan setiap minggu atau akhir bulan. Evaluasi membantu mengetahui pengeluaran yang perlu dikurangi dan target yang perlu diperbaiki.'
