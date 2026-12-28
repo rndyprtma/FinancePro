@@ -299,6 +299,7 @@ const [session,setSession]=useState(null),
 [page,setPage]=useState('dashboard'),
  [showLogin,setShowLogin]=useState(false),
   [showPrivacyPage,setShowPrivacyPage]=useState(false),
+  [showTermsPage,setShowTermsPage]=useState(false),
 [dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
 
 [period,setPeriod]=useState('month'),
@@ -2041,6 +2042,142 @@ if (
 if (session && !mfaVerified) {
   return <div className="center">Menyiapkan keamanan akun…</div>;
 }
+               
+if (!session && showTermsPage) return (
+  <div style={{
+    minHeight:'100vh',
+    background:'#080e1b',
+    color:'#f1f5f9',
+    padding:'40px 24px',
+    fontFamily:'inherit'
+  }}>
+    <div style={{
+      maxWidth:'850px',
+      margin:'auto'
+    }}>
+      <button
+        className="secondary"
+        onClick={()=>setShowTermsPage(false)}
+      >
+        ← Kembali ke Beranda
+      </button>
+
+      <h1 style={{
+        marginTop:'35px',
+        color:'#38bdf8'
+      }}>
+        Syarat dan Ketentuan FinancePro
+      </h1>
+
+      <p style={{color:'#94a3b8',lineHeight:'1.8'}}>
+        Terakhir diperbarui: 29 Desember 2026
+      </p>
+
+      <div style={{
+        color:'#cbd5e1',
+        lineHeight:'1.9',
+        fontSize:'14px'
+      }}>
+
+        <p>
+          Selamat datang di FinancePro. Dengan mengakses atau
+          menggunakan layanan FinancePro, Anda menyatakan telah
+          membaca dan menyetujui Syarat dan Ketentuan ini.
+        </p>
+
+        <h2>1. Tentang Layanan</h2>
+        <p>
+          FinancePro merupakan aplikasi pengelolaan keuangan
+          yang menyediakan fitur pencatatan pemasukan,
+          pengeluaran, rekening, transfer, anggaran, dan
+          laporan keuangan pribadi maupun pengelolaan bisnis
+          sesuai fitur akun yang tersedia.
+        </p>
+
+        <h2>2. Pendaftaran dan Akun</h2>
+        <ul>
+          <li>Pengguna wajib memberikan informasi akun yang benar.</li>
+          <li>Pengguna bertanggung jawab menjaga username dan password.</li>
+          <li>Pengguna bertanggung jawab atas aktivitas melalui akunnya.</li>
+          <li>Pengguna tidak diperkenankan menyalahgunakan layanan.</li>
+        </ul>
+
+        <h2>3. Paket Gratis dan Premium</h2>
+        <p>
+          FinancePro menyediakan paket Gratis dan Premium
+          dengan perbedaan fitur serta batas penggunaan.
+          Fitur dan ketentuan paket dapat berubah sesuai
+          kebijakan pengembangan layanan.
+        </p>
+        <p>
+          Paket Premium dapat menggunakan sistem pembayaran
+          yang diinformasikan melalui aplikasi. Aktivasi
+          dilakukan setelah pembayaran diverifikasi dan
+          disetujui oleh pihak FinancePro.
+        </p>
+
+        <h2>4. Penggunaan Data Keuangan</h2>
+        <p>
+          Pengguna bertanggung jawab atas keakuratan data
+          keuangan yang dimasukkan. FinancePro menyediakan
+          alat pencatatan dan pemantauan, bukan layanan
+          konsultasi atau rekomendasi investasi profesional.
+        </p>
+
+        <h2>5. Penggunaan yang Dilarang</h2>
+        <p>Pengguna dilarang:</p>
+        <ul>
+          <li>Menggunakan layanan untuk aktivitas melanggar hukum.</li>
+          <li>Mencoba mengakses akun atau data milik pengguna lain tanpa izin.</li>
+          <li>Mengganggu keamanan atau operasional aplikasi.</li>
+          <li>Menyalahgunakan fitur atau hak akses yang diberikan.</li>
+        </ul>
+
+        <h2>6. Ketersediaan Layanan</h2>
+        <p>
+          FinancePro berupaya menjaga layanan tetap tersedia.
+          Namun, gangguan, pemeliharaan, pembaruan, atau
+          kendala dari penyedia infrastruktur dapat menyebabkan
+          layanan tidak tersedia sementara.
+        </p>
+
+        <h2>7. Pembatasan Tanggung Jawab</h2>
+        <p>
+          FinancePro tidak menjamin bahwa seluruh layanan
+          selalu bebas dari gangguan atau kesalahan. Pengguna
+          disarankan menyimpan salinan data penting dan
+          memeriksa kembali informasi sebelum mengambil
+          keputusan keuangan.
+        </p>
+
+        <h2>8. Perubahan Ketentuan</h2>
+        <p>
+          FinancePro dapat memperbarui Syarat dan Ketentuan
+          ini sesuai perkembangan layanan dan ketentuan yang
+          berlaku. Versi terbaru akan ditampilkan pada halaman ini.
+        </p>
+
+        <h2>9. Hubungi Kami</h2>
+        <p>
+          Untuk pertanyaan mengenai Syarat dan Ketentuan,
+          silakan hubungi FinancePro melalui WhatsApp:
+        </p>
+        <p>
+          <a
+            href="https://wa.me/6281367953872"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{color:'#38bdf8'}}
+          >
+            0813-6795-3872
+          </a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+);
+
   if (!session && showPrivacyPage) return (
   <div style={{
     minHeight:'100vh',
@@ -2495,9 +2632,16 @@ if (!session && !showLogin) return (
 >
       Kebijakan Privasi
     </a>
-    <a href="#syarat-ketentuan" style={{color:'#94a3b8'}}>
-      Syarat dan Ketentuan
-    </a>
+<a
+  href="#syarat-ketentuan"
+  onClick={(e)=>{
+    e.preventDefault();
+    setShowTermsPage(true);
+  }}
+  style={{color:'#94a3b8'}}
+>
+  Syarat dan Ketentuan
+</a>
     <a
       href="https://wa.me/6281367953872?text=Halo%20FinancePro%2C%20saya%20membutuhkan%20bantuan."
       target="_blank"
