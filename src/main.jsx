@@ -300,6 +300,7 @@ const [session,setSession]=useState(null),
  [showLogin,setShowLogin]=useState(false),
   [showPrivacyPage,setShowPrivacyPage]=useState(false),
   [showTermsPage,setShowTermsPage]=useState(false),
+  [selectedArticle, setSelectedArticle] = useState(null);
 [dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
 
 [period,setPeriod]=useState('month'),
@@ -2037,7 +2038,173 @@ if (
 ) {
   return <div className="auth">Memeriksa akses akun...</div>;
 }
-
+const articles = [
+  {
+    id: 1,
+    category: 'Perencanaan Keuangan',
+    title: 'Cara Mengatur Keuangan Pribadi bagi Pemula',
+    excerpt: 'Pelajari cara mengatur pemasukan, pengeluaran, dan anggaran bulanan agar kondisi keuangan lebih terkontrol.',
+    sections: [
+      {
+        heading: 'Mengapa Mengatur Keuangan Itu Penting?',
+        paragraphs: [
+          'Mengatur keuangan pribadi merupakan langkah penting untuk menjaga kestabilan finansial. Dengan pengelolaan yang baik, kita dapat mengetahui ke mana uang digunakan dan menentukan prioritas kebutuhan.',
+          'Tanpa perencanaan, pengeluaran kecil yang dilakukan berulang kali dapat membuat uang cepat habis.'
+        ]
+      },
+      {
+        heading: 'Kenali Pemasukan dan Pengeluaran',
+        paragraphs: [
+          'Mulailah dengan menghitung seluruh pemasukan, seperti gaji, usaha, atau sumber pendapatan lainnya.',
+          'Selanjutnya, catat pengeluaran rutin dan tidak rutin. Pisahkan kebutuhan pokok, kewajiban, tabungan, dan pengeluaran hiburan.'
+        ]
+      },
+      {
+        heading: 'Buat Anggaran Bulanan',
+        paragraphs: [
+          'Tentukan batas pengeluaran berdasarkan kemampuan keuangan. Salah satu metode yang dapat dicoba adalah membagi pendapatan untuk kebutuhan, keinginan, dan tabungan.',
+          'Sesuaikan pembagian tersebut dengan kondisi dan tanggung jawab masing-masing.'
+        ]
+      },
+      {
+        heading: 'Evaluasi Keuangan Secara Berkala',
+        paragraphs: [
+          'Periksa catatan keuangan setiap minggu atau akhir bulan. Evaluasi membantu mengetahui pengeluaran yang perlu dikurangi dan target yang perlu diperbaiki.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 2,
+    category: 'Menabung',
+    title: 'Cara Membangun Kebiasaan Menabung',
+    excerpt: 'Pelajari langkah sederhana untuk membangun kebiasaan menabung secara konsisten.',
+    sections: [
+      {
+        heading: 'Mulai dari Jumlah Kecil',
+        paragraphs: [
+          'Menabung tidak harus dimulai dengan jumlah besar. Sisihkan sejumlah uang yang realistis sesuai kemampuan dan lakukan secara konsisten.'
+        ]
+      },
+      {
+        heading: 'Tentukan Tujuan Tabungan',
+        paragraphs: [
+          'Buat tujuan yang jelas, misalnya untuk pendidikan, membeli kebutuhan tertentu, atau membangun dana darurat.',
+          'Tujuan yang terukur dapat membantu menjaga motivasi dalam menabung.'
+        ]
+      },
+      {
+        heading: 'Sisihkan Uang di Awal',
+        paragraphs: [
+          'Usahakan menyisihkan tabungan setelah menerima penghasilan, bukan hanya menunggu sisa uang pada akhir bulan.'
+        ]
+      },
+      {
+        heading: 'Pantau Perkembangan Tabungan',
+        paragraphs: [
+          'Catat jumlah uang yang berhasil disisihkan dan evaluasi perkembangannya secara berkala.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 3,
+    category: 'Pencatatan Keuangan',
+    title: 'Cara Mencatat Pemasukan dan Pengeluaran',
+    excerpt: 'Ketahui manfaat pencatatan transaksi dan cara memulainya agar arus keuangan lebih mudah dipantau.',
+    sections: [
+      {
+        heading: 'Mengapa Transaksi Perlu Dicatat?',
+        paragraphs: [
+          'Pencatatan transaksi membantu memberikan gambaran tentang kondisi keuangan. Kita dapat mengetahui jumlah pemasukan, pengeluaran, dan perubahan saldo.'
+        ]
+      },
+      {
+        heading: 'Catat Setiap Transaksi',
+        paragraphs: [
+          'Biasakan mencatat transaksi sesegera mungkin setelah terjadi. Tuliskan tanggal, nominal, kategori, dan keterangan transaksi.'
+        ]
+      },
+      {
+        heading: 'Gunakan Kategori Pengeluaran',
+        paragraphs: [
+          'Kelompokkan pengeluaran seperti makanan, transportasi, tempat tinggal, pendidikan, dan kebutuhan lainnya agar lebih mudah dianalisis.'
+        ]
+      },
+      {
+        heading: 'Periksa Laporan Keuangan',
+        paragraphs: [
+          'Gunakan catatan transaksi untuk mengevaluasi pengeluaran dan membandingkan kondisi keuangan dari satu bulan ke bulan berikutnya.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 4,
+    category: 'Dana Darurat',
+    title: 'Dana Darurat: Pengertian dan Cara Menyiapkannya',
+    excerpt: 'Kenali fungsi dana darurat dan langkah membangunnya untuk menghadapi kebutuhan tidak terduga.',
+    sections: [
+      {
+        heading: 'Apa Itu Dana Darurat?',
+        paragraphs: [
+          'Dana darurat adalah simpanan khusus yang disiapkan untuk menghadapi kejadian tidak terduga, seperti kehilangan pekerjaan, kebutuhan kesehatan, atau perbaikan penting.'
+        ]
+      },
+      {
+        heading: 'Tentukan Target Dana Darurat',
+        paragraphs: [
+          'Target dana darurat dapat disesuaikan dengan pengeluaran bulanan, jumlah tanggungan, kestabilan pendapatan, dan kondisi pribadi.',
+          'Sebagai gambaran, sebagian orang menargetkan dana sebesar beberapa bulan pengeluaran pokok.'
+        ]
+      },
+      {
+        heading: 'Sisihkan Secara Bertahap',
+        paragraphs: [
+          'Jika belum mampu mengumpulkan dana dalam jumlah besar, mulailah dengan menyisihkan uang secara rutin sesuai kemampuan.'
+        ]
+      },
+      {
+        heading: 'Pisahkan dari Uang Harian',
+        paragraphs: [
+          'Simpan dana darurat secara terpisah agar tidak mudah digunakan untuk kebutuhan konsumtif sehari-hari. Pastikan dana tersebut tetap mudah diakses saat diperlukan.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 5,
+    category: 'Literasi Keuangan',
+    title: 'Kesalahan Mengelola Keuangan yang Sering Dilakukan',
+    excerpt: 'Pelajari beberapa kesalahan umum dalam mengelola uang dan cara memperbaikinya.',
+    sections: [
+      {
+        heading: 'Tidak Membuat Anggaran',
+        paragraphs: [
+          'Tanpa anggaran, pengeluaran dapat berjalan tanpa perencanaan. Mulailah membuat batas pengeluaran sesuai pendapatan.'
+        ]
+      },
+      {
+        heading: 'Mengabaikan Pencatatan Transaksi',
+        paragraphs: [
+          'Tidak mencatat transaksi membuat kita sulit mengetahui kebiasaan pengeluaran. Biasakan mencatat setiap pemasukan dan pengeluaran.'
+        ]
+      },
+      {
+        heading: 'Tidak Menyiapkan Dana Darurat',
+        paragraphs: [
+          'Kebutuhan mendadak dapat mengganggu keuangan jika tidak ada dana cadangan. Sisihkan tabungan khusus secara bertahap.'
+        ]
+      },
+      {
+        heading: 'Tidak Melakukan Evaluasi',
+        paragraphs: [
+          'Periksa kondisi keuangan secara rutin agar kesalahan pengelolaan dapat diketahui dan diperbaiki lebih awal.'
+        ]
+      }
+    ]
+  }
+];
 // Setelah akun lolos, lanjutkan pemeriksaan MFA
 if (session && !mfaVerified) {
   return <div className="center">Menyiapkan keamanan akun…</div>;
@@ -2300,7 +2467,72 @@ if (!session && showTermsPage) return (
 </div>
     </div>
   </div>
-);             
+);  
+               if (!session && selectedArticle) return (
+  <div style={{
+    minHeight:'100vh',
+    background:'#080e1b',
+    color:'#f1f5f9',
+    padding:'40px 24px'
+  }}>
+    <div style={{
+      maxWidth:'850px',
+      margin:'auto'
+    }}>
+      <button
+        className="secondary"
+        onClick={()=>setSelectedArticle(null)}
+      >
+        ← Kembali ke Beranda
+      </button>
+
+      <p style={{
+        color:'#38bdf8',
+        marginTop:'35px',
+        fontSize:'13px'
+      }}>
+        {selectedArticle.category}
+      </p>
+
+      <h1 style={{
+        fontSize:'32px',
+        lineHeight:'1.4',
+        color:'#f1f5f9'
+      }}>
+        {selectedArticle.title}
+      </h1>
+
+      <p style={{
+        color:'#94a3b8',
+        lineHeight:'1.8',
+        marginBottom:'35px'
+      }}>
+        {selectedArticle.excerpt}
+      </p>
+
+      {selectedArticle.sections.map((section,index)=>(
+        <div key={index} style={{marginBottom:'30px'}}>
+          <h2 style={{
+            color:'#38bdf8',
+            fontSize:'21px'
+          }}>
+            {section.heading}
+          </h2>
+
+          {section.paragraphs.map((paragraph,i)=>(
+            <p key={i} style={{
+              color:'#cbd5e1',
+              fontSize:'15px',
+              lineHeight:'1.9'
+            }}>
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+);
 if (!session && !showLogin) return (
   <div style={{
     minHeight:'100vh',
@@ -2423,7 +2655,87 @@ if (!session && !showLogin) return (
           </div>
         ))}
       </section>
-      
+   <section style={{
+  marginTop:'75px',
+  maxWidth:'1000px',
+  marginLeft:'auto',
+  marginRight:'auto',
+  textAlign:'left'
+}}>
+  <h2 style={{
+    textAlign:'center',
+    fontSize:'28px',
+    color:'#f1f5f9',
+    marginBottom:'12px'
+  }}>
+    Artikel Edukasi Keuangan
+  </h2>
+
+  <p style={{
+    color:'#94a3b8',
+    textAlign:'center',
+    fontSize:'14px',
+    lineHeight:'1.8',
+    marginBottom:'30px'
+  }}>
+    Temukan informasi dan panduan praktis untuk
+    membantu mengelola keuangan dengan lebih baik.
+  </p>
+
+  <div style={{
+    display:'grid',
+    gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))',
+    gap:'20px'
+  }}>
+    {articles.map(article => (
+      <div
+        key={article.id}
+        style={{
+          background:'#111c2e',
+          border:'1px solid #263449',
+          borderRadius:'14px',
+          padding:'22px',
+          display:'flex',
+          flexDirection:'column'
+        }}
+      >
+        <span style={{
+          color:'#38bdf8',
+          fontSize:'12px',
+          marginBottom:'12px'
+        }}>
+          {article.category}
+        </span>
+
+        <h3 style={{
+          color:'#f1f5f9',
+          fontSize:'17px',
+          lineHeight:'1.6',
+          margin:'0 0 12px'
+        }}>
+          {article.title}
+        </h3>
+
+        <p style={{
+          color:'#94a3b8',
+          fontSize:'13px',
+          lineHeight:'1.8',
+          flex:1
+        }}>
+          {article.excerpt}
+        </p>
+
+        <button
+          className="secondary"
+          onClick={()=>setSelectedArticle(article)}
+          style={{marginTop:'15px'}}
+        >
+          Baca Selengkapnya →
+        </button>
+      </div>
+    ))}
+  </div>
+</section>   
 <section style={{
   marginTop:'75px',
   maxWidth:'900px',
