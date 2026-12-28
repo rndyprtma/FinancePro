@@ -306,6 +306,30 @@ const [session,setSession]=useState(null),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
 const [whatsappEnabled,setWhatsappEnabled]=useState(false);
+               useEffect(() => {
+  const defaultTitle = 'FinancePro - Aplikasi Pencatatan Keuangan Pribadi';
+  const defaultDescription = 'FinancePro membantu mengelola pemasukan, pengeluaran, rekening, dan laporan keuangan pribadi dengan lebih mudah.';
+
+  document.title = selectedArticle
+    ? selectedArticle.seoTitle
+    : defaultTitle;
+
+  let description = document.querySelector(
+    'meta[name="description"]'
+  );
+
+  if (!description) {
+    description = document.createElement('meta');
+    description.name = 'description';
+    document.head.appendChild(description);
+  }
+
+  description.content = selectedArticle
+    ? selectedArticle.metaDescription
+    : defaultDescription;
+
+}, [selectedArticle]);
+               
 // State Ubah Password
 const [oldPassword,setOldPassword]=useState('');
 const [newPassword,setNewPassword]=useState('');
@@ -2041,10 +2065,12 @@ const articles = [
 {
   id: 1,
   category: 'Perencanaan Keuangan',
-  author: 'Redaksi FinancePro',
-  publishedAt: '29 Desember 2026',
-  updatedAt: '29 Desember 2026',
-    title: 'Cara Mengatur Keuangan Pribadi bagi Pemula',
+author: 'Redaksi FinancePro',
+publishedAt: '29 Desember 2026',
+updatedAt: '29 Desember 2026',
+seoTitle: 'Cara Mengatur Keuangan Pribadi bagi Pemula | FinancePro',
+metaDescription: 'Pelajari cara mengatur keuangan pribadi, membuat anggaran bulanan, mengelola pengeluaran, dan membangun kebiasaan finansial yang sehat.',
+  title: 'Cara Mengatur Keuangan Pribadi bagi Pemula',
     excerpt: 'Pelajari cara mengatur pemasukan, pengeluaran, dan anggaran bulanan agar kondisi keuangan lebih terkontrol.',
     sections: [
       {
@@ -2090,6 +2116,8 @@ const articles = [
     author: 'Redaksi FinancePro',
 publishedAt: '29 Desember 2026',
 updatedAt: '29 Desember 2026',
+  seoTitle: 'Cara Membangun Kebiasaan Menabung | FinancePro',
+metaDescription: 'Pelajari cara menabung secara konsisten, menentukan target tabungan, dan mengatur penghasilan agar tujuan keuangan lebih mudah tercapai.',
     title: 'Cara Membangun Kebiasaan Menabung',
     excerpt: 'Pelajari langkah sederhana untuk membangun kebiasaan menabung secara konsisten.',
     sections: [
@@ -2134,6 +2162,8 @@ updatedAt: '29 Desember 2026',
     author: 'Redaksi FinancePro',
 publishedAt: '29 Desember 2026',
 updatedAt: '29 Desember 2026',
+    seoTitle: 'Cara Mencatat Pemasukan dan Pengeluaran | FinancePro',
+metaDescription: 'Panduan mencatat pemasukan dan pengeluaran harian agar arus kas, saldo, dan kondisi keuangan pribadi lebih mudah dipantau.',
     title: 'Cara Mencatat Pemasukan dan Pengeluaran',
     excerpt: 'Ketahui manfaat pencatatan transaksi dan cara memulainya agar arus keuangan lebih mudah dipantau.',
     sections: [
@@ -2177,6 +2207,8 @@ updatedAt: '29 Desember 2026',
     author: 'Redaksi FinancePro',
 publishedAt: '29 Desember 2026',
 updatedAt: '29 Desember 2026',
+    seoTitle: 'Dana Darurat: Pengertian dan Cara Menyiapkannya | FinancePro',
+metaDescription: 'Pelajari fungsi dana darurat, cara menghitung target simpanan, dan langkah menyiapkannya untuk menghadapi kebutuhan tidak terduga.',
     title: 'Dana Darurat: Pengertian dan Cara Menyiapkannya',
     excerpt: 'Kenali fungsi dana darurat dan langkah membangunnya untuk menghadapi kebutuhan tidak terduga.',
     sections: [
@@ -2222,6 +2254,8 @@ updatedAt: '29 Desember 2026',
     author: 'Redaksi FinancePro',
 publishedAt: '29 Desember 2026',
 updatedAt: '29 Desember 2026',
+    seoTitle: 'Kesalahan Mengelola Keuangan yang Sering Dilakukan | FinancePro',
+metaDescription: 'Kenali kesalahan umum dalam mengelola keuangan pribadi dan pelajari langkah praktis untuk memperbaiki kebiasaan finansial.',
     title: 'Kesalahan Mengelola Keuangan yang Sering Dilakukan',
     excerpt: 'Pelajari beberapa kesalahan umum dalam mengelola uang dan cara memperbaikinya.',
     sections: [
