@@ -3558,7 +3558,6 @@ style={{
         </div>
       )}
 
-```jsx
 {paymentRequestId && (
   <div className="panel" style={{
     marginTop:'20px',
