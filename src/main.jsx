@@ -872,7 +872,7 @@ async function login(e) {
       return;
     }
 
-    const signupEmail = `${username}@users.financepro.invalid`;
+    const signupEmail = `${username}@financepro-rndyprtma.vercel.app`;
 
     const { error } = await sb.auth.signUp({
       email: signupEmail,
@@ -888,15 +888,27 @@ async function login(e) {
   } else {
     const loginId = String(email || '').trim().toLowerCase();
 
-    const loginEmail = loginId.includes('@')
-      ? loginId
-      : `${loginId}@users.financepro.invalid`;
+const loginEmail = loginId.includes('@')
+  ? loginId
+  : `${loginId}@financepro-rndyprtma.vercel.app`;
 
-    const { data, error } = await sb.auth.signInWithPassword({
-      email: loginEmail,
-      password
-    });
+let { data, error } = await sb.auth.signInWithPassword({
+  email: loginEmail,
+  password
+});
 
+// Jika username baru gagal, coba format akun lama
+if (error && !loginId.includes('@')) {
+  const oldLoginEmail = `${loginId}@users.financepro.invalid`;
+
+  const oldResult = await sb.auth.signInWithPassword({
+    email: oldLoginEmail,
+    password
+  });
+
+  data = oldResult.data;
+  error = oldResult.error;
+}
     if (error) {
       const message = error.message?.toLowerCase() || '';
 
