@@ -859,6 +859,8 @@ const results = await Promise.all([
 sb.from('profiles').select('*'),
 sb.from('business_members').select('*'),
 sb.from('budgets').select('*'),
+sb.from('financial_goals').select('*').order('created_at', { ascending: false }),
+sb.from('goal_contributions').select('*').order('contribution_date', { ascending: false }),
 sb.from('subscriptions').select('*').eq('user_id', subscriptionUserId).maybeSingle()
 ]);
 const [
@@ -869,9 +871,11 @@ const [
   userResult,
   businessMemberResult,
   budgetResult,
+  goalsResult,
+  contributionsResult,
   subscriptionResult
 ] = results;
-   if (bankResult.error) {
+    if (bankResult.error) {
       notify('Gagal memuat rekening bank: ' + bankResult.error.message);
     } else {
       setBanks(bankResult.data || []);
@@ -911,6 +915,17 @@ if (businessMemberResult.error) {
   notify('Gagal memuat anggaran: ' + budgetResult.error.message);
 } else {
   setBudgets(budgetResult.data || []);
+}
+    if (goalsResult.error) {
+  notify('Gagal memuat target keuangan: ' + goalsResult.error.message);
+} else {
+  setGoals(goalsResult.data || []);
+}
+
+if (contributionsResult.error) {
+  notify('Gagal memuat kontribusi target: ' + contributionsResult.error.message);
+} else {
+  setGoalContributions(contributionsResult.data || []);
 }
 if (subscriptionResult.error) {
   notify('Gagal memuat langganan: ' + subscriptionResult.error.message);
@@ -1258,6 +1273,137 @@ async function saveTx(e) {
   );
 }
 
+async function saveGoal(e) {
+  e.preventDefault();
+
+  const amount = Number(goalForm.target_amount);
+
+  if (!goalForm.title.trim()) {
+    return notify('Nama target wajib diisi.');
+  }
+
+  if (!amount || amount <= 0) {
+    return notify('Nominal target harus lebih dari nol.');
+  }
+
+  const ownerId = membership
+    ? await sb.rpc('current_business_owner_id')
+    : { data: session.user.id, error: null };
+
+  if (ownerId.error || !ownerId.data) {
+    return notify('Gagal menentukan pemilik target keuangan.');
+  }
+
+  const data = {
+    user_id: ownerId.data,
+    created_by: session.user.id,
+    title: goalForm.title.trim(),
+    description: goalForm.description.trim() || null,
+    target_amount: amount,
+    target_date: goalForm.target_date || null
+  };
+
+  const result = editingGoalId
+    ? await sb
+        .from('financial_goals')
+        .update(data)
+        .eq('id', editingGoalId)
+    : await sb
+        .from('financial_goals')
+        .insert(data);
+
+  if (result.error) {
+    return notify('Gagal menyimpan target: ' + result.error.message);
+  }
+
+  await load();
+
+  setGoalForm({
+    title: '',
+    description: '',
+    target_amount: '',
+    target_date: ''
+  });
+
+  setEditingGoalId(null);
+
+  notify(
+    editingGoalId
+      ? 'Target berhasil diperbarui.'
+      : 'Target berhasil dibuat.',
+    'success'
+  );
+}
+
+async function deleteGoal(goal) {
+  if (!window.confirm(
+    `Yakin ingin menghapus target "${goal.title}" beserta riwayat kontribusinya?`
+  )) {
+    return;
+  }
+
+  const { error } = await sb
+    .from('financial_goals')
+    .delete()
+    .eq('id', goal.id);
+
+  if (error) {
+    return notify(
+      'Gagal menghapus target: ' + error.message
+    );
+  }
+
+  await load();
+
+  notify('Target berhasil dihapus.', 'success');
+}
+
+  
+async function saveGoalContribution(e) {
+  e.preventDefault();
+
+  const amount = Number(goalContributionForm.amount);
+
+  if (!selectedGoalId) {
+    return notify('Silakan pilih target keuangan.');
+  }
+
+  if (!amount || amount <= 0) {
+    return notify('Nominal kontribusi harus lebih dari nol.');
+  }
+
+  const data = {
+    goal_id: selectedGoalId,
+    amount,
+    contribution_date:
+      goalContributionForm.contribution_date || today(),
+    note: goalContributionForm.note.trim() || null,
+    created_by: session.user.id
+  };
+
+  const { error } = await sb
+    .from('goal_contributions')
+    .insert(data);
+
+  if (error) {
+    return notify(
+      'Gagal menyimpan kontribusi: ' + error.message
+    );
+  }
+
+  await load();
+
+  setGoalContributionForm({
+    amount: '',
+    contribution_date: today(),
+    note: ''
+  });
+
+  setSelectedGoalId(null);
+
+  notify('Kontribusi berhasil ditambahkan.', 'success');
+}
+             
 async function saveBudget(e) {
   e.preventDefault();
 
@@ -4596,7 +4742,349 @@ style={{
     </div>
   );
 })()}
-   
+
+{page==='goals'&&(()=>{
+  const activeGoals = goals.filter(g=>g.status==='active');
+
+  const getCollected = goalId =>
+    goalContributions
+      .filter(c=>c.goal_id===goalId)
+      .reduce((sum,c)=>sum+Number(c.amount),0);
+
+  const totalTarget = activeGoals.reduce(
+    (sum,g)=>sum+Number(g.target_amount),0
+  );
+
+  const totalCollected = activeGoals.reduce(
+    (sum,g)=>sum+getCollected(g.id),0
+  );
+
+  const canCreate = !isFree || activeGoals.length < 3;
+
+  return (
+    <div className="budget-page">
+
+      <div className="panel">
+        <h2>Target Keuangan</h2>
+        <p className="muted">
+          Rencanakan tujuan keuangan dan pantau perkembangan tabungan Anda.
+        </p>
+      </div>
+
+      <div className="grid-3" style={{marginTop:'18px'}}>
+        <div className="panel">
+          <span className="muted tiny">Target Aktif</span>
+          <h2>{activeGoals.length}</h2>
+        </div>
+
+        <div className="panel">
+          <span className="muted tiny">Total Target</span>
+          <h3>{money(totalTarget)}</h3>
+        </div>
+
+        <div className="panel">
+          <span className="muted tiny">Total Terkumpul</span>
+          <h3 style={{color:'#22c55e'}}>
+            {money(totalCollected)}
+          </h3>
+        </div>
+      </div>
+
+      <div className="panel" style={{marginTop:'18px'}}>
+        <h3>
+          {editingGoalId ? 'Perbarui Target' : 'Buat Target Keuangan'}
+        </h3>
+
+        {!canCreate && !editingGoalId ? (
+          <p className="muted">
+            Akun Free hanya dapat memiliki maksimal 3 target aktif.
+            Selesaikan atau batalkan target sebelumnya untuk membuat target baru.
+          </p>
+        ) : (
+          <form onSubmit={saveGoal}>
+            <div className="field">
+              <label>Nama Target</label>
+              <input
+                value={goalForm.title}
+                onChange={e=>setGoalForm({
+                  ...goalForm,
+                  title:e.target.value
+                })}
+                placeholder="Contoh: Dana Darurat"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label>Deskripsi</label>
+              <textarea
+                value={goalForm.description}
+                onChange={e=>setGoalForm({
+                  ...goalForm,
+                  description:e.target.value
+                })}
+                placeholder="Keterangan target (opsional)"
+              />
+            </div>
+
+            <div className="field">
+              <label>Nominal Target</label>
+              <input
+                type="number"
+                min="1"
+                value={goalForm.target_amount}
+                onChange={e=>setGoalForm({
+                  ...goalForm,
+                  target_amount:e.target.value
+                })}
+                placeholder="Masukkan nominal target"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label>Tanggal Target</label>
+              <input
+                type="date"
+                value={goalForm.target_date}
+                onChange={e=>setGoalForm({
+                  ...goalForm,
+                  target_date:e.target.value
+                })}
+              />
+            </div>
+
+            <button className="primary" type="submit">
+              {editingGoalId ? 'Simpan Perubahan' : 'Buat Target'}
+            </button>
+
+            {editingGoalId && (
+              <button
+                type="button"
+                className="secondary"
+                style={{marginLeft:'8px'}}
+                onClick={()=>{
+                  setEditingGoalId(null);
+                  setGoalForm({
+                    title:'',
+                    description:'',
+                    target_amount:'',
+                    target_date:''
+                  });
+                }}
+              >
+                Batal
+              </button>
+            )}
+          </form>
+        )}
+      </div>
+
+      <div style={{marginTop:'28px'}}>
+        <h3>Daftar Target Keuangan</h3>
+
+        {goals.length===0 ? (
+          <p className="muted">
+            Belum ada target keuangan. Silakan buat target pertama Anda.
+          </p>
+        ) : goals.map(goal=>{
+          const collected = getCollected(goal.id);
+          const remaining = Math.max(
+            0,
+            Number(goal.target_amount)-collected
+          );
+          const percent = Math.min(
+            100,
+            collected/Number(goal.target_amount)*100
+          );
+
+          return (
+            <div className="budget-card" key={goal.id}>
+              <div style={{
+                display:'flex',
+                justifyContent:'space-between',
+                alignItems:'center',
+                gap:'12px',
+                flexWrap:'wrap'
+              }}>
+                <div>
+                  <strong>{goal.title}</strong>
+                  <p className="muted tiny">
+                    {goal.description || 'Target keuangan'}
+                  </p>
+                  <span className="muted tiny">
+                    Status: {goal.status==='active'
+                      ? 'Aktif'
+                      : goal.status==='completed'
+                        ? 'Selesai'
+                        : 'Dibatalkan'}
+                  </span>
+                </div>
+
+                <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+                  {goal.status==='active' && (
+                    <>
+                      <button
+                        className="secondary"
+                        type="button"
+                        onClick={()=>{
+                          setEditingGoalId(goal.id);
+                          setGoalForm({
+                            title:goal.title,
+                            description:goal.description || '',
+                            target_amount:String(goal.target_amount),
+                            target_date:goal.target_date || ''
+                          });
+                        }}
+                      >
+                        <Pencil size={14}/> Edit
+                      </button>
+
+                      <button
+                        className="secondary"
+                        type="button"
+                        onClick={()=>setSelectedGoalId(goal.id)}
+                      >
+                        <Plus size={14}/> Kontribusi
+                      </button>
+                    </>
+                  )}
+
+                  <button
+                    className="secondary deletebtn"
+                    type="button"
+                    onClick={()=>deleteGoal(goal)}
+                  >
+                    <Trash2 size={14}/> Hapus
+                  </button>
+                </div>
+              </div>
+
+              <p>
+                Terkumpul: <strong>{money(collected)}</strong>
+                {' / '}
+                {money(goal.target_amount)}
+              </p>
+
+              <div className="budget-progress">
+                <div style={{
+                  width:`${percent}%`,
+                  height:'100%',
+                  background:'#22c55e',
+                  borderRadius:'20px'
+                }}/>
+              </div>
+
+              <p className="tiny muted">
+                {percent.toFixed(1)}% tercapai
+              </p>
+
+              <p>
+                Sisa target: <strong>{money(remaining)}</strong>
+              </p>
+
+              {goal.target_date && (
+                <p className="tiny muted">
+                  Tanggal target: {goal.target_date}
+                </p>
+              )}
+
+              {selectedGoalId===goal.id && (
+                <div className="panel" style={{marginTop:'15px'}}>
+                  <h4>Tambah Kontribusi</h4>
+
+                  <form onSubmit={saveGoalContribution}>
+                    <div className="field">
+                      <label>Nominal Kontribusi</label>
+                      <input
+                        type="number"
+                        min="1"
+                        value={goalContributionForm.amount}
+                        onChange={e=>setGoalContributionForm({
+                          ...goalContributionForm,
+                          amount:e.target.value
+                        })}
+                        required
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label>Tanggal</label>
+                      <input
+                        type="date"
+                        value={goalContributionForm.contribution_date}
+                        onChange={e=>setGoalContributionForm({
+                          ...goalContributionForm,
+                          contribution_date:e.target.value
+                        })}
+                        required
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label>Catatan</label>
+                      <input
+                        value={goalContributionForm.note}
+                        onChange={e=>setGoalContributionForm({
+                          ...goalContributionForm,
+                          note:e.target.value
+                        })}
+                        placeholder="Catatan (opsional)"
+                      />
+                    </div>
+
+                    <button className="primary" type="submit">
+                      Simpan Kontribusi
+                    </button>
+
+                    <button
+                      type="button"
+                      className="secondary"
+                      style={{marginLeft:'8px'}}
+                      onClick={()=>setSelectedGoalId(null)}
+                    >
+                      Batal
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              <div style={{marginTop:'15px'}}>
+                <strong>Riwayat Kontribusi</strong>
+
+                {goalContributions.filter(c=>c.goal_id===goal.id).length===0 ? (
+                  <p className="muted tiny">
+                    Belum ada kontribusi.
+                  </p>
+                ) : goalContributions
+                  .filter(c=>c.goal_id===goal.id)
+                  .map(c=>(
+                    <div
+                      key={c.id}
+                      style={{
+                        display:'flex',
+                        justifyContent:'space-between',
+                        gap:'10px',
+                        padding:'8px 0',
+                        borderBottom:'1px solid var(--border)'
+                      }}
+                    >
+                      <span className="tiny">
+                        {c.contribution_date}
+                        {c.note ? ` - ${c.note}` : ''}
+                      </span>
+                      <strong>{money(c.amount)}</strong>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+})()}
+    
 {page==='upgrade'&&(
   <div className="settingsgrid">
     <div className="panel">
