@@ -1,41 +1,33 @@
 
-<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://financepro-rndyprtma.vercel.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-
   <url>
     <loc>https://financepro-rndyprtma.vercel.app/artikel/cara-mengatur-keuangan-pribadi-bagi-pemula</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
   <url>
     <loc>https://financepro-rndyprtma.vercel.app/artikel/cara-membangun-kebiasaan-menabung</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
   <url>
     <loc>https://financepro-rndyprtma.vercel.app/artikel/cara-mencatat-pemasukan-dan-pengeluaran</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
   <url>
     <loc>https://financepro-rndyprtma.vercel.app/artikel/dana-darurat-pengertian-dan-cara-menyiapkannya</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
   <url>
     <loc>https://financepro-rndyprtma.vercel.app/artikel/kesalahan-mengelola-keuangan-yang-sering-dilakukan</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
 </urlset>
