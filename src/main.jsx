@@ -6385,5 +6385,59 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
 </main>
 </div>
 }
-function Stat({icon:Icon,label,value,color}) {return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
+
+function Stat({icon:Icon,label,value,color}) {
+  const [hidden, setHidden] = useState(false);
+
+  return (
+    <div className="stat" style={{position:'relative'}}>
+      <div className={'staticon '+color}>
+        <Icon size={19}/>
+      </div>
+
+      <small>{label}</small>
+
+      <strong>
+        {hidden ? '••••••••' : value}
+      </strong>
+
+      <button
+        type="button"
+        onClick={() => setHidden(!hidden)}
+        title={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
+        aria-label={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
+        style={{
+          position:'absolute',
+          right:'12px',
+          bottom:'10px',
+          background:'transparent',
+          border:'none',
+          color:'var(--muted)',
+          cursor:'pointer',
+          padding:'5px',
+          display:'flex',
+          alignItems:'center'
+        }}
+      >
+        {hidden ? (
+          <svg width="19" height="19" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 3l18 18"/>
+            <path d="M10.6 10.6a2 2 0 002.8 2.8"/>
+            <path d="M9.9 5.2A11 11 0 0112 5c5 0 9 7 9 7a16 16 0 01-3 3.5"/>
+            <path d="M6.2 6.2C3.7 8 3 12 3 12s4 7 9 7a9 9 0 003-.5"/>
+          </svg>
+        ) : (
+          <svg width="19" height="19" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        )}
+      </button>
+    </div>
+  );
+}
 createRoot(document.getElementById('root')).render(<App/>);
