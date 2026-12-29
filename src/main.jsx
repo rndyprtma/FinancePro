@@ -343,9 +343,6 @@ useEffect(() => {
   if (session && googleCheckedUserId !== session.user.id) {
     return;
   }
-useEffect(() => {
-  if (authLoading) return;
-
   const checkArticleUrl = () => {
     const pathname = window.location.pathname;
 
