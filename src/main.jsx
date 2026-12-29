@@ -4790,8 +4790,12 @@ style={{
         </div>
       </div>
 
-      <div className="panel" style={{marginTop:'18px'}}>
-        <h3>
+<div
+  id="goal-form"
+  className="panel"
+  style={{marginTop:'18px'}}
+>
+  <h3>
           {editingGoalId ? 'Perbarui Target' : 'Buat Target Keuangan'}
         </h3>
 
@@ -4927,15 +4931,20 @@ style={{
                       <button
                         className="secondary"
                         type="button"
-                        onClick={()=>{
-                          setEditingGoalId(goal.id);
-                          setGoalForm({
-                            title:goal.title,
-                            description:goal.description || '',
-                            target_amount:String(goal.target_amount),
-                            target_date:goal.target_date || ''
-                          });
-                        }}
+onClick={()=>{
+  setEditingGoalId(goal.id);
+  setGoalForm({
+    title:goal.title,
+    description:goal.description || '',
+    target_amount:String(goal.target_amount),
+    target_date:goal.target_date || ''
+  });
+
+  document.getElementById('goal-form')?.scrollIntoView({
+    behavior:'smooth',
+    block:'start'
+  });
+}}
                       >
                         <Pencil size={14}/> Edit
                       </button>
