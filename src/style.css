@@ -2103,3 +2103,56 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   align-self: flex-start;
   padding: 9px 18px;
 }
+/* FORM ANGGARAN - TAMPILAN RAPI */
+.budget-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 18px;
+}
+
+.budget-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  margin: 0;
+}
+
+.budget-form .field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.budget-form .field input,
+.budget-form .field textarea,
+.budget-form .field select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--input-bg, #0c192a);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+.budget-form .field input:focus,
+.budget-form .field textarea:focus,
+.budget-form .field select:focus {
+  border-color: #e8c16a;
+  box-shadow: 0 0 0 2px rgba(232,193,106,.12);
+}
+
+.budget-form button {
+  min-height: 40px;
+  align-self: flex-start;
+  padding: 9px 18px;
+}
