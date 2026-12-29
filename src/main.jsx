@@ -481,6 +481,8 @@ const [modal,setModal]=useState(''),[form,setForm]=useState({
     users:false
   }
 });
+               const [transactionProof,setTransactionProof]=useState(null);
+const [transactionProofPreview,setTransactionProofPreview]=useState('');
  const [reportMonth,setReportMonth]=useState(
   new Date().toISOString().slice(0,7)
 );
