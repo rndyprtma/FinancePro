@@ -454,7 +454,22 @@ const [budgetForm,setBudgetForm]=useState({
   budget_type:'recurring'
 });
 const [editingBudgetId,setEditingBudgetId]=useState(null);
- 
+ // TARGET KEUANGAN
+const [goals,setGoals]=useState([]);
+const [goalContributions,setGoalContributions]=useState([]);
+const [goalForm,setGoalForm]=useState({
+  title:'',
+  description:'',
+  target_amount:'',
+  target_date:''
+});
+const [editingGoalId,setEditingGoalId]=useState(null);
+const [goalContributionForm,setGoalContributionForm]=useState({
+  amount:'',
+  contribution_date:today(),
+  note:''
+});
+const [selectedGoalId,setSelectedGoalId]=useState(null);
 const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
 const [errorType,setErrorType]=useState('error');
  const [isSaving,setIsSaving]=useState(false);
