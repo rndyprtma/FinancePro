@@ -6390,7 +6390,9 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
 </button>
 </form></div>}
 </main>
-</div>;
+</div>
+);
 }
+
 function Stat({icon:Icon,label,value,color}) {return <div className="stat"><div className={'staticon '+color}><Icon size={19}/></div><small>{label}</small><strong>{value}</strong></div>}
 createRoot(document.getElementById('root')).render(<App/>);
