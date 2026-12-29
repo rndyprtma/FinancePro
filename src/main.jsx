@@ -3561,9 +3561,9 @@ const table=(rows,kind='tx')=><div className="tablewrap">
       'transactions',
       'transfers',
       'banks',
-      'reports',
-      'budgets'
-        'goals'
+'reports',
+'budgets',
+'goals'
     ].includes(id);
   });
 
