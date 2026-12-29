@@ -1121,6 +1121,7 @@ async function loginWithGoogle() {
   }
 }
 
+
 async function saveTx(e) {
   e.preventDefault();
 
@@ -1141,6 +1142,17 @@ async function saveTx(e) {
   if (!form.category_id) {
     return notify('Silakan pilih kategori.');
   }
+
+  if (
+    transactionProof &&
+    (
+      transactionProof.type !== 'image/jpeg' ||
+      transactionProof.size > 5 * 1024 * 1024
+    )
+  ) {
+    return notify('Lampiran harus JPG/JPEG dengan ukuran maksimal 5 MB.');
+  }
+
   const selectedBank = banks.find(
     b => b.id === form.bank_id
   );
@@ -1158,33 +1170,77 @@ async function saveTx(e) {
     bank_id: form.bank_id,
     category_id: form.category_id
   };
+
+  let transactionId = form.id;
   let result;
 
-  if (form.id) {
+  if (transactionId) {
     const { user_id, ...updateData } = data;
 
     result = await sb
       .from('transactions')
       .update(updateData)
-      .eq('id', form.id);
+      .eq('id', transactionId);
   } else {
     result = await sb
       .from('transactions')
-      .insert(data);
+      .insert(data)
+      .select('id')
+      .single();
+
+    if (!result.error) {
+      transactionId = result.data.id;
+    }
   }
 
   if (result.error) {
-    notify('Gagal menyimpan: ' + result.error.message);
-  } else {
-    setModal('');
-    await load();
-notify(
-  form.id
-    ? 'Transaksi berhasil diperbarui.'
-    : 'Transaksi berhasil disimpan.',
-  'success'
-);
+    return notify('Gagal menyimpan: ' + result.error.message);
   }
+
+  // Upload lampiran jika ada foto baru
+  if (transactionProof) {
+    const filePath =
+      `${selectedBank.user_id}/${transactionId}/${Date.now()}.jpg`;
+
+    const uploadResult = await sb.storage
+      .from('transaction-proofs')
+      .upload(filePath, transactionProof, {
+        contentType: 'image/jpeg',
+        upsert: false
+      });
+
+    if (uploadResult.error) {
+      return notify(
+        'Transaksi tersimpan, tetapi upload foto gagal: ' +
+        uploadResult.error.message
+      );
+    }
+
+    const updateProof = await sb
+      .from('transactions')
+      .update({ proof_path: filePath })
+      .eq('id', transactionId);
+
+    if (updateProof.error) {
+      return notify(
+        'Foto berhasil diunggah, tetapi alamat lampiran gagal disimpan: ' +
+        updateProof.error.message
+      );
+    }
+  }
+
+  setTransactionProof(null);
+  setTransactionProofPreview('');
+  setModal('');
+
+  await load();
+
+  notify(
+    form.id
+      ? 'Transaksi berhasil diperbarui.'
+      : 'Transaksi berhasil disimpan.',
+    'success'
+  );
 }
 
 async function saveBudget(e) {
@@ -2017,24 +2073,31 @@ notify('Pengguna berhasil dihapus.', 'success');
   await load();
 }
 
+
+
 const open=(m,extra={})=>{
+  setTransactionProof(null);
+  setTransactionProofPreview('');
+
   setForm({
     date:today(),
     amount:'',
     description:'',
     type:m==='income'||m==='expense'?m:'',
     category_id:'',
-bank_id:'',
-from_bank_id:'',
-to_bank_id:'',
-   note:'',
+    bank_id:'',
+    from_bank_id:'',
+    to_bank_id:'',
+    note:'',
     ...extra
   });
+
   setModal(m);
 };
  
 
-const editTx = (t) => {
+
+const editTx = async (t) => {
   open('editTx', {
     id: t.id,
     date: t.transaction_date,
@@ -2042,10 +2105,22 @@ const editTx = (t) => {
     description: t.description || '',
     type: t.type,
     category_id: t.category_id || '',
-    bank_id: t.bank_id || ''
+    bank_id: t.bank_id || '',
+    proof_path: t.proof_path || ''
   });
-};
 
+  if (t.proof_path) {
+    const { data, error } = await sb.storage
+      .from('transaction-proofs')
+      .createSignedUrl(t.proof_path, 3600);
+
+    if (error) {
+      notify('Gagal menampilkan lampiran: ' + error.message);
+    } else {
+      setTransactionProofPreview(data.signedUrl);
+    }
+  }
+};
 
 const deleteTx = async (t) => {
   const confirmDelete = window.confirm(
@@ -6376,6 +6451,60 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
     ))}
   </div>
 </>}
+  
+{(modal==='income'||modal==='expense'||modal==='editTx')&&(
+  <div style={{margin:'15px 0'}}>
+    <label style={{display:'block',marginBottom:'8px'}}>
+      Lampiran Bukti Transaksi (JPG)
+    </label>
+
+    <input
+      type="file"
+      accept=".jpg,.jpeg,image/jpeg"
+      onChange={e=>{
+        const file=e.target.files?.[0];
+
+        if(!file) return;
+
+        if(file.type!=='image/jpeg'){
+          notify('File harus berformat JPG/JPEG.');
+          e.target.value='';
+          return;
+        }
+
+        if(file.size>5*1024*1024){
+          notify('Ukuran foto maksimal 5 MB.');
+          e.target.value='';
+          return;
+        }
+
+        setTransactionProof(file);
+        setTransactionProofPreview(
+          URL.createObjectURL(file)
+        );
+      }}
+    />
+
+    {transactionProofPreview&&(
+      <img
+        src={transactionProofPreview}
+        alt="Preview bukti transaksi"
+        style={{
+          width:'100%',
+          maxHeight:'200px',
+          objectFit:'contain',
+          marginTop:'12px',
+          borderRadius:'10px'
+        }}
+      />
+    )}
+
+    <small className="muted">
+      Opsional. Format JPG/JPEG, maksimal 5 MB.
+    </small>
+  </div>
+)}
+ 
 <button
   type="submit"
   className="primary wide"
