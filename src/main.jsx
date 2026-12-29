@@ -6518,8 +6518,9 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
 }
 
 function Stat({icon:Icon,label,value,color}) {
-  const [hidden, setHidden] = useState(false);
-
+const [hidden, setHidden] = useState(
+  () => localStorage.getItem('financepro-hide-' + label) === 'true'
+);
   return (
     <div className="stat" style={{position:'relative'}}>
       <div className={'staticon '+color}>
@@ -6534,7 +6535,14 @@ function Stat({icon:Icon,label,value,color}) {
 
       <button
         type="button"
-        onClick={() => setHidden(!hidden)}
+onClick={() => {
+  const nextHidden = !hidden;
+  setHidden(nextHidden);
+  localStorage.setItem(
+    'financepro-hide-' + label,
+    String(nextHidden)
+  );
+}}
         title={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
         aria-label={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
         style={{
