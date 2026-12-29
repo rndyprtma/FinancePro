@@ -469,6 +469,7 @@ const [goalContributionForm,setGoalContributionForm]=useState({
   contribution_date:today(),
   note:''
 });
+const [editingGoalContributionId,setEditingGoalContributionId]=useState(null);
 const [selectedGoalId,setSelectedGoalId]=useState(null);
 const [banks,setBanks]=useState([]),[cats,setCats]=useState([]),[tx,setTx]=useState([]),[transfers,setTransfers]=useState([]),[users,setUsers]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
 const [errorType,setErrorType]=useState('error');
@@ -1357,7 +1358,28 @@ async function deleteGoal(goal) {
 
   notify('Target berhasil dihapus.', 'success');
 }
+async function deleteGoalContribution(contribution) {
+  if (!window.confirm(
+    'Yakin ingin menghapus kontribusi ini?'
+  )) {
+    return;
+  }
 
+  const { error } = await sb
+    .from('goal_contributions')
+    .delete()
+    .eq('id', contribution.id);
+
+  if (error) {
+    return notify(
+      'Gagal menghapus kontribusi: ' + error.message
+    );
+  }
+
+  await load();
+
+  notify('Kontribusi berhasil dihapus.', 'success');
+}
   
 async function saveGoalContribution(e) {
   e.preventDefault();
@@ -1377,17 +1399,28 @@ async function saveGoalContribution(e) {
     amount,
     contribution_date:
       goalContributionForm.contribution_date || today(),
-    note: goalContributionForm.note.trim() || null,
-    created_by: session.user.id
+    note: goalContributionForm.note.trim() || null
   };
 
-  const { error } = await sb
-    .from('goal_contributions')
-    .insert(data);
+  let result;
 
-  if (error) {
+  if (editingGoalContributionId) {
+    result = await sb
+      .from('goal_contributions')
+      .update(data)
+      .eq('id', editingGoalContributionId);
+  } else {
+    result = await sb
+      .from('goal_contributions')
+      .insert({
+        ...data,
+        created_by: session.user.id
+      });
+  }
+
+  if (result.error) {
     return notify(
-      'Gagal menyimpan kontribusi: ' + error.message
+      'Gagal menyimpan kontribusi: ' + result.error.message
     );
   }
 
@@ -1399,11 +1432,17 @@ async function saveGoalContribution(e) {
     note: ''
   });
 
+  setEditingGoalContributionId(null);
   setSelectedGoalId(null);
 
-  notify('Kontribusi berhasil ditambahkan.', 'success');
+  notify(
+    editingGoalContributionId
+      ? 'Kontribusi berhasil diperbarui.'
+      : 'Kontribusi berhasil ditambahkan.',
+    'success'
+  );
 }
-             
+               
 async function saveBudget(e) {
   e.preventDefault();
 
@@ -5000,8 +5039,11 @@ onClick={()=>{
 
               {selectedGoalId===goal.id && (
                 <div className="panel" style={{marginTop:'15px'}}>
-                  <h4>Tambah Kontribusi</h4>
-
+<h4>
+  {editingGoalContributionId
+    ? 'Edit Kontribusi'
+    : 'Tambah Kontribusi'}
+</h4>
                   <form onSubmit={saveGoalContribution}>
                     <div className="field">
                       <label>Nominal Kontribusi</label>
@@ -5043,7 +5085,9 @@ onClick={()=>{
                     </div>
 
                     <button className="primary" type="submit">
-                      Simpan Kontribusi
+                      {editingGoalContributionId
+  ? 'Simpan Perubahan'
+  : 'Simpan Kontribusi'}
                     </button>
 
                     <button
@@ -5061,30 +5105,60 @@ onClick={()=>{
               <div style={{marginTop:'15px'}}>
                 <strong>Riwayat Kontribusi</strong>
 
-                {goalContributions.filter(c=>c.goal_id===goal.id).length===0 ? (
-                  <p className="muted tiny">
-                    Belum ada kontribusi.
-                  </p>
-                ) : goalContributions
-                  .filter(c=>c.goal_id===goal.id)
-                  .map(c=>(
-                    <div
-                      key={c.id}
-                      style={{
-                        display:'flex',
-                        justifyContent:'space-between',
-                        gap:'10px',
-                        padding:'8px 0',
-                        borderBottom:'1px solid var(--border)'
-                      }}
-                    >
-                      <span className="tiny">
-                        {c.contribution_date}
-                        {c.note ? ` - ${c.note}` : ''}
-                      </span>
-                      <strong>{money(c.amount)}</strong>
-                    </div>
-                  ))}
+{goalContributions.filter(c=>c.goal_id===goal.id).length===0 ? (
+  <p className="muted tiny">
+    Belum ada kontribusi.
+  </p>
+) : goalContributions
+  .filter(c=>c.goal_id===goal.id)
+  .map(c=>(
+    <div
+      key={c.id}
+      style={{
+        display:'flex',
+        justifyContent:'space-between',
+        alignItems:'center',
+        gap:'10px',
+        padding:'10px 0',
+        borderBottom:'1px solid var(--border)',
+        flexWrap:'wrap'
+      }}
+    >
+      <div>
+        <strong>{money(c.amount)}</strong>
+        <p className="tiny muted" style={{margin:'3px 0'}}>
+          {c.contribution_date}
+          {c.note ? ` - ${c.note}` : ''}
+        </p>
+      </div>
+
+      <div style={{display:'flex',gap:'7px'}}>
+        <button
+          type="button"
+          className="secondary"
+          onClick={()=>{
+            setSelectedGoalId(goal.id);
+            setEditingGoalContributionId(c.id);
+            setGoalContributionForm({
+              amount:String(c.amount),
+              contribution_date:c.contribution_date,
+              note:c.note || ''
+            });
+          }}
+        >
+          <Pencil size={14}/> Edit
+        </button>
+
+        <button
+          type="button"
+          className="secondary deletebtn"
+          onClick={()=>deleteGoalContribution(c)}
+        >
+          <Trash2 size={14}/> Hapus
+        </button>
+      </div>
+    </div>
+  ))}
               </div>
             </div>
           );
