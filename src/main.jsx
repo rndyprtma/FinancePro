@@ -3516,7 +3516,6 @@ const table=(rows,kind='tx')=><div className="tablewrap">
     <button
       key={id}
       className={page === id ? 'nav active' : 'nav'}
-      onClick={() => {
 onClick={() => {
   const paths = {
     dashboard: 'dashboard',
