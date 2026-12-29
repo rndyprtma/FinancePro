@@ -343,32 +343,70 @@ useEffect(() => {
   if (session && googleCheckedUserId !== session.user.id) {
     return;
   }
+useEffect(() => {
+  if (authLoading) return;
+
+  if (session && googleCheckedUserId !== session.user.id) {
+    return;
+  }
+
   const checkArticleUrl = () => {
-    const match = window.location.pathname.match(
-      /^\/artikel\/([^/]+)\/?$/
-    );
-    if (!match) {
-      setSelectedArticle(null);
-      return;
-    }
-    const slug = decodeURIComponent(match[1]);
-    const article = articles.find(item => {
-      const articleSlug = item.title
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-');
-      return articleSlug === slug;
-    });
-    setSelectedArticle(article || null);
+    const pathname = window.location.pathname;
+
+    const articleMatch = pathname.match(
+      /^\/artikel\/([^/]+)\/?$/
+    );
+
+    if (articleMatch) {
+      const slug = decodeURIComponent(articleMatch[1]);
+
+      const article = articles.find(item => {
+        const articleSlug = item.title
+          .toLowerCase()
+          .replace(/[^\w\s-]/g, '')
+          .trim()
+          .replace(/\s+/g, '-');
+
+        return articleSlug === slug;
+      });
+
+      setSelectedArticle(article || null);
+      return;
+    }
+
+    setSelectedArticle(null);
+
+    const routePages = {
+      '/': 'dashboard',
+      '/dashboard': 'dashboard',
+      '/transaksi': 'transactions',
+      '/transfer': 'transfers',
+      '/laporan': 'reports',
+      '/anggaran': 'budgets',
+      '/rekening': 'banks',
+      '/pengguna': 'users',
+      '/backup': 'backup',
+      '/keamanan': 'security',
+      '/pengaturan': 'settings',
+      '/premium': 'upgrade'
+    };
+
+    const nextPage = routePages[pathname];
+
+    if (nextPage) {
+      setPage(nextPage);
+    }
   };
+
   checkArticleUrl();
+
   window.addEventListener('popstate', checkArticleUrl);
+
   return () => {
-    window.removeEventListener('popstate', checkArticleUrl);
+    window.removeEventListener('popstate', checkArticleUrl);
   };
-}, [authLoading, session, googleCheckedUserId]);            
-// State Ubah Password
+}, [authLoading, session, googleCheckedUserId]);
+     // State Ubah Password
 const [oldPassword,setOldPassword]=useState('');
 const [newPassword,setNewPassword]=useState('');
 const [confirmPassword,setConfirmPassword]=useState('');
@@ -3479,10 +3517,31 @@ const table=(rows,kind='tx')=><div className="tablewrap">
       key={id}
       className={page === id ? 'nav active' : 'nav'}
       onClick={() => {
-        setPage(id);
-        setMobileMenuOpen(false);
-      }}
-    >
+onClick={() => {
+  const paths = {
+    dashboard: 'dashboard',
+    transactions: 'transaksi',
+    transfers: 'transfer',
+    reports: 'laporan',
+    budgets: 'anggaran',
+    banks: 'rekening',
+    users: 'pengguna',
+    backup: 'backup',
+    security: 'keamanan',
+    settings: 'pengaturan',
+    upgrade: 'premium'
+  };
+
+  window.history.pushState(
+    {},
+    '',
+    '/' + (paths[id] || id)
+  );
+
+  setPage(id);
+  setMobileMenuOpen(false);
+}}
+  >
       <I size={17}/>
       {n}
     </button>
