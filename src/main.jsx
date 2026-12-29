@@ -4844,8 +4844,8 @@ style={{
             Selesaikan atau batalkan target sebelumnya untuk membuat target baru.
           </p>
         ) : (
-          <form onSubmit={saveGoal}>
-            <div className="field">
+<form onSubmit={saveGoal} className="goal-form">
+  <div className="field">
               <label>Nama Target</label>
               <input
                 value={goalForm.title}
@@ -5044,8 +5044,8 @@ onClick={()=>{
     ? 'Edit Kontribusi'
     : 'Tambah Kontribusi'}
 </h4>
-                  <form onSubmit={saveGoalContribution}>
-                    <div className="field">
+<form onSubmit={saveGoalContribution} className="goal-form">
+  <div className="field">
                       <label>Nominal Kontribusi</label>
                       <input
                         type="number"
