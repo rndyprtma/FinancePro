@@ -2171,3 +2171,33 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .budget-form .field select option {
   color: var(--muted);
 }
+.budget-month-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 180px;
+  min-width: 180px;
+}
+
+.budget-month-field input {
+  width: 100%;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.budget-month-field svg {
+  position: absolute;
+  right: 9px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.budget-month-field input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 0;
+  width: 36px;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
