@@ -4611,23 +4611,16 @@ return (
  <label style={{margin:0}}>
     Periode Anggaran
   </label>
-<input
-  type="month"
-  value={budgetMonth}
-  onChange={e=>setBudgetMonth(e.target.value)}
-  style={{
-    width:'180px',
-    minHeight:'44px',
-    padding:'10px 13px',
-    fontSize:'13px',
-    border:'1px solid var(--border)',
-    borderRadius:'9px',
-    background:'var(--input-bg, #0c192a)',
-    color:'var(--text)',
-    boxSizing:'border-box'
-  }}
-/>
-
+<div className="dashboard-date-field budget-month-field">
+  <input
+    type="month"
+    value={budgetMonth}
+    onChange={e=>setBudgetMonth(e.target.value)}
+    aria-label="Periode Anggaran"
+  />
+  <CalendarDays size={18}/>
+</div>
+  
 </div>
 <div className="panel">
   <h3>Tambah atau Perbarui Anggaran</h3>
