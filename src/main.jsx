@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{createClient}from'@supabase/supabase-js';
 import{AreaChart,Area,BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,Legend}from'recharts';
-import{LayoutDashboard,ArrowLeftRight,Landmark,Settings,LogOut,Plus,Sun,Moon,Wallet,TrendingUp,TrendingDown,ArrowRightLeft,Trash2,Users,LockKeyhole,Download,ShieldCheck,CalendarDays,Pencil,Headset}from'lucide-react';import './style.css';
+import{LayoutDashboard,ArrowLeftRight,Landmark,Settings,LogOut,Plus,Sun,Moon,Wallet,TrendingUp,TrendingDown,ArrowRightLeft,Trash2,Users,LockKeyhole,Download,ShieldCheck,CalendarDays,Pencil,Headset,Target}from'lucide-react';import './style.css';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_ANON_KEY;
 const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
@@ -3408,13 +3408,14 @@ const nav = [
   ['banks','Rekening Bank',Landmark],
   ['reports','Laporan',TrendingUp],
   ['budgets','Anggaran',Wallet],
+  ['goals','Target Keuangan',Target],
   ['users','Manajemen Pengguna',Users],
   ['backup','Backup & Restore',Download],
   ...(!isPremium ? [['upgrade','Upgrade Premium',Wallet]] : []),
   ['security','Keamanan',ShieldCheck],
   ['settings','Pengaturan',Settings],
 ];
-
+               
 const title = page === 'guide'
   ? 'Panduan Penggunaan'
   : nav.find(n => n[0] === page)?.[1] || 'Dashboard';
@@ -3562,17 +3563,19 @@ const table=(rows,kind='tx')=><div className="tablewrap">
       'banks',
       'reports',
       'budgets'
+        'goals'
     ].includes(id);
   });
 
-  const mainIds = [
-    'dashboard',
-    'transactions',
-    'transfers',
-    'reports',
-    'budgets'
-  ];
-
+const mainIds = [
+  'dashboard',
+  'transactions',
+  'transfers',
+  'reports',
+  'budgets',
+  'goals'
+];
+  
   const advancedIds = [
     'banks',
     'users',
@@ -3593,6 +3596,7 @@ onClick={() => {
     transfers: 'transfer',
     reports: 'laporan',
     budgets: 'anggaran',
+    goals: 'target-keuangan',
     banks: 'rekening',
     users: 'pengguna',
     backup: 'backup',
