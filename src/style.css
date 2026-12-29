@@ -2156,3 +2156,18 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   align-self: flex-start;
   padding: 9px 18px;
 }
+/* PERAPIAN LABEL DAN DROPDOWN ANGGARAN */
+.budget-form .field label {
+  width: 100%;
+  text-align: left;
+  align-self: flex-start;
+}
+
+.budget-form .field select {
+  color: var(--muted);
+  text-align: left;
+}
+
+.budget-form .field select option {
+  color: var(--muted);
+}
