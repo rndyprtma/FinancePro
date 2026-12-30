@@ -2504,3 +2504,43 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .dark .goal-form textarea::placeholder {
   color: #aab8c8 !important;
 }
+/* MENU LANJUTAN - SELARAS DENGAN SIDEBAR */
+.advanced-menu {
+  margin: 0;
+  padding: 0;
+  border: none;
+  width: 100%;
+}
+
+.advanced-menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  margin: 0;
+  border-radius: 9px;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.advanced-menu-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-menu-toggle:hover {
+  background: rgba(73, 237, 181, 0.10);
+}
+
+.advanced-arrow {
+  color: var(--muted);
+  transition: transform .2s ease;
+}
+
+.advanced-menu[open] .advanced-arrow {
+  transform: rotate(180deg);
+}
