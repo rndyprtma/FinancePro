@@ -2528,36 +2528,26 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .advanced-menu-toggle {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 8px;
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;
-  margin: 0;
-  border-radius: 9px;
-  color: var(--text);
-  cursor: pointer;
-  list-style: none;
+  margin: 0 0 8px;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 600;
-}
-
-.advanced-menu-toggle::-webkit-details-marker {
-  display: none;
-}
-
-.advanced-menu-toggle:hover {
-  background: rgba(73, 237, 181, 0.10);
+  cursor: pointer;
+  list-style: none;
 }
 
 .advanced-arrow {
-  color: var(--text);
-  font-size: 17px;
+  color: inherit;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 1;
+  position: relative;
+  top: -2px;
   transition: transform 0.2s ease;
 }
 
