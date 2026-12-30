@@ -2487,29 +2487,20 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .light .budget-card .tiny {
   color: #e0e7e5 !important;
 }
-/* DARK MODE - FORM ANGGARAN & TARGET KEUANGAN */
-.dark .budget-form,
-.dark .goal-form {
-  background-color: #1b2f46 !important;
-  border-color: #30465e;
-  border-radius: 12px;
-  padding: 16px;
-}
-
-/* Warna teks form */
-.dark .budget-form label,
-.dark .goal-form label {
-  color: #ffffff;
-}
-
-/* Input form */
+/* DARK MODE - KOLOM INPUT ANGGARAN & TARGET */
 .dark .budget-form input,
 .dark .budget-form select,
 .dark .budget-form textarea,
 .dark .goal-form input,
 .dark .goal-form select,
 .dark .goal-form textarea {
-  background-color: #122338;
-  color: #ffffff;
-  border-color: #40566e;
+  background-color: #1b2f46 !important;
+  color: #ffffff !important;
+  border-color: #40566e !important;
+}
+
+.dark .budget-form input::placeholder,
+.dark .goal-form input::placeholder,
+.dark .goal-form textarea::placeholder {
+  color: #aab8c8 !important;
 }
