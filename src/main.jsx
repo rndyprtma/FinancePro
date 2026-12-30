@@ -307,6 +307,13 @@ const [session,setSession]=useState(null),
 [showTermsPage,setShowTermsPage]=useState(false),
 [selectedArticle,setSelectedArticle]=useState(null),
 [dark,setDark]=useState(()=>localStorage.getItem('financepro-theme')!=='light'),
+  
+useEffect(() => {
+  localStorage.setItem(
+    'financepro-theme',
+    dark ? 'dark' : 'light'
+  )
+}, [dark])
 [period,setPeriod]=useState('month'),
 [year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
@@ -442,12 +449,14 @@ const [endDate,setEndDate]=useState(() => {
 const [mfaChecking,setMfaChecking]=useState(false);
  const [mfaEnabled,setMfaEnabled]=useState(false);
 const [colorTheme,setColorTheme]=useState(
-  ()=>localStorage.getItem('financepro-color-theme')||'ocean'
+
+() => localStorage.getItem('financepro-color-theme') || 'midnight-emerald'
 );
-useEffect(()=>{
-  localStorage.setItem('financepro-color-theme',colorTheme);
-},[colorTheme]);
-const [budgets,setBudgets]=useState([]);
+useEffect(() => {
+  localStorage.setItem('financepro-color-theme', colorTheme);
+}, [colorTheme]);
+
+  const [budgets,setBudgets]=useState([]);
  const [subscription,setSubscription]=useState(null);
  const [businessMembers,setBusinessMembers]=useState([]);
 const [budgetLoading,setBudgetLoading]=useState(false);
