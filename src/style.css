@@ -2226,3 +2226,27 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0;
   cursor: pointer;
 }
+
+/* Input Anggaran - Light Mode */
+.light .budget-form .field input,
+.light .budget-form .field select,
+.light .budget-form .field textarea {
+  background-color: #e9edf2 !important;
+  color: #18263a !important;
+  border: 1px solid #aab6c5 !important;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.light .budget-form .field input::placeholder {
+  color: #718096 !important;
+  opacity: 1;
+}
+
+.light .budget-form .field input:focus,
+.light .budget-form .field select:focus,
+.light .budget-form .field textarea:focus {
+  border-color: #c49a42 !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(196,154,66,.15);
+}
