@@ -1711,35 +1711,48 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     padding: 17px;
   }
 }
-/* Pemisah Menu Lanjutan Sidebar */
+/* MENU LANJUTAN SIDEBAR */
 .advanced-menu {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
+  width: 100%;
 }
+
 .advanced-menu-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: pointer;
+  width: 100%;
+  min-height: 42px;
   padding: 10px 12px;
-  margin-bottom: 8px;
+  margin: 0 0 8px;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 1;
+  cursor: pointer;
   list-style: none;
-  opacity: 0.8;
+  box-sizing: border-box;
 }
 
 .advanced-menu-toggle::-webkit-details-marker {
   display: none;
 }
 
+.advanced-menu-toggle:hover {
+  background: var(--line);
+}
+
 .advanced-arrow {
+  color: var(--muted);
   transition: transform 0.2s ease;
 }
 
 .advanced-menu[open] .advanced-arrow {
   transform: rotate(180deg);
 }
-
 /* FinancePro - User Guide */
 .guide-page {
   width: 100%;
