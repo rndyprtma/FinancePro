@@ -3851,15 +3851,16 @@ onClick={() => {
   .map(renderNavItem)}
 
 {visibleNav.some(([id]) => advancedIds.includes(id)) && (
-  <>
-    <small className="navlabel">
-      MENU LANJUTAN
-    </small>
+  <details className="advanced-menu">
+    <summary className="navlabel advanced-menu-toggle">
+      <span>MENU LANJUTAN</span>
+      <span className="advanced-arrow">⌄</span>
+    </summary>
 
     {visibleNav
       .filter(([id]) => advancedIds.includes(id))
       .map(renderNavItem)}
-  </>
+  </details>
 )}
       {whatsappEnabled && whatsappPhone && (
   <div style={{marginTop:'12px'}}>
