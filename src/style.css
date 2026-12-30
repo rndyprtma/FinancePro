@@ -2417,3 +2417,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .light .goal-history .tiny {
   color: #526176 !important;
 }
+/* FIX SELURUH TEKS TARGET KEUANGAN - LIGHT MODE */
+.light .goal-history,
+.light .goal-history * {
+  color: #18263a !important;
+}
+
+.light .goal-history .muted,
+.light .goal-history .tiny {
+  color: #526176 !important;
+}
+
+.light .goal-form label {
+  color: #18263a !important;
+}
