@@ -5,6 +5,11 @@ import{AreaChart,Area,BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveC
 import{LayoutDashboard,ArrowLeftRight,Landmark,Settings,LogOut,Plus,Sun,Moon,Wallet,TrendingUp,TrendingDown,ArrowRightLeft,Trash2,Users,LockKeyhole,Download,ShieldCheck,CalendarDays,Pencil,Headset,Target}from'lucide-react';import './style.css';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_ANON_KEY;
 const sb=url&&key&&!url.includes('YOUR_')?createClient(url,key):null;
+console.log('SUPABASE CLIENT CHECK:', {
+  clientReady: !!sb,
+  projectHost: url ? new URL(url).host : 'URL kosong',
+  keyAvailable: !!key
+});
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
 
