@@ -3953,7 +3953,14 @@ onClick={() => {
 </div>
 </header>
 {error&&<div className={`notice ${errorType}`} onClick={()=>setError('')}>{error}　×</div>}
-{loading&&<p className="muted">Memuat data…</p>}
+
+{loading && (
+  <div className="loading-screen">
+    <div className="loading-logo">F</div>
+    <div className="loading-spinner"></div>
+    <p>MEMUAT FINANCEPRO...</p>
+  </div>
+)}
    
 {page === 'guide' && (
   <div className="guide-page">
