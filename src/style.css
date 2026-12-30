@@ -2323,3 +2323,84 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @keyframes financeSpin {
   to { transform: rotate(360deg); }
 }
+/* MIDNIGHT EMERALD - PREMIUM LOADING SCREEN */
+.premium-loading {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(20, 110, 82, 0.30),
+      transparent 50%
+    ),
+    linear-gradient(
+      145deg,
+      #07130f 0%,
+      #0b1c18 55%,
+      #06100d 100%
+    );
+  color: #e8fff5;
+}
+
+.premium-loading .loading-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.premium-loading .loading-logo {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: linear-gradient(140deg, #49edb5, #087e72);
+  color: #06251d;
+  font-size: 27px;
+  font-weight: 900;
+  box-shadow: 0 5px 35px rgba(39, 219, 164, 0.25);
+}
+
+.premium-loading .loading-brand b {
+  color: #e8fff5;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.premium-loading .loading-brand b span {
+  color: #49edb5;
+}
+
+.premium-loading .loading-brand small {
+  display: block;
+  margin-top: 5px;
+  color: #80b9a5;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.premium-loading .loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(73, 237, 181, 0.18);
+  border-top-color: #49edb5;
+  border-radius: 50%;
+  animation: financeSpin 0.8s linear infinite;
+}
+
+.premium-loading p {
+  color: #80b9a5;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+@keyframes financeSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
