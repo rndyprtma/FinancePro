@@ -5673,12 +5673,10 @@ onClick={()=>{
           Tidak ada perpanjangan atau penagihan otomatis.
         </p>
       </div>
-      </>
 )}
     </div>
   </div>
 )}
-
     
  {page==='settings'&&<div className="settingsgrid">
 
