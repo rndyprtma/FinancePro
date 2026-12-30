@@ -320,6 +320,30 @@
   background: #fff1f2;
   border-color: #fecdd3;
 }
+
+/* Perbaikan kolom input pada Light Mode */
+.light input:not([type="checkbox"]):not([type="radio"]),
+.light select,
+.light textarea {
+  background: #ffffff !important;
+  color: #18263a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #8491a3 !important;
+  opacity: 1;
+}
+
+.light input:focus,
+.light select:focus,
+.light textarea:focus {
+  border-color: #d4af5f !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212,175,95,.12);
+}
+
 /* Efek hover menu sidebar Light Elegant */
 .light .nav:hover {
   background: #e2eaf3;
