@@ -2421,7 +2421,13 @@ if (
   session &&
   googleCheckedUserId !== session.user.id
 ) {
-  return <div className="auth">Memeriksa akses akun...</div>;
+  return (
+    <div className="loading-screen">
+      <div className="loading-logo">F</div>
+      <div className="loading-spinner"></div>
+      <p>MEMERIKSA AKSES AKUN...</p>
+    </div>
+  );
 }
 const articles = [
 {
