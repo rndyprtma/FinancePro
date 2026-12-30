@@ -5354,21 +5354,55 @@ onClick={()=>{
                         destination.provider_code}
                     </h3>
 
-                    <p className="muted tiny">Nama Pemilik</p>
-                    <b>{destination.account_name}</b>
+<p className="muted tiny">Nama Pemilik</p>
+<b>{destination.account_name}</b>
 
-                    <p className="muted tiny" style={{
-                      marginTop:'12px'
-                    }}>
-                      Nomor Rekening / E-Wallet
-                    </p>
-                    <b style={{
-                      fontSize:'18px',
-                      letterSpacing:'0.5px',
-                      wordBreak:'break-word'
-                    }}>
-                      {destination.account_number}
-                    </b>
+<p className="muted tiny" style={{ marginTop:'12px' }}>
+  Nomor Rekening / E-Wallet
+</p>
+
+<div style={{
+  display:'flex',
+  alignItems:'center',
+  justifyContent:'space-between',
+  gap:'12px',
+  flexWrap:'wrap'
+}}>
+  <b style={{
+    fontSize:'18px',
+    letterSpacing:'1px'
+  }}>
+    {`•••• •••• ${String(destination.account_number || '').slice(-4)}`}
+  </b>
+
+  <button
+    type="button"
+    onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(
+          String(destination.account_number || '')
+        )
+        alert('Nomor rekening berhasil disalin!')
+      } catch (err) {
+        alert('Gagal menyalin nomor rekening.')
+      }
+    }}
+    style={{
+      padding:'8px 13px',
+      borderRadius:'8px',
+      border:'1px solid #c49a42',
+      background:'transparent',
+      color:'#c49a42',
+      cursor:'pointer',
+      display:'flex',
+      alignItems:'center',
+      gap:'6px'
+    }}
+  >
+    <Copy size={15} />
+    Salin
+  </button>
+</div>
 
                     {destination.instructions && (
                       <p className="muted tiny" style={{
