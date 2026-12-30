@@ -2404,3 +2404,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     transform: rotate(360deg);
   }
 }
+/* Target Keuangan - Riwayat Kontribusi Light Mode */
+.light .goal-history,
+.light .goal-history strong {
+  color: #18263a !important;
+}
+
+.light .goal-history .muted {
+  color: #526176 !important;
+}
+
+.light .goal-history .tiny {
+  color: #526176 !important;
+}
