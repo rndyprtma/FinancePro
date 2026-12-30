@@ -2471,3 +2471,19 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .light .goal-card .tiny {
   color: #d1d5db !important;
 }
+/* TARGET KEUANGAN - FIX LIGHT MODE */
+.light .budget-card {
+  color: #ffffff !important;
+}
+
+.light .budget-card strong,
+.light .budget-card b,
+.light .budget-card p,
+.light .budget-card span {
+  color: #ffffff !important;
+}
+
+.light .budget-card .muted,
+.light .budget-card .tiny {
+  color: #e0e7e5 !important;
+}
