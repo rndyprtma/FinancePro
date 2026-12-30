@@ -163,7 +163,55 @@ await loadPaymentRequestDetails(data);
     setCreatingPaymentRequest(false);
   }
 }
-               
+ 
+// Membuat pembayaran Premium melalui iPaymu
+async function createIpaymuPayment() {
+  if (!selectedBillingCycle) {
+    notify('Silakan pilih paket Premium terlebih dahulu.');
+    return;
+  }
+
+  if (!ipaymuPhone.trim()) {
+    notify('Silakan masukkan nomor WhatsApp/telepon.');
+    return;
+  }
+
+  if (creatingIpaymuPayment) return;
+
+  setCreatingIpaymuPayment(true);
+  setIpaymuPaymentDetails(null);
+
+  try {
+    const { data, error } = await sb.functions.invoke(
+      'ipaymu-payment',
+      {
+        body: {
+          billing_cycle: selectedBillingCycle,
+          phone: ipaymuPhone.trim()
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success) {
+      throw new Error(data?.error || 'Gagal membuat pembayaran iPaymu.');
+    }
+
+    setIpaymuPaymentDetails(data);
+
+    notify(
+      'Virtual Account BCA berhasil dibuat. Silakan lanjutkan pembayaran.',
+      'success'
+    );
+
+  } catch (error) {
+    console.error('Gagal membuat pembayaran iPaymu:', error);
+    notify(error.message || 'Gagal membuat pembayaran iPaymu.');
+  } finally {
+    setCreatingIpaymuPayment(false);
+  }
+}
+              
                
 async function loadPaymentRequestDetails(requestId) {
   if (!requestId) return;
@@ -410,6 +458,10 @@ const [paymentDestinations,setPaymentDestinations]=useState([]);
 const [selectedBillingCycle,setSelectedBillingCycle]=useState('');
                const [selectedPaymentDestinationId,setSelectedPaymentDestinationId]=useState('');
 const [creatingPaymentRequest,setCreatingPaymentRequest]=useState(false);
+               // Pembayaran iPaymu
+const [creatingIpaymuPayment,setCreatingIpaymuPayment] = useState(false);
+const [ipaymuPaymentDetails,setIpaymuPaymentDetails] = useState(null);
+const [ipaymuPhone,setIpaymuPhone] = useState('');
 const [paymentRequestId,setPaymentRequestId]=useState('');
                const [paymentRequestDetails,setPaymentRequestDetails]=useState(null);
 const [loadingPaymentRequest,setLoadingPaymentRequest]=useState(false);
@@ -5364,6 +5416,65 @@ onClick={()=>{
                 ))}
               </div>
             )}
+
+<div style={{
+  marginTop:'22px',
+  padding:'16px',
+  border:'1px solid var(--border)',
+  borderRadius:'12px'
+}}>
+  <h3>Bayar dengan Virtual Account BCA</h3>
+
+  <p className="muted">
+    Pembayaran Premium otomatis melalui iPaymu Sandbox.
+  </p>
+
+  <label>Nomor WhatsApp / Telepon</label>
+  <input
+    type="tel"
+    value={ipaymuPhone}
+    onChange={e => setIpaymuPhone(e.target.value)}
+    placeholder="Contoh: 081234567890"
+    style={{width:'100%',marginTop:'8px'}}
+  />
+
+  <button
+    type="button"
+    className="primary"
+    onClick={createIpaymuPayment}
+    disabled={
+      creatingIpaymuPayment ||
+      !selectedBillingCycle ||
+      !ipaymuPhone.trim()
+    }
+    style={{width:'100%',marginTop:'14px'}}
+  >
+    {creatingIpaymuPayment
+      ? 'Membuat Virtual Account...'
+      : 'Bayar dengan BCA Virtual Account'}
+  </button>
+
+  {ipaymuPaymentDetails && (
+    <div style={{marginTop:'16px'}}>
+      <h4>Detail Pembayaran</h4>
+      <p>Metode: {ipaymuPaymentDetails.payment_name}</p>
+      <p>Nomor VA: <b>{ipaymuPaymentDetails.payment_no}</b></p>
+      <p>Total: Rp{Number(ipaymuPaymentDetails.total).toLocaleString('id-ID')}</p>
+      <p>Kedaluwarsa: {ipaymuPaymentDetails.expired}</p>
+
+      {ipaymuPaymentDetails.payment_url && (
+        <a
+          href={ipaymuPaymentDetails.payment_url}
+          target="_blank"
+          rel="noreferrer"
+          className="primary"
+        >
+          Lanjutkan Pembayaran
+        </a>
+      )}
+    </div>
+  )}
+</div>
 
             <button
               type="button"
