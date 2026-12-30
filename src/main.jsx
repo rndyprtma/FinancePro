@@ -3844,25 +3844,23 @@ onClick={() => {
 
   return (
     <>
-      <small className="navlabel">MENU UTAMA</small>
-
-      {visibleNav
-        .filter(([id]) => mainIds.includes(id))
-        .map(renderNavItem)}
-
-      {visibleNav.some(([id]) => advancedIds.includes(id)) && (
-        <details
-          className="advanced-menu"
-          open={advancedIds.includes(page)}
-        >
-<div className="navlabel">
-  MENU LANJUTAN
-</div>
+ <small className="navlabel">MENU UTAMA</small>
 
 {visibleNav
-  .filter(([id]) => advancedIds.includes(id))
+  .filter(([id]) => mainIds.includes(id))
   .map(renderNavItem)}
-          )}
+
+{visibleNav.some(([id]) => advancedIds.includes(id)) && (
+  <>
+    <small className="navlabel">
+      MENU LANJUTAN
+    </small>
+
+    {visibleNav
+      .filter(([id]) => advancedIds.includes(id))
+      .map(renderNavItem)}
+  </>
+)}
       {whatsappEnabled && whatsappPhone && (
   <div style={{marginTop:'12px'}}>
     <button
