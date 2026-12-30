@@ -5130,9 +5130,9 @@ onClick={()=>{
                 </div>
               )}
 
-              <div style={{marginTop:'15px'}}>
-                <strong>Riwayat Kontribusi</strong>
-
+<div className="goal-history" style={{marginTop:'15px'}}>
+  <strong>Riwayat Kontribusi</strong>
+  
 {goalContributions.filter(c=>c.goal_id===goal.id).length===0 ? (
   <p className="muted tiny">
     Belum ada kontribusi.
