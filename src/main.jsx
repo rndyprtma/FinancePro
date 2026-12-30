@@ -5371,13 +5371,6 @@ onClick={()=>{
               </div>
             )}
 
-<div style={{
-  marginTop:'22px',
-  padding:'16px',
-  border:'1px solid var(--border)',
-  borderRadius:'12px'
-}}>
-
 
 
 {paymentDestinations.length > 0 && (
