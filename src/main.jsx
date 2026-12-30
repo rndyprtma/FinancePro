@@ -197,6 +197,7 @@ console.log('IPAYMU SESSION CHECK:', {
   hasAccessToken: !!sessionData?.session?.access_token,
   sessionError
 });
+  console.log('IPAYMU: Memanggil Edge Function sekarang');
   const { data, error } = await sb.functions.invoke(
     'ipaymu-payment',
     {
