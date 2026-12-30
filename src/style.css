@@ -321,6 +321,7 @@
   border-color: #fecdd3;
 }
 
+
 /* Perbaikan kolom input pada Light Mode */
 .light input:not([type="checkbox"]):not([type="radio"]),
 .light select,
