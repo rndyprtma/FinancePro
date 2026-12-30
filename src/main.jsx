@@ -5457,43 +5457,7 @@ onClick={()=>{
     style={{width:'100%',marginTop:'8px'}}
   />
 
-  <button
-    type="button"
-    className="primary"
-    onClick={createIpaymuPayment}
-    disabled={
-      creatingIpaymuPayment ||
-      !selectedBillingCycle ||
-      !ipaymuPhone.trim()
-    }
-    style={{width:'100%',marginTop:'14px'}}
-  >
-    {creatingIpaymuPayment
-      ? 'Membuat Virtual Account...'
-      : 'Bayar dengan BCA Virtual Account'}
-  </button>
 
-  {ipaymuPaymentDetails && (
-    <div style={{marginTop:'16px'}}>
-      <h4>Detail Pembayaran</h4>
-      <p>Metode: {ipaymuPaymentDetails.payment_name}</p>
-      <p>Nomor VA: <b>{ipaymuPaymentDetails.payment_no}</b></p>
-      <p>Total: Rp{Number(ipaymuPaymentDetails.total).toLocaleString('id-ID')}</p>
-      <p>Kedaluwarsa: {ipaymuPaymentDetails.expired}</p>
-
-      {ipaymuPaymentDetails.payment_url && (
-        <a
-          href={ipaymuPaymentDetails.payment_url}
-          target="_blank"
-          rel="noreferrer"
-          className="primary"
-        >
-          Lanjutkan Pembayaran
-        </a>
-      )}
-    </div>
-  )}
-</div>
 
 {paymentDestinations.length > 0 && (
   <button
