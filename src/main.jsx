@@ -181,28 +181,34 @@ async function createIpaymuPayment() {
   setCreatingIpaymuPayment(true);
   setIpaymuPaymentDetails(null);
 
-  try {
-    const { data, error } = await sb.functions.invoke(
-      'ipaymu-payment',
-      {
-        body: {
-          billing_cycle: selectedBillingCycle,
-          phone: ipaymuPhone.trim()
-        }
+ 
+try {
+  console.log('IPAYMU: Mulai mengirim request');
+
+  const { data, error } = await sb.functions.invoke(
+    'ipaymu-payment',
+    {
+      body: {
+        billing_cycle: selectedBillingCycle,
+        phone: ipaymuPhone.trim()
       }
-    );
-
-    if (error) throw error;
-    if (!data?.success) {
-      throw new Error(data?.error || 'Gagal membuat pembayaran iPaymu.');
     }
+  );
 
-    setIpaymuPaymentDetails(data);
+  console.log('IPAYMU: Response diterima', { data, error });
 
-    notify(
-      'Virtual Account BCA berhasil dibuat. Silakan lanjutkan pembayaran.',
-      'success'
-    );
+  if (error) throw error;
+  if (!data?.success) {
+    throw new Error(data?.error || 'Gagal membuat pembayaran iPaymu.');
+  }
+
+  setIpaymuPaymentDetails(data);
+
+  notify(
+    'Virtual Account BCA berhasil dibuat. Silakan lanjutkan pembayaran.',
+    'success'
+  );
+
 
   } catch (error) {
     console.error('Gagal membuat pembayaran iPaymu:', error);
