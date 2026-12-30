@@ -2550,12 +2550,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .advanced-arrow {
-  color: #49edb5;
-  font-size: 20px;
-  font-weight: 800;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   opacity: 1;
   transition: transform 0.2s ease;
-  text-shadow: 0 0 8px rgba(73, 237, 181, 0.35);
 }
 
 .advanced-menu[open] .advanced-arrow {
