@@ -2451,3 +2451,23 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .light .goal-card .secondary {
   color: #18263a !important;
 }
+/* FIX WARNA TEKS KARTU TARGET - LIGHT MODE */
+.light .goal-card {
+  color: #ffffff !important;
+}
+
+.light .goal-card h1,
+.light .goal-card h2,
+.light .goal-card h3,
+.light .goal-card strong,
+.light .goal-card b,
+.light .goal-card p,
+.light .goal-card span,
+.light .goal-card label {
+  color: #ffffff !important;
+}
+
+.light .goal-card .muted,
+.light .goal-card .tiny {
+  color: #d1d5db !important;
+}
