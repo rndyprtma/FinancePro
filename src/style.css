@@ -2431,3 +2431,23 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .light .goal-form label {
   color: #18263a !important;
 }
+/* TARGET KEUANGAN - LIGHT MODE */
+.light .goal-card {
+  color: #18263a !important;
+}
+
+.light .goal-card p,
+.light .goal-card strong,
+.light .goal-card b,
+.light .goal-card span {
+  color: #18263a !important;
+}
+
+.light .goal-card .muted,
+.light .goal-card .tiny {
+  color: #526176 !important;
+}
+
+.light .goal-card .secondary {
+  color: #18263a !important;
+}
