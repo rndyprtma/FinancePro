@@ -184,7 +184,14 @@ async function createIpaymuPayment() {
  
 try {
   console.log('IPAYMU: Mulai mengirim request');
+const { data: sessionData, error: sessionError } =
+  await sb.auth.getSession();
 
+console.log('IPAYMU SESSION CHECK:', {
+  hasSession: !!sessionData?.session,
+  hasAccessToken: !!sessionData?.session?.access_token,
+  sessionError
+});
   const { data, error } = await sb.functions.invoke(
     'ipaymu-payment',
     {
