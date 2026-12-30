@@ -309,14 +309,14 @@ const [session,setSession]=useState(null),
 [dark,setDark]=useState(
   ()=>localStorage.getItem('financepro-theme')!=='light'
 ),
-useEffect(() => {
+[period,setPeriod]=useState('month'),
+[year,setYear]=useState(new Date().getFullYear());
+               useEffect(() => {
   localStorage.setItem(
     'financepro-theme',
     dark ? 'dark' : 'light'
   )
 }, [dark])
-[period,setPeriod]=useState('month'),
-[year,setYear]=useState(new Date().getFullYear());
 const [whatsappPhone,setWhatsappPhone]=useState('');
 const [whatsappEnabled,setWhatsappEnabled]=useState(false);
 useEffect(() => {
