@@ -2250,3 +2250,28 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   outline: none;
   box-shadow: 0 0 0 3px rgba(196,154,66,.15);
 }
+
+/* Input Target Keuangan - Light Mode */
+.light .goal-form .field input,
+.light .goal-form .field select,
+.light .goal-form .field textarea {
+  background-color: #e9edf2 !important;
+  color: #18263a !important;
+  border: 1px solid #aab6c5 !important;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.light .goal-form .field input::placeholder,
+.light .goal-form .field textarea::placeholder {
+  color: #718096 !important;
+  opacity: 1;
+}
+
+.light .goal-form .field input:focus,
+.light .goal-form .field select:focus,
+.light .goal-form .field textarea:focus {
+  border-color: #c49a42 !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(196,154,66,.15);
+}
