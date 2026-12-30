@@ -3855,16 +3855,14 @@ onClick={() => {
           className="advanced-menu"
           open={advancedIds.includes(page)}
         >
-          <summary className="navlabel advanced-menu-toggle">
-            MENU LANJUTAN
-            <span className="advanced-arrow">⌄</span>
-          </summary>
+<div className="navlabel">
+  MENU LANJUTAN
+</div>
 
-          {visibleNav
-            .filter(([id]) => advancedIds.includes(id))
-            .map(renderNavItem)}
-        </details>
-      )}
+{visibleNav
+  .filter(([id]) => advancedIds.includes(id))
+  .map(renderNavItem)}
+          )}
       {whatsappEnabled && whatsappPhone && (
   <div style={{marginTop:'12px'}}>
     <button
