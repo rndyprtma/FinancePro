@@ -2547,7 +2547,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   font-weight: 700;
   line-height: 1;
   position: relative;
-  top: -2px;
+  top: -4px;
   transition: transform 0.2s ease;
 }
 
