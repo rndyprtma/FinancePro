@@ -306,10 +306,9 @@ const [session,setSession]=useState(null),
 [showPrivacyPage,setShowPrivacyPage]=useState(false),
 [showTermsPage,setShowTermsPage]=useState(false),
 [selectedArticle,setSelectedArticle]=useState(null),
-const [dark, setDark] = useState(
-  () => localStorage.getItem('financepro-theme') !== 'light'
-)
-
+[dark,setDark]=useState(
+  ()=>localStorage.getItem('financepro-theme')!=='light'
+),
 useEffect(() => {
   localStorage.setItem(
     'financepro-theme',
