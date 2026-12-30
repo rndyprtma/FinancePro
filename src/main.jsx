@@ -5476,26 +5476,27 @@ onClick={()=>{
   )}
 </div>
 
-            <button
-              type="button"
-              className="primary"
-              onClick={createPremiumPaymentRequest}
-              disabled={
-                creatingPaymentRequest ||
-                !selectedPaymentDestinationId ||
-                !selectedBillingCycle ||
-                paymentDestinationsLoading ||
-                paymentDestinations.length===0
-              }
-              style={{
-                width:'100%',
-                marginTop:'18px'
-              }}
-            >
-              {creatingPaymentRequest
-                ? 'Memproses...'
-                : 'Buat Permintaan Pembayaran'}
-            </button>
+{paymentDestinations.length > 0 && (
+  <button
+    type="button"
+    className="primary"
+    onClick={createPremiumPaymentRequest}
+    disabled={
+      creatingPaymentRequest ||
+      !selectedPaymentDestinationId ||
+      !selectedBillingCycle ||
+      paymentDestinationsLoading
+    }
+    style={{
+      width:'100%',
+      marginTop:'18px'
+    }}
+  >
+    {creatingPaymentRequest
+      ? 'Memproses...'
+      : 'Buat Permintaan Pembayaran'}
+  </button>
+)}
           </div>
         </div>
       )}
