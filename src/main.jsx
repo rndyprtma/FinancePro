@@ -29,6 +29,7 @@ function App(){
   const [appPinConfirm, setAppPinConfirm] = useState('');
   const [appPinError, setAppPinError] = useState('');
   const [appPinSetup, setAppPinSetup] = useState(false);
+  const [appPinDisable, setAppPinDisable] = useState(false);
   // HASH PIN DENGAN PBKDF2
 async function hashAppPin(pin, saltBase64) {
   const encoder = new TextEncoder();
@@ -145,6 +146,46 @@ async function unlockFinancePro() {
 
   } catch (error) {
     setAppPinError('Gagal memverifikasi PIN.');
+    console.error(error);
+  }
+}
+  async function disableAppPin() {
+  if (!/^\d{6}$/.test(appPinInput)) {
+    setAppPinError('Masukkan PIN lama 6 digit.');
+    return;
+  }
+
+  try {
+    const salt = localStorage.getItem('financepro-pin-salt');
+    const savedHash = localStorage.getItem('financepro-pin-hash');
+
+    if (!salt || !savedHash) {
+      setAppPinError('Data PIN tidak ditemukan.');
+      return;
+    }
+
+    const enteredHash = await hashAppPin(appPinInput, salt);
+
+    if (enteredHash !== savedHash) {
+      setAppPinError('PIN salah. Silakan coba kembali.');
+      setAppPinInput('');
+      return;
+    }
+
+    localStorage.removeItem('financepro-pin-salt');
+    localStorage.removeItem('financepro-pin-hash');
+    localStorage.removeItem('financepro-pin-enabled');
+
+    setAppPinEnabled(false);
+    setAppLocked(false);
+    setAppPinDisable(false);
+    setAppPinInput('');
+    setAppPinError('');
+
+    notify('Kunci Aplikasi berhasil dinonaktifkan.');
+
+  } catch (error) {
+    setAppPinError('Gagal menonaktifkan Kunci Aplikasi.');
     console.error(error);
   }
 }
@@ -7028,7 +7069,34 @@ const exportPDF = () => {
     : 'Belum aktif'}
     </span>
   </div>
+<div className="settingrow">
+  <div>
+    <b>Kunci Aplikasi FinancePro</b>
+    <p className="muted tiny">
+      Kunci aplikasi dengan PIN 6 digit dan otomatis terkunci setelah 5 menit tidak aktif.
+    </p>
+  </div>
 
+  <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+    <span className="muted tiny">
+      {appPinEnabled ? 'Aktif' : 'Tidak aktif'}
+    </span>
+
+    {appPinEnabled && (
+  <button
+  type="button"
+  onClick={() => {
+    setAppPinDisable(true);
+    setAppPinInput('');
+    setAppPinError('');
+  }}
+  style={{padding:'7px 12px'}}
+>
+  Nonaktifkan
+</button>
+    )}
+  </div>
+</div>
 
 {!mfaQrCode && !mfaEnabled && (
   <button
@@ -7453,7 +7521,7 @@ onChange={e=>setForm({
 </form></div>}
     
 {/* LAYAR KUNCI FINANCEPRO */}
-{(appLocked || appPinSetup) && (
+{(appLocked || appPinSetup || appPinDisable) && (
   <div style={{
     position:'fixed',
     inset:0,
@@ -7478,15 +7546,20 @@ onChange={e=>setForm({
       </div>
 
       <h2 style={{marginBottom:'8px'}}>
-        {appPinSetup ? 'Aktifkan PIN Keamanan' : 'FinancePro Terkunci'}
+{appPinSetup
+  ? 'Aktifkan PIN Keamanan'
+  : appPinDisable
+    ? 'Nonaktifkan Kunci Aplikasi'
+    : 'FinancePro Terkunci'}
       </h2>
 
-      <p className="muted">
-        {appPinSetup
-          ? 'Buat PIN 6 digit untuk melindungi aplikasi.'
-          : 'Masukkan PIN untuk melanjutkan.'}
-      </p>
-
+<p className="muted">
+  {appPinSetup
+    ? 'Buat PIN 6 digit untuk melindungi aplikasi.'
+    : appPinDisable
+      ? 'Masukkan PIN lama untuk menonaktifkan kunci aplikasi.'
+      : 'Masukkan PIN untuk melanjutkan.'}
+</p>
 <input
   type="password"
   inputMode="numeric"
@@ -7560,26 +7633,33 @@ onChange={e=>setForm({
         type="button"
         className="primary wide"
         style={{marginTop:'18px'}}
-        onClick={appPinSetup ? saveAppPin : unlockFinancePro}
-      >
+onClick={
+  appPinSetup
+    ? saveAppPin
+    : appPinDisable
+      ? disableAppPin
+      : unlockFinancePro
+}
+        >
         {appPinSetup ? 'Aktifkan PIN' : 'Buka Kunci'}
       </button>
 
-      {appPinSetup && (
-        <button
-          type="button"
-          className="wide"
-          style={{marginTop:'10px'}}
-          onClick={() => {
-            setAppPinSetup(false);
-            setAppPinInput('');
-            setAppPinConfirm('');
-            setAppPinError('');
-          }}
-        >
-          Batal
-        </button>
-      )}
+{(appPinSetup || appPinDisable) && (
+  <button
+    type="button"
+    className="wide"
+    style={{marginTop:'10px'}}
+    onClick={() => {
+      setAppPinSetup(false);
+      setAppPinDisable(false);
+      setAppPinInput('');
+      setAppPinConfirm('');
+      setAppPinError('');
+    }}
+  >
+    Batal
+  </button>
+)}
     </div>
   </div>
 )}
