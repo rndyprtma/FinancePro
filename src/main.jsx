@@ -33,6 +33,7 @@ function App(){
   () => localStorage.getItem('financepro-lock-minutes') || '5'
 );
   const [appPinDisable, setAppPinDisable] = useState(false);
+  const [appLockTimePicker, setAppLockTimePicker] = useState(false);
   // HASH PIN DENGAN PBKDF2
 async function hashAppPin(pin, saltBase64) {
   const encoder = new TextEncoder();
@@ -99,12 +100,13 @@ async function saveAppPin() {
       appLockMinutes
     );
 
-    setAppPinEnabled(true);
-    setAppPinSetup(false);
-    setAppPinInput('');
-    setAppPinConfirm('');
-    setAppPinError('');
-
+setAppPinEnabled(true);
+setAppPinSetup(false);
+setAppLockTimePicker(false);
+setAppPinInput('');
+setAppPinConfirm('');
+setAppPinError('');
+    
     notify('PIN keamanan berhasil diaktifkan.', 'success');
 
   } catch (error) {
@@ -7606,40 +7608,7 @@ onChange={e=>setForm({
     marginTop:'15px'
   }}
 />
-    {appPinSetup && (
-  <div style={{
-    textAlign:'left',
-    marginTop:'18px'
-  }}>
-    <label style={{
-      display:'block',
-      marginBottom:'8px',
-      fontWeight:'600',
-      fontSize:'14px'
-    }}>
-      Kunci otomatis setelah:
-    </label>
 
-    <select
-      value={appLockMinutes}
-      onChange={e => setAppLockMinutes(e.target.value)}
-      style={{
-        width:'100%',
-        height:'46px',
-        padding:'10px',
-        borderRadius:'9px',
-        border:'1px solid var(--border)',
-        background:'var(--card)',
-        color:'var(--text)',
-        fontSize:'14px'
-      }}
-    >
-      <option value="2">2 menit</option>
-      <option value="5">5 menit</option>
-      <option value="15">15 menit</option>
-    </select>
-  </div>
-)}
       
 {appPinSetup && (
   <input
@@ -7653,12 +7622,24 @@ onChange={e=>setForm({
       setAppPinConfirm(e.target.value.replace(/\D/g,'').slice(0,6));
       setAppPinError('');
     }}
-    onKeyDown={e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        saveAppPin();
-      }
-    }}
+onKeyDown={e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+
+    if (!/^\d{6}$/.test(appPinInput)) {
+      setAppPinError('PIN harus terdiri dari 6 angka.');
+      return;
+    }
+
+    if (appPinInput !== appPinConfirm) {
+      setAppPinError('Konfirmasi PIN tidak cocok.');
+      return;
+    }
+
+    setAppLockTimePicker(true);
+    setAppPinError('');
+  }
+}}
     style={{
       width:'100%',
       boxSizing:'border-box',
@@ -7671,7 +7652,65 @@ onChange={e=>setForm({
     }}
   />
 )}
-      
+      {appLockTimePicker && (
+  <div style={{
+    position:'fixed',
+    inset:0,
+    zIndex:100000,
+    background:'rgba(0,0,0,0.75)',
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'center',
+    padding:'20px'
+  }}>
+    <div style={{
+      background:'var(--card)',
+      padding:'24px',
+      borderRadius:'16px',
+      width:'100%',
+      maxWidth:'360px',
+      textAlign:'center'
+    }}>
+      <h3>Penguncian Otomatis</h3>
+      <p className="muted">
+        Pilih waktu sebelum aplikasi terkunci otomatis.
+      </p>
+
+      <select
+        value={appLockMinutes}
+        onChange={e => setAppLockMinutes(e.target.value)}
+        style={{
+          width:'100%',
+          padding:'12px',
+          marginTop:'12px',
+          borderRadius:'8px'
+        }}
+      >
+        <option value="2">2 Menit</option>
+        <option value="5">5 Menit</option>
+        <option value="15">15 Menit</option>
+      </select>
+
+      <button
+        type="button"
+        className="primary wide"
+        style={{marginTop:'18px'}}
+        onClick={saveAppPin}
+      >
+        Aktifkan PIN
+      </button>
+
+      <button
+        type="button"
+        className="wide"
+        style={{marginTop:'10px'}}
+        onClick={() => setAppLockTimePicker(false)}
+      >
+        Kembali
+      </button>
+    </div>
+  </div>
+)}
       {appPinError && (
         <p style={{color:'#e87985',fontSize:'13px'}}>
           {appPinError}
@@ -7682,15 +7721,28 @@ onChange={e=>setForm({
         type="button"
         className="primary wide"
         style={{marginTop:'18px'}}
-onClick={
-  appPinSetup
-    ? saveAppPin
-    : appPinDisable
-      ? disableAppPin
-      : unlockFinancePro
-}
-        >
-        {appPinSetup ? 'Aktifkan PIN' : 'Buka Kunci'}
+onClick={() => {
+  if (appPinSetup) {
+    if (!/^\d{6}$/.test(appPinInput)) {
+      setAppPinError('PIN harus terdiri dari 6 angka.');
+      return;
+    }
+
+    if (appPinInput !== appPinConfirm) {
+      setAppPinError('Konfirmasi PIN tidak cocok.');
+      return;
+    }
+
+    setAppLockTimePicker(true);
+    setAppPinError('');
+  } else if (appPinDisable) {
+    disableAppPin();
+  } else {
+    unlockFinancePro();
+  }
+}}
+>
+  {appPinSetup ? 'Pilih Waktu' : 'Buka Kunci'}
       </button>
 
 {(appPinSetup || appPinDisable) && (
@@ -7699,12 +7751,14 @@ onClick={
     className="wide"
     style={{marginTop:'10px'}}
     onClick={() => {
-      setAppPinSetup(false);
-      setAppPinDisable(false);
-      setAppPinInput('');
-      setAppPinConfirm('');
-      setAppPinError('');
-    }}
+onClick={() => {
+  setAppPinSetup(false);
+  setAppPinDisable(false);
+  setAppLockTimePicker(false);
+  setAppPinInput('');
+  setAppPinConfirm('');
+  setAppPinError('');
+}}
   >
     Batal
   </button>
