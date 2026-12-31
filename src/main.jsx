@@ -3806,8 +3806,7 @@ const table=(rows,kind='tx')=><div className="tablewrap">
     // Staff hanya mendapatkan menu sesuai permission Owner
     if (membership) {
       return (
-        membership.permissions?.[id] === true ||
-        membership.permissions?.[`${id}.view`] === true
+membership.permissions?.[id] === true
       );
     }
 
