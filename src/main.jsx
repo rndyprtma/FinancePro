@@ -1169,11 +1169,15 @@ async function loginWithGoogle() {
 }
 
 
+
 async function saveTx(e) {
   e.preventDefault();
 
   const amount = Number(form.amount);
-
+const oldProofPath = modal === 'editTx'
+  ? (form.original_proof_path || '')
+  : '';
+  
   if (modal === 'editTx' && !form.id) {
     return notify('ID transaksi tidak ditemukan. Perubahan dibatalkan.');
   }
@@ -1244,7 +1248,9 @@ async function saveTx(e) {
     return notify('Gagal menyimpan: ' + result.error.message);
   }
 
-  // Upload lampiran jika ada foto baru
+let newProofPath = form.proof_path || oldProofPath;
+  
+  // Upload foto baru jika dipilih
   if (transactionProof) {
     const filePath =
       `${selectedBank.user_id}/${transactionId}/${Date.now()}.jpg`;
@@ -1263,16 +1269,40 @@ async function saveTx(e) {
       );
     }
 
+    newProofPath = filePath;
+  } else if (modal === 'editTx' && !form.proof_path) {
+    // Foto lama dihapus melalui tombol X
+    newProofPath = '';
+  }
+
+  // Simpan alamat bukti terbaru
+  if (newProofPath !== oldProofPath) {
     const updateProof = await sb
       .from('transactions')
-      .update({ proof_path: filePath })
+      .update({
+        proof_path: newProofPath || null
+      })
       .eq('id', transactionId);
 
     if (updateProof.error) {
       return notify(
-        'Foto berhasil diunggah, tetapi alamat lampiran gagal disimpan: ' +
+        'Gagal memperbarui alamat bukti: ' +
         updateProof.error.message
       );
+    }
+
+    // Hapus file lama setelah alamat baru berhasil disimpan
+    if (oldProofPath) {
+      const removeResult = await sb.storage
+        .from('transaction-proofs')
+        .remove([oldProofPath]);
+
+      if (removeResult.error) {
+        console.error(
+          'Gagal menghapus file bukti lama:',
+          removeResult.error
+        );
+      }
     }
   }
 
@@ -2322,8 +2352,12 @@ const editTx = async (t) => {
     type: t.type,
     category_id: t.category_id || '',
     bank_id: t.bank_id || '',
-    proof_path: t.proof_path || ''
+    proof_path: t.proof_path || '',
+    original_proof_path: t.proof_path || ''
   });
+
+  setTransactionProof(null);
+  setTransactionProofPreview('');
 
   if (t.proof_path) {
     const { data, error } = await sb.storage
@@ -7135,20 +7169,59 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
       }}
     />
 
-    {transactionProofPreview&&(
-      <img
-        src={transactionProofPreview}
-        alt="Preview bukti transaksi"
-        style={{
-          width:'100%',
-          maxHeight:'200px',
-          objectFit:'contain',
-          marginTop:'12px',
-          borderRadius:'10px'
-        }}
-      />
-    )}
+{transactionProofPreview && (
+  <div style={{
+    position:'relative',
+    marginTop:'12px',
+    width:'100%',
+    maxWidth:'400px'
+  }}>
+    <img
+      src={transactionProofPreview}
+      alt="Preview bukti transaksi"
+      style={{
+        width:'100%',
+        maxHeight:'250px',
+        objectFit:'contain',
+        borderRadius:'10px',
+        display:'block'
+      }}
+    />
 
+    <button
+      type="button"
+      title="Hapus bukti transaksi"
+      aria-label="Hapus bukti transaksi"
+      onClick={() => {
+        setTransactionProof(null);
+        setTransactionProofPreview('');
+        setForm(prev => ({
+          ...prev,
+          proof_path:''
+        }));
+      }}
+      style={{
+        position:'absolute',
+        top:'8px',
+        right:'8px',
+        width:'30px',
+        height:'30px',
+        borderRadius:'50%',
+        border:'none',
+        background:'#e5484d',
+        color:'#fff',
+        fontSize:'20px',
+        fontWeight:'700',
+        cursor:'pointer',
+        display:'flex',
+        alignItems:'center',
+        justifyContent:'center'
+      }}
+    >
+      ×
+    </button>
+  </div>
+)}
     <small className="muted">
       Opsional. Format JPG/JPEG, maksimal 5 MB.
     </small>
