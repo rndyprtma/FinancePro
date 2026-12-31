@@ -7751,7 +7751,6 @@ onClick={() => {
     className="wide"
     style={{marginTop:'10px'}}
     onClick={() => {
-onClick={() => {
   setAppPinSetup(false);
   setAppPinDisable(false);
   setAppLockTimePicker(false);
