@@ -7207,8 +7207,8 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
       }}
       style={{
         position:'absolute',
-        top:'8px',
-        right:'8px',
+        top:'0px',
+        right:'0px',
         width:'30px',
         height:'30px',
         borderRadius:'50%',
