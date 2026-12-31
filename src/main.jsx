@@ -4332,25 +4332,27 @@ onClick={() => {
   }}>
     <b>Ringkasan Keuangan</b>
 
-    <button
-      type="button"
-      onClick={lockFinancePro}
-      title="Kunci aplikasi FinancePro"
-      style={{
-        display:'flex',
-        alignItems:'center',
-        gap:'6px',
-        padding:'8px 12px',
-        borderRadius:'9px',
-        border:'1px solid var(--border)',
-        background:'var(--card)',
-        color:'var(--text)',
-        cursor:'pointer',
-        fontWeight:'600'
-      }}
-    >
-      🔒 Kunci Aplikasi
-    </button>
+{appPinEnabled && (
+  <button
+    type="button"
+    onClick={lockFinancePro}
+    title="Kunci aplikasi FinancePro"
+    style={{
+      display:'flex',
+      alignItems:'center',
+      gap:'6px',
+      padding:'8px 12px',
+      borderRadius:'9px',
+      border:'1px solid var(--border)',
+      background:'var(--card)',
+      color:'var(--text)',
+      cursor:'pointer',
+      fontWeight:'600'
+    }}
+  >
+    🔒 Kunci Aplikasi
+  </button>
+)}
   </div>
     <div className="dashboard-filters">
       <select
@@ -7054,50 +7056,54 @@ const exportPDF = () => {
     Lindungi akun FinancePro dengan verifikasi dua langkah (2FA).
   </p>
 
-  <div className="settingrow">
-    <div>
-      <b>Google Authenticator / Microsoft Authenticator</b>
-      <p className="muted tiny">
-        Gunakan kode OTP 6 digit untuk melindungi akun.
-      </p>
-    </div>
-    <span className="muted tiny">
-{mfaEnabled
-  ? 'Aktif'
-  : mfaQrCode
-    ? 'Menunggu aktivasi'
-    : 'Belum aktif'}
-    </span>
-  </div>
 <div className="settingrow">
   <div>
     <b>Kunci Aplikasi FinancePro</b>
     <p className="muted tiny">
-      Kunci aplikasi dengan PIN 6 digit dan otomatis terkunci setelah 5 menit tidak aktif.
+      Lindungi aplikasi dengan PIN 6 digit dan penguncian otomatis setelah 5 menit tidak aktif.
     </p>
   </div>
 
-  <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+  <div style={{
+    display:'flex',
+    alignItems:'center',
+    gap:'10px',
+    flexWrap:'wrap'
+  }}>
     <span className="muted tiny">
       {appPinEnabled ? 'Aktif' : 'Tidak aktif'}
     </span>
 
-    {appPinEnabled && (
-  <button
-  type="button"
-  onClick={() => {
-    setAppPinDisable(true);
-    setAppPinInput('');
-    setAppPinError('');
-  }}
-  style={{padding:'7px 12px'}}
->
-  Nonaktifkan
-</button>
+    {appPinEnabled ? (
+      <button
+        type="button"
+        onClick={() => {
+          setAppPinDisable(true);
+          setAppPinInput('');
+          setAppPinError('');
+        }}
+        style={{padding:'7px 12px'}}
+      >
+        Nonaktifkan
+      </button>
+    ) : (
+      <button
+        type="button"
+        className="primary"
+        onClick={() => {
+          setAppPinSetup(true);
+          setAppPinInput('');
+          setAppPinConfirm('');
+          setAppPinError('');
+        }}
+        style={{padding:'7px 12px'}}
+      >
+        Aktifkan
+      </button>
     )}
   </div>
 </div>
-
+  
 {!mfaQrCode && !mfaEnabled && (
   <button
     className="primary"
