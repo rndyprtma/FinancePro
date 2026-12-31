@@ -182,8 +182,8 @@ async function unlockFinancePro() {
     setAppPinInput('');
     setAppPinError('');
 
-    notify('Kunci Aplikasi berhasil dinonaktifkan.');
-
+notify('Kunci Aplikasi berhasil dinonaktifkan.', 'success');
+    
   } catch (error) {
     setAppPinError('Gagal menonaktifkan Kunci Aplikasi.');
     console.error(error);
