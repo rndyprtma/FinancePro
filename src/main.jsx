@@ -29,6 +29,9 @@ function App(){
   const [appPinConfirm, setAppPinConfirm] = useState('');
   const [appPinError, setAppPinError] = useState('');
   const [appPinSetup, setAppPinSetup] = useState(false);
+  const [appLockMinutes, setAppLockMinutes] = useState(
+  () => localStorage.getItem('financepro-lock-minutes') || '5'
+);
   const [appPinDisable, setAppPinDisable] = useState(false);
   // HASH PIN DENGAN PBKDF2
 async function hashAppPin(pin, saltBase64) {
@@ -89,6 +92,12 @@ async function saveAppPin() {
     localStorage.setItem('financepro-pin-salt', salt);
     localStorage.setItem('financepro-pin-hash', hash);
     localStorage.setItem('financepro-pin-enabled', 'true');
+
+    // SIMPAN PILIHAN WAKTU AUTO LOCK
+    localStorage.setItem(
+      'financepro-lock-minutes',
+      appLockMinutes
+    );
 
     setAppPinEnabled(true);
     setAppPinSetup(false);
@@ -273,7 +282,7 @@ useEffect(() => {
       setAppLocked(true);
       setAppPinInput('');
       setAppPinError('');
-    }, 5 * 60 * 1000);
+}, Number(appLockMinutes) * 60 * 1000);
   };
 
   const activityEvents = [
@@ -298,8 +307,8 @@ useEffect(() => {
       window.removeEventListener(event, resetIdleTimer);
     });
   };
-}, [appPinEnabled, appLocked]);
-               
+}, [appPinEnabled, appLocked, appLockMinutes]);
+  
  useEffect(()=>{
   if ('serviceWorker' in navigator) {
     window.addEventListener('load',()=>{
@@ -7597,6 +7606,40 @@ onChange={e=>setForm({
     marginTop:'15px'
   }}
 />
+    {appPinSetup && (
+  <div style={{
+    textAlign:'left',
+    marginTop:'18px'
+  }}>
+    <label style={{
+      display:'block',
+      marginBottom:'8px',
+      fontWeight:'600',
+      fontSize:'14px'
+    }}>
+      Kunci otomatis setelah:
+    </label>
+
+    <select
+      value={appLockMinutes}
+      onChange={e => setAppLockMinutes(e.target.value)}
+      style={{
+        width:'100%',
+        height:'46px',
+        padding:'10px',
+        borderRadius:'9px',
+        border:'1px solid var(--border)',
+        background:'var(--card)',
+        color:'var(--text)',
+        fontSize:'14px'
+      }}
+    >
+      <option value="2">2 menit</option>
+      <option value="5">5 menit</option>
+      <option value="15">15 menit</option>
+    </select>
+  </div>
+)}
       
 {appPinSetup && (
   <input
