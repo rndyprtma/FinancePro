@@ -7653,24 +7653,30 @@ onKeyDown={e => {
   />
 )}
       {appLockTimePicker && (
-  <div style={{
-    position:'fixed',
-    inset:0,
-    zIndex:100000,
-    background:'rgba(0,0,0,0.75)',
-    display:'flex',
-    alignItems:'center',
-    justifyContent:'center',
-    padding:'20px'
-  }}>
-    <div style={{
-      background:'var(--card)',
-      padding:'24px',
-      borderRadius:'16px',
-      width:'100%',
-      maxWidth:'360px',
-      textAlign:'center'
-    }}>
+style={{
+  position:'fixed',
+  inset:0,
+  zIndex:100000,
+  background:'rgba(0,0,0,0.88)',
+  backdropFilter:'blur(8px)',
+  WebkitBackdropFilter:'blur(8px)',
+  display:'flex',
+  alignItems:'center',
+  justifyContent:'center',
+  padding:'20px'
+}}
+  <div 
+style={{
+  background:'#17251f',
+  color:'#ffffff',
+  padding:'28px 24px',
+  border:'2px solid #e8c16a',
+  borderRadius:'18px',
+  width:'100%',
+  maxWidth:'360px',
+  textAlign:'center',
+  boxShadow:'0 0 35px rgba(232,193,106,0.25)'
+}}>
       <h3>Penguncian Otomatis</h3>
       <p className="muted">
         Pilih waktu sebelum aplikasi terkunci otomatis.
