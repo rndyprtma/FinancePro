@@ -2302,9 +2302,10 @@ notify('Hak akses pengguna berhasil diperbarui.', 'success');
  await load();
 }
 
+
 async function deleteUser(userId, userName) {
   const confirmed = window.confirm(
-    `Apakah Anda yakin ingin menghapus pengguna "${userName}"?`
+    `Apakah Anda yakin ingin menonaktifkan pengguna "${userName}"?`
   );
 
   if (!confirmed) return;
@@ -2317,13 +2318,23 @@ async function deleteUser(userId, userName) {
   });
 
   if (error || data?.error) {
-    notify(data?.error || error?.message || 'Gagal menghapus pengguna.');
+    let message = data?.error || error?.message || 'Gagal menonaktifkan pengguna.';
+
+    if (error?.context) {
+      try {
+        const detail = await error.context.json();
+        message = detail.error || message;
+      } catch (e) {}
+    }
+
+    notify(message);
+    console.error('Detail penghapusan pengguna:', error, data);
     return;
   }
-notify('Pengguna berhasil dihapus.', 'success');
+
+  notify('Pengguna berhasil dinonaktifkan.', 'success');
   await load();
 }
-
 
 
 const open=(m,extra={})=>{
