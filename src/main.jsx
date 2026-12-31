@@ -7652,21 +7652,20 @@ onKeyDown={e => {
     }}
   />
 )}
-      {appLockTimePicker && (
-style={{
-  position:'fixed',
-  inset:0,
-  zIndex:100000,
-  background:'rgba(0,0,0,0.88)',
-  backdropFilter:'blur(8px)',
-  WebkitBackdropFilter:'blur(8px)',
-  display:'flex',
-  alignItems:'center',
-  justifyContent:'center',
-  padding:'20px'
-}}
-  <div 
-style={{
+{appLockTimePicker && (
+  <div style={{
+    position:'fixed',
+    inset:0,
+    zIndex:100000,
+    background:'rgba(0,0,0,0.88)',
+    backdropFilter:'blur(8px)',
+    WebkitBackdropFilter:'blur(8px)',
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'center',
+    padding:'20px'
+  }}>
+    <div style={{
   background:'#17251f',
   color:'#ffffff',
   padding:'28px 24px',
