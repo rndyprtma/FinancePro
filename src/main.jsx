@@ -7125,14 +7125,18 @@ editUser:'Edit Hak Akses Staff'})[modal]}</h2><button type="button" className="i
       }}>
         <input
           type="checkbox"
-          checked={!!form.permissions?.[key]}
-          onChange={e=>setForm({
-            ...form,
-            permissions:{
-              ...form.permissions,
-              [key]:e.target.checked
-            }
-          })}
+        checked={
+  form.permissions?.[key] === true ||
+  form.permissions?.[`${key}.view`] === true
+}
+onChange={e=>setForm({
+  ...form,
+  permissions:{
+    ...form.permissions,
+    [key]:e.target.checked,
+    [`${key}.view`]:e.target.checked
+  }
+})}
           style={{width:'16px',height:'16px'}}
         />
         {label}
