@@ -18,7 +18,137 @@ const today = () => {
     .toISOString()
     .slice(0, 10);
 };
-function App(){async function loadWhatsAppContact() {
+function App(){
+
+  // KUNCI APLIKASI FINANCEPRO
+  const [appLocked, setAppLocked] = useState(false);
+  const [appPinEnabled, setAppPinEnabled] = useState(
+    () => localStorage.getItem('financepro-pin-enabled') === 'true'
+  );
+  const [appPinInput, setAppPinInput] = useState('');
+  const [appPinConfirm, setAppPinConfirm] = useState('');
+  const [appPinError, setAppPinError] = useState('');
+  const [appPinSetup, setAppPinSetup] = useState(false);
+  // HASH PIN DENGAN PBKDF2
+async function hashAppPin(pin, saltBase64) {
+  const encoder = new TextEncoder();
+
+  const salt = Uint8Array.from(
+    atob(saltBase64),
+    c => c.charCodeAt(0)
+  );
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(pin),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt,
+      iterations: 150000,
+      hash: 'SHA-256'
+    },
+    key,
+    256
+  );
+
+  return btoa(
+    String.fromCharCode(...new Uint8Array(bits))
+  );
+}
+
+// SIMPAN PIN BARU
+async function saveAppPin() {
+  if (!/^\d{6}$/.test(appPinInput)) {
+    setAppPinError('PIN harus terdiri dari 6 angka.');
+    return;
+  }
+
+  if (appPinInput !== appPinConfirm) {
+    setAppPinError('Konfirmasi PIN tidak cocok.');
+    return;
+  }
+
+  try {
+    const saltBytes = crypto.getRandomValues(
+      new Uint8Array(16)
+    );
+
+    const salt = btoa(
+      String.fromCharCode(...saltBytes)
+    );
+
+    const hash = await hashAppPin(appPinInput, salt);
+
+    localStorage.setItem('financepro-pin-salt', salt);
+    localStorage.setItem('financepro-pin-hash', hash);
+    localStorage.setItem('financepro-pin-enabled', 'true');
+
+    setAppPinEnabled(true);
+    setAppPinSetup(false);
+    setAppPinInput('');
+    setAppPinConfirm('');
+    setAppPinError('');
+
+    notify('PIN keamanan berhasil diaktifkan.', 'success');
+
+  } catch (error) {
+    setAppPinError('Gagal menyimpan PIN keamanan.');
+    console.error(error);
+  }
+}
+
+// KUNCI APLIKASI
+function lockFinancePro() {
+  if (!appPinEnabled) {
+    setAppPinSetup(true);
+    return;
+  }
+
+  setAppLocked(true);
+  setAppPinInput('');
+  setAppPinError('');
+}
+
+// BUKA KUNCI APLIKASI
+async function unlockFinancePro() {
+  if (!/^\d{6}$/.test(appPinInput)) {
+    setAppPinError('Masukkan PIN 6 digit.');
+    return;
+  }
+
+  try {
+    const salt = localStorage.getItem('financepro-pin-salt');
+    const savedHash = localStorage.getItem('financepro-pin-hash');
+
+    if (!salt || !savedHash) {
+      setAppPinError('Data PIN tidak ditemukan. Hubungi Owner.');
+      return;
+    }
+
+    const enteredHash = await hashAppPin(appPinInput, salt);
+
+    if (enteredHash !== savedHash) {
+      setAppPinError('PIN salah. Silakan coba kembali.');
+      setAppPinInput('');
+      return;
+    }
+
+    setAppLocked(false);
+    setAppPinInput('');
+    setAppPinError('');
+
+  } catch (error) {
+    setAppPinError('Gagal memverifikasi PIN.');
+    console.error(error);
+  }
+}
+async function loadWhatsAppContact() {
   if (!sb) return;
 
   try {
@@ -88,7 +218,47 @@ async function changePassword(e) {
   } finally {
     setPasswordLoading(false);
   }
-}       
+}  
+  // AUTO LOCK FINANCEPRO SETELAH 5 MENIT
+useEffect(() => {
+  if (!appPinEnabled || appLocked) return;
+
+  let idleTimer;
+
+  const resetIdleTimer = () => {
+    clearTimeout(idleTimer);
+
+    idleTimer = setTimeout(() => {
+      setAppLocked(true);
+      setAppPinInput('');
+      setAppPinError('');
+    }, 5 * 60 * 1000);
+  };
+
+  const activityEvents = [
+    'mousedown',
+    'mousemove',
+    'keydown',
+    'touchstart',
+    'scroll',
+    'click'
+  ];
+
+  activityEvents.forEach(event => {
+    window.addEventListener(event, resetIdleTimer);
+  });
+
+  resetIdleTimer();
+
+  return () => {
+    clearTimeout(idleTimer);
+
+    activityEvents.forEach(event => {
+      window.removeEventListener(event, resetIdleTimer);
+    });
+  };
+}, [appPinEnabled, appLocked]);
+               
  useEffect(()=>{
   if ('serviceWorker' in navigator) {
     window.addEventListener('load',()=>{
@@ -4112,9 +4282,35 @@ onClick={() => {
 )}
 
 {page==='dashboard'&&<>
-  <div className="toolbar">
+<div className="toolbar">
+  <div style={{
+    display:'flex',
+    alignItems:'center',
+    gap:'12px',
+    flexWrap:'wrap'
+  }}>
     <b>Ringkasan Keuangan</b>
 
+    <button
+      type="button"
+      onClick={lockFinancePro}
+      title="Kunci aplikasi FinancePro"
+      style={{
+        display:'flex',
+        alignItems:'center',
+        gap:'6px',
+        padding:'8px 12px',
+        borderRadius:'9px',
+        border:'1px solid var(--border)',
+        background:'var(--card)',
+        color:'var(--text)',
+        cursor:'pointer',
+        fontWeight:'600'
+      }}
+    >
+      🔒 Kunci Aplikasi
+    </button>
+  </div>
     <div className="dashboard-filters">
       <select
         value={period}
@@ -7255,6 +7451,116 @@ onChange={e=>setForm({
   {isSaving ? '⏳ Menyimpan...' : 'Simpan'}
 </button>
 </form></div>}
+    
+{/* LAYAR KUNCI FINANCEPRO */}
+{(appLocked || appPinSetup) && (
+  <div style={{
+    position:'fixed',
+    inset:0,
+    zIndex:99999,
+    background:'var(--bg, #101820)',
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'center',
+    padding:'20px'
+  }}>
+    <div style={{
+      width:'100%',
+      maxWidth:'380px',
+      padding:'30px 24px',
+      borderRadius:'18px',
+      background:'var(--card, #1c2932)',
+      border:'1px solid var(--border, #34434c)',
+      textAlign:'center'
+    }}>
+      <div style={{fontSize:'42px',marginBottom:'12px'}}>
+        🔐
+      </div>
+
+      <h2 style={{marginBottom:'8px'}}>
+        {appPinSetup ? 'Aktifkan PIN Keamanan' : 'FinancePro Terkunci'}
+      </h2>
+
+      <p className="muted">
+        {appPinSetup
+          ? 'Buat PIN 6 digit untuk melindungi aplikasi.'
+          : 'Masukkan PIN untuk melanjutkan.'}
+      </p>
+
+      <input
+        type="password"
+        inputMode="numeric"
+        maxLength={6}
+        placeholder="Masukkan PIN 6 digit"
+        value={appPinInput}
+        onChange={e => {
+          setAppPinInput(e.target.value.replace(/\D/g,'').slice(0,6));
+          setAppPinError('');
+        }}
+        style={{
+          width:'100%',
+          textAlign:'center',
+          fontSize:'24px',
+          letterSpacing:'8px',
+          marginTop:'15px'
+        }}
+      />
+
+      {appPinSetup && (
+        <input
+          type="password"
+          inputMode="numeric"
+          maxLength={6}
+          placeholder="Konfirmasi PIN"
+          value={appPinConfirm}
+          onChange={e => {
+            setAppPinConfirm(e.target.value.replace(/\D/g,'').slice(0,6));
+            setAppPinError('');
+          }}
+          style={{
+            width:'100%',
+            textAlign:'center',
+            fontSize:'24px',
+            letterSpacing:'8px',
+            marginTop:'12px'
+          }}
+        />
+      )}
+
+      {appPinError && (
+        <p style={{color:'#e87985',fontSize:'13px'}}>
+          {appPinError}
+        </p>
+      )}
+
+      <button
+        type="button"
+        className="primary wide"
+        style={{marginTop:'18px'}}
+        onClick={appPinSetup ? saveAppPin : unlockFinancePro}
+      >
+        {appPinSetup ? 'Aktifkan PIN' : 'Buka Kunci'}
+      </button>
+
+      {appPinSetup && (
+        <button
+          type="button"
+          className="wide"
+          style={{marginTop:'10px'}}
+          onClick={() => {
+            setAppPinSetup(false);
+            setAppPinInput('');
+            setAppPinConfirm('');
+            setAppPinError('');
+          }}
+        >
+          Batal
+        </button>
+      )}
+    </div>
+  </div>
+)}
+
 </main>
 </div>
 }
