@@ -11,8 +11,13 @@ console.log('SUPABASE CLIENT CHECK:', {
   keyAvailable: !!key
 });
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
-const today=()=>new Date().toISOString().slice(0,10);
-
+const today = () => {
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d.getTime() - offset * 60000)
+    .toISOString()
+    .slice(0, 10);
+};
 function App(){async function loadWhatsAppContact() {
   if (!sb) return;
 
