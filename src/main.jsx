@@ -7487,46 +7487,69 @@ onChange={e=>setForm({
           : 'Masukkan PIN untuk melanjutkan.'}
       </p>
 
-      <input
-        type="password"
-        inputMode="numeric"
-        maxLength={6}
-        placeholder="Masukkan PIN 6 digit"
-        value={appPinInput}
-        onChange={e => {
-          setAppPinInput(e.target.value.replace(/\D/g,'').slice(0,6));
-          setAppPinError('');
-        }}
-        style={{
-          width:'100%',
-          textAlign:'center',
-          fontSize:'24px',
-          letterSpacing:'8px',
-          marginTop:'15px'
-        }}
-      />
-
-      {appPinSetup && (
-        <input
-          type="password"
-          inputMode="numeric"
-          maxLength={6}
-          placeholder="Konfirmasi PIN"
-          value={appPinConfirm}
-          onChange={e => {
-            setAppPinConfirm(e.target.value.replace(/\D/g,'').slice(0,6));
-            setAppPinError('');
-          }}
-          style={{
-            width:'100%',
-            textAlign:'center',
-            fontSize:'24px',
-            letterSpacing:'8px',
-            marginTop:'12px'
-          }}
-        />
-      )}
-
+<input
+  type="password"
+  inputMode="numeric"
+  maxLength={6}
+  placeholder="Masukkan PIN 6 digit"
+  value={appPinInput}
+  onChange={e => {
+    setAppPinInput(e.target.value.replace(/\D/g,'').slice(0,6));
+    setAppPinError('');
+  }}
+  onKeyDown={e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (appPinSetup) {
+        e.currentTarget.form?.elements.namedItem('appPinConfirm')?.focus();
+      } else {
+        unlockFinancePro();
+      }
+    }
+  }}
+  style={{
+    width:'100%',
+    boxSizing:'border-box',
+    height:'48px',
+    textAlign:'center',
+    fontSize:'18px',
+    letterSpacing:'4px',
+    padding:'10px',
+    marginTop:'15px'
+  }}
+/>
+      
+{appPinSetup && (
+  <input
+    type="password"
+    name="appPinConfirm"
+    inputMode="numeric"
+    maxLength={6}
+    placeholder="Ulangi PIN 6 digit"
+    value={appPinConfirm}
+    onChange={e => {
+      setAppPinConfirm(e.target.value.replace(/\D/g,'').slice(0,6));
+      setAppPinError('');
+    }}
+    onKeyDown={e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveAppPin();
+      }
+    }}
+    style={{
+      width:'100%',
+      boxSizing:'border-box',
+      height:'48px',
+      textAlign:'center',
+      fontSize:'18px',
+      letterSpacing:'4px',
+      padding:'10px',
+      marginTop:'12px'
+    }}
+  />
+)}
+      
       {appPinError && (
         <p style={{color:'#e87985',fontSize:'13px'}}>
           {appPinError}
