@@ -315,17 +315,24 @@ useEffect(() => {
   };
 }, [appPinEnabled, appLocked, appLockMinutes]);
   
- useEffect(()=>{
+useEffect(() => {
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load',()=>{
-      navigator.serviceWorker.register('/sw.js')
-        .catch(error=>{
-          console.error('FinancePro Service Worker:',error);
-        });
-    });
+    navigator.serviceWorker.register('/sw.js')
+      .then(registration => {
+        console.log(
+          'FinancePro Service Worker aktif:',
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.error(
+          'FinancePro Service Worker:',
+          error
+        );
+      });
   }
-},[]);
-               
+}, []);
+  
                // Memuat tujuan pembayaran Premium yang aktif
 async function loadPaymentDestinations() {
   if (!sb) return;
