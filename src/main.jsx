@@ -19,7 +19,7 @@ const today = () => {
     .slice(0, 10);
 };
 function App(){
-
+const [donutTooltip, setDonutTooltip] = useState(null);
   // KUNCI APLIKASI FINANCEPRO
   const [appLocked, setAppLocked] = useState(false);
   const [appPinEnabled, setAppPinEnabled] = useState(
@@ -4496,104 +4496,228 @@ onClick={() => {
 
 <div className="category-donuts">
 
-  {/* DONAT PEMASUKAN */}
-  <div className="panel category-donut-panel">
-    <h3>Komposisi Kategori Pemasukan</h3>
+{/* DONAT PEMASUKAN */}
+<div className="panel category-donut-panel">
+  <h3>Komposisi Kategori Pemasukan</h3>
 
-    <div className="category-donut-wrap">
-      <div
-        className="category-donut"
-        style={{
-          background: dashboardDonutGradient(dashboardIncomeCategoryTotals)
-        }}
-      >
-        <div className="category-donut-center">
-          <span className="muted tiny">Total Pemasukan</span>
-          <b>{money(income)}</b>
-        </div>
+  <div className="category-donut-wrap" style={{position:'relative'}}>
+    <div
+      className="category-donut"
+      style={{
+        background: dashboardDonutGradient(dashboardIncomeCategoryTotals),
+        cursor: 'pointer'
+      }}
+      onMouseMove={e => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+
+        const radius = Math.sqrt(x * x + y * y);
+        if (radius < rect.width * 0.22) {
+          setDonutTooltip(null);
+          return;
+        }
+
+        const total = dashboardIncomeCategoryTotals.reduce(
+          (sum, item) => sum + item.total, 0
+        );
+
+        if (total <= 0) return;
+
+        const angle =
+          (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360;
+
+        let current = 0;
+
+        for (const item of dashboardIncomeCategoryTotals) {
+          const next = current + (item.total / total) * 360;
+
+          if (angle >= current && angle < next) {
+            setDonutTooltip({
+              name: item.name,
+              total: item.total
+            });
+            return;
+          }
+
+          current = next;
+        }
+      }}
+      onMouseLeave={() => setDonutTooltip(null)}
+    >
+      <div className="category-donut-center">
+        <span className="muted tiny">Total Pemasukan</span>
+        <b>{money(income)}</b>
       </div>
     </div>
 
-    <div className="category-donut-legend">
-      {dashboardIncomeCategoryTotals.map((item, index) => (
-        <div className="category-donut-item" key={item.id}>
-          <div className="category-donut-name">
-            <span
-              className="category-donut-dot"
-              style={{
-                background: dashboardDonutColors[index % dashboardDonutColors.length]
-              }}
-            />
-            <span>{item.name}</span>
-          </div>
-
-          <div className="category-donut-value">
-            <b>{money(item.total)}</b>
-            <span className="muted tiny">
-              {income > 0 ? ((item.total / income) * 100).toFixed(1) : 0}%
-            </span>
-          </div>
-        </div>
-      ))}
-
-      {dashboardIncomeCategoryTotals.length === 0 && (
-        <p className="muted tiny">
-          Belum ada data pemasukan pada periode ini.
-        </p>
-      )}
-    </div>
+    {donutTooltip && (
+      <div style={{
+        position:'absolute',
+        top:'5px',
+        left:'50%',
+        transform:'translateX(-50%)',
+        zIndex:10,
+        background:'#17251f',
+        color:'#ffffff',
+        border:'1px solid #e8c16a',
+        borderRadius:'8px',
+        padding:'9px 14px',
+        boxShadow:'0 4px 15px rgba(0,0,0,0.3)',
+        textAlign:'center',
+        pointerEvents:'none',
+        whiteSpace:'nowrap'
+      }}>
+        <div style={{fontSize:'12px'}}>{donutTooltip.name}</div>
+        <b style={{color:'#e8c16a'}}>
+          {money(donutTooltip.total)}
+        </b>
+      </div>
+    )}
   </div>
 
-  {/* DONAT PENGELUARAN */}
-  <div className="panel category-donut-panel">
-    <h3>Komposisi Kategori Pengeluaran</h3>
-
-    <div className="category-donut-wrap">
-      <div
-        className="category-donut"
-        style={{
-          background: dashboardDonutGradient(dashboardExpenseCategoryTotals)
-        }}
-      >
-        <div className="category-donut-center">
-          <span className="muted tiny">Total Pengeluaran</span>
-          <b>{money(expense)}</b>
+  <div className="category-donut-legend">
+    {dashboardIncomeCategoryTotals.map((item, index) => (
+      <div className="category-donut-item" key={item.id}>
+        <div className="category-donut-name">
+          <span
+            className="category-donut-dot"
+            style={{
+              background: dashboardDonutColors[index % dashboardDonutColors.length]
+            }}
+          />
+          <span>{item.name}</span>
         </div>
+
+        <div className="category-donut-value">
+          <b>{money(item.total)}</b>
+          <span className="muted tiny">
+            {income > 0 ? ((item.total / income) * 100).toFixed(1) : 0}%
+          </span>
+        </div>
+      </div>
+    ))}
+
+    {dashboardIncomeCategoryTotals.length === 0 && (
+      <p className="muted tiny">
+        Belum ada data pemasukan pada periode ini.
+      </p>
+    )}
+  </div>
+</div>
+  
+{/* DONAT PENGELUARAN */}
+<div className="panel category-donut-panel">
+  <h3>Komposisi Kategori Pengeluaran</h3>
+
+  <div className="category-donut-wrap" style={{position:'relative'}}>
+    <div
+      className="category-donut"
+      style={{
+        background: dashboardDonutGradient(dashboardExpenseCategoryTotals),
+        cursor: 'pointer'
+      }}
+      onMouseMove={e => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+
+        const radius = Math.sqrt(x * x + y * y);
+        if (radius < rect.width * 0.22) {
+          setDonutTooltip(null);
+          return;
+        }
+
+        const total = dashboardExpenseCategoryTotals.reduce(
+          (sum, item) => sum + item.total, 0
+        );
+
+        if (total <= 0) return;
+
+        const angle =
+          (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360;
+
+        let current = 0;
+
+        for (const item of dashboardExpenseCategoryTotals) {
+          const next = current + (item.total / total) * 360;
+
+          if (angle >= current && angle < next) {
+            setDonutTooltip({
+              name: item.name,
+              total: item.total
+            });
+            return;
+          }
+
+          current = next;
+        }
+      }}
+      onMouseLeave={() => setDonutTooltip(null)}
+    >
+      <div className="category-donut-center">
+        <span className="muted tiny">Total Pengeluaran</span>
+        <b>{money(expense)}</b>
       </div>
     </div>
 
-    <div className="category-donut-legend">
-      {dashboardExpenseCategoryTotals.map((item, index) => (
-        <div className="category-donut-item" key={item.id}>
-          <div className="category-donut-name">
-            <span
-              className="category-donut-dot"
-              style={{
-                background: dashboardDonutColors[index % dashboardDonutColors.length]
-              }}
-            />
-            <span>{item.name}</span>
-          </div>
-
-          <div className="category-donut-value">
-            <b>{money(item.total)}</b>
-            <span className="muted tiny">
-              {expense > 0 ? ((item.total / expense) * 100).toFixed(1) : 0}%
-            </span>
-          </div>
-        </div>
-      ))}
-
-      {dashboardExpenseCategoryTotals.length === 0 && (
-        <p className="muted tiny">
-          Belum ada data pengeluaran pada periode ini.
-        </p>
-      )}
-    </div>
+    {donutTooltip && (
+      <div style={{
+        position:'absolute',
+        top:'5px',
+        left:'50%',
+        transform:'translateX(-50%)',
+        zIndex:10,
+        background:'#17251f',
+        color:'#ffffff',
+        border:'1px solid #e8c16a',
+        borderRadius:'8px',
+        padding:'9px 14px',
+        boxShadow:'0 4px 15px rgba(0,0,0,0.3)',
+        textAlign:'center',
+        pointerEvents:'none',
+        whiteSpace:'nowrap'
+      }}>
+        <div style={{fontSize:'12px'}}>{donutTooltip.name}</div>
+        <b style={{color:'#e8c16a'}}>
+          {money(donutTooltip.total)}
+        </b>
+      </div>
+    )}
   </div>
 
+  <div className="category-donut-legend">
+    {dashboardExpenseCategoryTotals.map((item, index) => (
+      <div className="category-donut-item" key={item.id}>
+        <div className="category-donut-name">
+          <span
+            className="category-donut-dot"
+            style={{
+              background: dashboardDonutColors[index % dashboardDonutColors.length]
+            }}
+          />
+          <span>{item.name}</span>
+        </div>
+
+        <div className="category-donut-value">
+          <b>{money(item.total)}</b>
+          <span className="muted tiny">
+            {expense > 0 ? ((item.total / expense) * 100).toFixed(1) : 0}%
+          </span>
+        </div>
+      </div>
+    ))}
+
+    {dashboardExpenseCategoryTotals.length === 0 && (
+      <p className="muted tiny">
+        Belum ada data pengeluaran pada periode ini.
+      </p>
+    )}
+  </div>
 </div>
 
+</div>
+  
 <div className="charts">
  <div className="panel"><h3>Pemasukan & Pengeluaran</h3><ResponsiveContainer width="100%" height={260}><BarChart data={chart}>
   <CartesianGrid
