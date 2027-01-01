@@ -1285,6 +1285,55 @@ useEffect(() => {
   };
 }, [session, subscription]);
 
+useEffect(() => {
+  if (!session?.user?.id || !sb) return;
+
+  let refreshTimer;
+
+  const dataChannel = sb
+    .channel(`business-data-realtime-${session.user.id}`);
+
+  const tables = [
+    'banks',
+    'categories',
+    'transactions',
+    'transfers',
+    'budgets',
+    'financial_goals',
+    'goal_contributions'
+  ];
+
+  tables.forEach((table) => {
+    dataChannel.on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table
+      },
+      (payload) => {
+        console.log('REALTIME BUSINESS DATA:', table, payload);
+
+        clearTimeout(refreshTimer);
+
+        refreshTimer = setTimeout(() => {
+          load();
+        }, 500);
+      }
+    );
+  });
+
+  dataChannel.subscribe((status, error) => {
+    console.log('STATUS REALTIME BUSINESS DATA:', status);
+    if (error) console.error(error);
+  });
+
+  return () => {
+    clearTimeout(refreshTimer);
+    sb.removeChannel(dataChannel);
+  };
+}, [session]);
+
 
 
 async function login(e) {
