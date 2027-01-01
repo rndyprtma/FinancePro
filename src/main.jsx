@@ -11,6 +11,10 @@ console.log('SUPABASE CLIENT CHECK:', {
   keyAvailable: !!key
 });
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const formatNominal = value =>
+  String(value ?? '')
+    .replace(/\D/g, '')
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const today = () => {
   const d = new Date();
   const offset = d.getTimezoneOffset();
@@ -3913,15 +3917,48 @@ const nav = [
 const title = page === 'guide'
   ? 'Panduan Penggunaan'
   : nav.find(n => n[0] === page)?.[1] || 'Dashboard';
- const field=(label,name,type='text',opts=null)=><label>{label}{opts?<select
-  value={form[name]||''}
-  onChange={e=>setForm({...form,[name]:e.target.value})}
-  required
->
-  <option value="">Pilih {label.toLowerCase()}</option>
-  {opts.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
-</select>:<input type={type} value={form[name]??''} onChange={e=>setForm({...form,[name]:e.target.value})} required/>}</label>;
-const canEditTx = !membership || isOwner || membership?.permissions?.['transactions.update'] === true;
+
+const field = (label, name, type = 'text', opts = null) => (
+  <label>
+    {label}
+    {opts ? (
+      <select
+        value={form[name] || ''}
+        onChange={e => setForm({
+          ...form,
+          [name]: e.target.value
+        })}
+        required
+      >
+        <option value="">Pilih {label.toLowerCase()}</option>
+        {opts.map(o => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <input
+        type={name === 'amount' ? 'text' : type}
+        inputMode={name === 'amount' ? 'numeric' : undefined}
+        value={
+          name === 'amount'
+            ? formatNominal(form[name])
+            : (form[name] ?? '')
+        }
+        onChange={e => setForm({
+          ...form,
+          [name]: name === 'amount'
+            ? e.target.value.replace(/\D/g, '')
+            : e.target.value
+        })}
+        required
+      />
+    )}
+  </label>
+);
+
+  const canEditTx = !membership || isOwner || membership?.permissions?.['transactions.update'] === true;
 const canDeleteTx = !membership || isOwner || membership?.permissions?.['transactions.delete'] === true;
 const canEditTransfer = !membership || isOwner || membership?.permissions?.['transfers.update'] === true;
 const canDeleteTransfer = !membership || isOwner || membership?.permissions?.['transfers.delete'] === true;
