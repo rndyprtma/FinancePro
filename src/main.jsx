@@ -4533,10 +4533,11 @@ onClick={() => {
           const next = current + (item.total / total) * 360;
 
           if (angle >= current && angle < next) {
-            setDonutTooltip({
-              name: item.name,
-              total: item.total
-            });
+setDonutTooltip({
+  type: 'income',
+  name: item.name,
+  total: item.total
+});
             return;
           }
 
@@ -4551,8 +4552,8 @@ onClick={() => {
       </div>
     </div>
 
-    {donutTooltip && (
-      <div style={{
+{donutTooltip && donutTooltip.type === 'income' && (
+  <div style={{
         position:'absolute',
         top:'5px',
         left:'50%',
@@ -4643,10 +4644,11 @@ onClick={() => {
           const next = current + (item.total / total) * 360;
 
           if (angle >= current && angle < next) {
-            setDonutTooltip({
-              name: item.name,
-              total: item.total
-            });
+setDonutTooltip({
+  type: 'expense',
+  name: item.name,
+  total: item.total
+});
             return;
           }
 
@@ -4661,8 +4663,8 @@ onClick={() => {
       </div>
     </div>
 
-    {donutTooltip && (
-      <div style={{
+{donutTooltip && donutTooltip.type === 'expense' && (
+  <div style={{
         position:'absolute',
         top:'5px',
         left:'50%',
