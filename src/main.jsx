@@ -3938,8 +3938,10 @@ const table=(rows,kind='tx')=><div className="tablewrap">
       </tr>
     </thead>
     <tbody>
-      {rows.map(t=><tr key={t.id}>
-        {kind==='tx'?<>
+{[...rows]
+  .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+  .map(t=><tr key={t.id}>
+    {kind==='tx'?<>
           <td>{t.transaction_date}</td>
           <td>{t.description}</td>
           <td>{t.categories?.name||'—'}</td>
